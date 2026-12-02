@@ -62,17 +62,24 @@ test('real browser reviews proposals and restores ordinary drafts without mixing
 
   let tripId = 0
   let submittedTaskId = ''
+  const tripDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' })
+  const now = Date.now()
+  const [startDate, endDate, draftDate] = [1, 2, 3].map(days => tripDate.format(now + days * 86_400_000))
   await test.step('enter a two-day request and reconnect after refreshing while it runs', async () => {
     await page.getByPlaceholder('例如: 北京', { exact: true }).fill('北京')
     const dates = page.getByPlaceholder('选择日期', { exact: true })
     const visiblePopups = page.locator('.ant-picker-dropdown:visible')
-    for (const [index, value] of ['2026-11-04', '2026-11-05'].entries()) {
+    for (const [index, value] of [startDate, endDate].entries()) {
       const input = dates.nth(index)
       await expect(visiblePopups).toHaveCount(0)
       await input.click()
       const calendar = page.locator('.ant-picker-dropdown:not(.ant-picker-dropdown-hidden):not(.ant-slide-up-leave):not(.ant-slide-up-leave-active):visible')
       await expect(calendar).toHaveCount(1)
-      await calendar.locator(`td.ant-picker-cell-in-view[title="${value}"]`).click()
+      const target = calendar.locator(`td.ant-picker-cell-in-view[title="${value}"]`)
+      if (!await target.count()) {
+        await calendar.locator('.ant-picker-header-next-btn').click()
+      }
+      await target.click()
       await expect(input).toHaveValue(value)
       await expect(visiblePopups).toHaveCount(0)
     }
@@ -248,7 +255,7 @@ test('real browser reviews proposals and restores ordinary drafts without mixing
   let resumedId = ''
   await test.step('a genuine infeasible ordinary draft remains recoverable as a new linked execution', async () => {
     const submitted = await api('POST', '/api/trip/tasks', {
-      city: '北京', start_date: '2026-11-06', end_date: '2026-11-06', travel_days: 1,
+      city: '北京', start_date: draftDate, end_date: draftDate, travel_days: 1,
       transportation: '公共交通', accommodation: '经济型酒店', preferences: [],
       constraints: { must_visit: ['验证景点0'] },
       planning_input: { timezone: 'Asia/Shanghai', day_start: '09:00', day_end: '09:01' },
