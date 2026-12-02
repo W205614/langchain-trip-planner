@@ -182,6 +182,8 @@ Agent 原应用源码为 `e81765b257a2b88b1d463a02c6263e754d5cce00`，Java 为 `
 
 ## 源码构建与历史输入
 
+Agent 的 Debian 软件源由构建参数 `DEBIAN_MIRROR` 指定。默认沿用基础镜像的 `http://deb.debian.org`。遇到索引下载超时或 HTTP 429 时，可以从项目根目录选择同时提供 `/debian` 和 `/debian-security` 的镜像，例如 `docker compose build --build-arg DEBIAN_MIRROR=https://mirrors.ustc.edu.cn agent`。APT 继续使用基础镜像中的 Debian 密钥验证索引。
+
 普通源码 Docker 路线见 [README](../../README.md)。历史 v0.1.5 来源 7cceca8 的干净CI已实际构建；本机同源新安装命令实跑配置生成、拒绝覆盖及两条Compose配置检查，配置检查不称作本地冷构建。历史272构建结果在v0.1.4记录内保留。
 
 完整Git历史用于安全源绑定工具；配置生成器本身不需要Git。`tools/restore_historical_build_inputs.py` 默认只读验证12个已公开冻结的历史原件及现有目标，不会复制缺失目标。安全CI在真实Actions环境使用其CI专用开关；本地不要伪造 `GITHUB_ACTIONS`，也不存在 `--restore-local` 参数。

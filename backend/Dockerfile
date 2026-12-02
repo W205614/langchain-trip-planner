@@ -1,10 +1,25 @@
 # 后端服务镜像: Python 3.13 精简版
 ARG PYTHON_BASE=python:3.13.18-slim-trixie@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90
 ARG NATIVE_BUILD_BASE=python:3.11.18-slim-trixie@sha256:ffe4b0c76963e64f05484d74dbb3f67fad1effcf3c5c22c2235f0fafc8a9c98f
-FROM ${NATIVE_BUILD_BASE} AS native-build-inputs
+ARG DEBIAN_MIRROR=http://deb.debian.org
+ARG CPYTHON_SOURCE_URL=https://www.python.org/ftp/python/3.13.18/Python-3.13.18.tar.xz
+
+FROM ${NATIVE_BUILD_BASE} AS native-base
+ARG DEBIAN_MIRROR
+RUN sed -i "s|http://deb.debian.org/|${DEBIAN_MIRROR}/|g" /etc/apt/sources.list.d/debian.sources \
+    && mv /etc/apt/apt.conf.d/docker-clean /tmp/trip-apt-docker-clean
+
+FROM ${PYTHON_BASE} AS python-base
+ARG DEBIAN_MIRROR
+RUN sed -i "s|http://deb.debian.org/|${DEBIAN_MIRROR}/|g" /etc/apt/sources.list.d/debian.sources \
+    && mv /etc/apt/apt.conf.d/docker-clean /tmp/trip-apt-docker-clean
+
+FROM native-base AS native-build-inputs
 USER root
 COPY security/native-backports/build-inputs.sh security/native-backports/sources.sha256 /patches/
-RUN bash /patches/build-inputs.sh --dependencies-only
+# Keep this stage's verified indexes for libstdc++'s later exact-package download.
+RUN --mount=type=cache,id=trip-agent-trixie-archives,target=/var/cache/apt/archives,sharing=locked \
+    bash /patches/build-inputs.sh --dependencies-only
 RUN --mount=type=cache,id=trip-native-sources,target=/native-source-cache \
     bash /patches/build-inputs.sh --sources-only /native-source-cache
 FROM native-build-inputs AS glibc-compiled
@@ -31,7 +46,9 @@ RUN bash /patches/build-libstdcxx.sh
 
 FROM native-build-inputs AS openssl-source-inputs
 COPY security/openssl-backport/build-inputs.sh security/openssl-backport/sources.sha256 /openssl-patches/
-RUN bash /openssl-patches/build-inputs.sh
+RUN --mount=type=cache,id=trip-agent-trixie-lists,target=/var/lib/apt/lists,sharing=locked \
+    --mount=type=cache,id=trip-agent-trixie-archives,target=/var/cache/apt/archives,sharing=locked \
+    bash /openssl-patches/build-inputs.sh
 
 FROM openssl-source-inputs AS openssl-package-build
 COPY security/openssl-backport/build.sh security/openssl-backport/patches.sha256 /openssl-patches/
@@ -42,10 +59,11 @@ FROM openssl-package-build AS openssl-backport-build
 COPY security/openssl-backport/test-dgram-detect-peer.c /openssl-patches/
 RUN cc -O2 -Wall -Wextra -Werror /openssl-patches/test-dgram-detect-peer.c -o /out/provenance/test-dgram-detect-peer -lcrypto
 
-FROM ${PYTHON_BASE} AS openssl-backport
-RUN apt-get update && apt-get install -y --no-install-recommends binutils \
-    libssl3t64=3.5.9-1~deb13u1 openssl=3.5.9-1~deb13u1 openssl-provider-legacy=3.5.9-1~deb13u1 \
-    && rm -rf /var/lib/apt/lists/*
+FROM python-base AS openssl-backport
+RUN --mount=type=cache,id=trip-agent-trixie-lists,target=/var/lib/apt/lists,sharing=locked \
+    --mount=type=cache,id=trip-agent-trixie-archives,target=/var/cache/apt/archives,sharing=locked \
+    apt-get update && apt-get install -y --no-install-recommends binutils \
+    libssl3t64=3.5.9-1~deb13u1 openssl=3.5.9-1~deb13u1 openssl-provider-legacy=3.5.9-1~deb13u1
 COPY --from=openssl-package-build /out/packages/ /out/packages/
 COPY --from=openssl-package-build /out/provenance/ /out/provenance/
 COPY --from=openssl-backport-build /out/provenance/test-dgram-detect-peer /build/test-dgram-detect-peer
@@ -57,31 +75,32 @@ COPY security/native-backports/build-util-linux.sh security/native-backports/uti
 COPY security/native-backports/patches/util-*.patch /patches/patches/
 RUN bash /patches/build-util-linux.sh
 
-FROM ${NATIVE_BUILD_BASE} AS pam-backport
+FROM native-base AS pam-backport
 COPY security/pam-backport/build-inputs.sh security/pam-backport/sources.sha256 /pam-patches/
-RUN bash /pam-patches/build-inputs.sh
+RUN --mount=type=cache,id=trip-agent-trixie-lists,target=/var/lib/apt/lists,sharing=locked \
+    --mount=type=cache,id=trip-agent-trixie-archives,target=/var/cache/apt/archives,sharing=locked \
+    bash /pam-patches/build-inputs.sh
 COPY security/pam-backport /pam-patches
 RUN bash /pam-patches/build.sh
 
-FROM ${NATIVE_BUILD_BASE} AS dash-backport
+FROM native-base AS dash-backport
 COPY security/dash-backport/build-inputs.sh security/dash-backport/sources.sha256 /dash-patches/
-RUN bash /dash-patches/build-inputs.sh
+RUN --mount=type=cache,id=trip-agent-trixie-lists,target=/var/lib/apt/lists,sharing=locked \
+    --mount=type=cache,id=trip-agent-trixie-archives,target=/var/cache/apt/archives,sharing=locked \
+    bash /dash-patches/build-inputs.sh
 COPY security/dash-backport /dash-patches
 RUN bash /dash-patches/build.sh
 
-FROM ${PYTHON_BASE} AS cpython-backport
-RUN apt-get update && apt-get install -y --no-install-recommends dpkg-dev gcc libc6-dev make patch xz-utils curl \
-    && rm -rf /var/lib/apt/lists/*
-# Resume the observed truncated source transfer; curl validates range offsets,
-# and the release checksum is mandatory before any source is used.
-RUN for attempt in 1 2 3; do \
-      curl --fail --location --connect-timeout 20 --max-time 180 --continue-at - \
-        --output /tmp/Python-3.13.18.tar.xz https://www.python.org/ftp/python/3.13.18/Python-3.13.18.tar.xz && break; \
-      test "$attempt" -lt 3 || exit 1; \
-    done \
-    && echo 'abb0102e6d4ae027509bcb82327d9dd85515b44a3ba8ad538cfc5e9847029f68  /tmp/Python-3.13.18.tar.xz' | sha256sum -c -
-RUN apt-get update && apt-get install -y --no-install-recommends libbluetooth-dev \
-    && rm -rf /var/lib/apt/lists/*
+FROM python-base AS cpython-backport
+RUN --mount=type=cache,id=trip-agent-trixie-lists,target=/var/lib/apt/lists,sharing=locked \
+    --mount=type=cache,id=trip-agent-trixie-archives,target=/var/cache/apt/archives,sharing=locked \
+    apt-get update && apt-get install -y --no-install-recommends dpkg-dev gcc libc6-dev make patch xz-utils curl
+# The archive can come from a mirror, but must match the exact upstream release.
+ARG CPYTHON_SOURCE_URL
+ADD --checksum=sha256:abb0102e6d4ae027509bcb82327d9dd85515b44a3ba8ad538cfc5e9847029f68 ${CPYTHON_SOURCE_URL} /tmp/Python-3.13.18.tar.xz
+RUN --mount=type=cache,id=trip-agent-trixie-lists,target=/var/lib/apt/lists,sharing=locked \
+    --mount=type=cache,id=trip-agent-trixie-archives,target=/var/cache/apt/archives,sharing=locked \
+    apt-get update && apt-get install -y --no-install-recommends libbluetooth-dev
 COPY security/cpython-backports/*.patch \
     security/cpython-backports/patches.sha256 \
     security/cpython-backports/README.md \
@@ -90,7 +109,7 @@ RUN sh /patches/build.sh debian
 COPY security/cpython-backports/test.sh /patches/
 RUN sh /patches/test.sh
 
-FROM ${PYTHON_BASE} AS python-dependencies
+FROM python-base AS python-dependencies
 COPY --from=cpython-backport /out/libpython3.13.so.1.0 /usr/local/lib/libpython3.13.so.1.0
 COPY --from=cpython-backport /out/lib-dynload/ /usr/local/lib/python3.13/lib-dynload/
 COPY --from=cpython-backport /out/http/ /usr/local/lib/python3.13/http/
@@ -110,12 +129,16 @@ FROM python-dependencies AS runtime-security-base
 USER root
 # Refresh signed distribution security packages; --pull alone can retain packages
 # from the base image's publication date.
-RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+RUN --mount=type=cache,id=trip-agent-trixie-lists,target=/var/lib/apt/lists,sharing=locked \
+    --mount=type=cache,id=trip-agent-trixie-archives,target=/var/cache/apt/archives,sharing=locked \
+    apt-get update && apt-get upgrade -y
 COPY runtime-security-packages.json /tmp/runtime-security-packages.json
 COPY scripts/install_runtime_security_patches.py /tmp/install_runtime_security_patches.py
-RUN TRIP_SECURITY_IMAGE_BUILD=1 python /tmp/install_runtime_security_patches.py --lock /tmp/runtime-security-packages.json \
+RUN --mount=type=cache,id=trip-agent-trixie-lists,target=/var/lib/apt/lists,sharing=locked \
+    --mount=type=cache,id=trip-agent-trixie-archives,target=/var/cache/apt/archives,sharing=locked \
+    TRIP_SECURITY_IMAGE_BUILD=1 python /tmp/install_runtime_security_patches.py --lock /tmp/runtime-security-packages.json \
     && rm -f /usr/bin/infocmp && test ! -e /usr/bin/infocmp \
-    && rm -rf /var/lib/apt/lists/*
+    && mv /tmp/trip-apt-docker-clean /etc/apt/apt.conf.d/docker-clean
 
 FROM runtime-security-base
 COPY --from=glibc-backport /out/ /tmp/native-backports/
