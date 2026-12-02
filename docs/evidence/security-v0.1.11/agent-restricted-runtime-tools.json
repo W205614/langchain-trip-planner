@@ -1,0 +1,19 @@
+{
+  "artifact_path": "/usr/local/share/tripplanner/restricted-runtime-tools.json",
+  "previous_real_record_sha256": "43798bd78eee779c04c7329be4a0485a80113a908768a6539a7c1502f3ee0ccf",
+  "current_real_record_sha256": "9a101c079e4deaf6297fa8838b59f89ca7e6ce12e172957907aa881a5108cb1a",
+  "package_database_sha256_previous": "78e15dc3e2920e1653ab4c7d66408c914d23dfbaa548f469225579ae72bdf202",
+  "package_database_sha256_current": "074184efafce7d1950b2cd6cfedbd5e1044a3c7e7342435abde8d8f0718d7957",
+  "changed_json_keys": [
+    "package_database_sha256"
+  ],
+  "current_runtime_verification_run": 46835738839,
+  "current_runtime_verification_artifact": 15583781232,
+  "current_runtime_build_log_job": 143303769193,
+  "sealed_scan_before_policy_update": 46845468192,
+  "sealed_scan_artifact": 15586187600,
+  "previous_proof": "docs/evidence/security-20261127/agent-remediation.json",
+  "package_rule_count": 65,
+  "raw_distribution_matches_requiring_the_updated_manifest": 65,
+  "verification": "The prior full Agent runtime record was read from the local built image. The current record exactly matches the JSON in the image build log and the SHA-256 from the independent actual-container runtime probe. The record differs only in the package database SHA-256. Tools, parsers, ELF fingerprints, removed entries, bounds, and verified absence are identical. Existing per-CVE absent paths and package versions remain required."
+}

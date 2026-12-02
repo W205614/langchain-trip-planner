@@ -133,3 +133,6 @@ docs/evidence/security-20261121/codeql/*.sarif -text -whitespace
 **/openssl-backport/*.sha256 text eol=lf
 **/openssl-backport/*.sh text eol=lf
 **/openssl-backport/recipe.tar.gz -text
+
+# Keep the v0.1.11 CodeQL review receipts byte-identical across checkouts.
+docs/evidence/security-v0.1.11/codeql/** -text whitespace=trailing-space,space-before-tab,cr-at-eol
