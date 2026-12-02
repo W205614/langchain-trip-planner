@@ -1,0 +1,17 @@
+{
+  "advisory": "https://security-tracker.debian.org/tracker/CVE-2026-137898",
+  "upstream_review": "https://github.com/linux-pam/linux-pam/pull/1070",
+  "debian_source_archive": "pam_1.7.0-5.debian.tar.xz",
+  "debian_source_archive_sha256": "d776d7cb6fc8b08273f96b7f843299356ef13c6756e30468c594ab28faf1701c",
+  "source_configuration": "Debian debian/control has no libeconf development dependency. debian/rules uses the Debian Meson configuration. The downstream CVE-2026-54411 patch only changes pam_userdb and its comparison helper.",
+  "runtime_configuration": "In the amd64 Agent candidate, dpkg does not list libeconf0. ldd of pam_env.so and libpam.so.0 shows no libeconf dependency.",
+  "runtime_module": "/usr/lib/x86_64-linux-gnu/security/pam_env.so",
+  "runtime_module_sha256": "6cdd760c263f19bb8a100477c0aa7b842c4069e1f2c63658f3195957ccba028a",
+  "installed_packages": {
+    "libpam-modules": "1.7.0-5+trip1",
+    "libpam-modules-bin": "1.7.0-5+trip1",
+    "libpam-runtime": "1.7.0-5",
+    "libpam0g": "1.7.0-5+trip1"
+  },
+  "result": "The affected libeconf configuration handler is absent from this exact build."
+}

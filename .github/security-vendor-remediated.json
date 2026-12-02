@@ -244,7 +244,8 @@
     "docs/evidence/security-20261124/agent-installed-source-delta.json": "165855961071f29dff46b421d1d74bb1343ea716abd15efd55f59f2e9b428c6e",
     "docs/evidence/security-20261127/agent-remediation.json": "60efe794b9416bb8de0f5900855e72ab4ed2d5d941010f125fd79eb82133c9b9",
     "backend/security/openssl-backport/patches/0018-CVE-2026-84785.patch": "dca8baab4bc73db2b72f5f89454d91fd28a37b6ebca90a0c6651be40a9a45f20",
-    "backend/security/cpython-backports/CVE-2026-107784.patch": "6398e10d10f712b22622f55f7d6cdf68d2fdfca522332e1a7745f7631d0309e0"
+    "backend/security/cpython-backports/CVE-2026-107784.patch": "6398e10d10f712b22622f55f7d6cdf68d2fdfca522332e1a7745f7631d0309e0",
+    "docs/evidence/security-v0.1.11/agent-pam-libeconf.json": "a2c041d72a5e13ba10474ba7b73d645ff96e8d314eabc7fbecf36fb80b7e5569"
   },
   "assessments": [
     {
@@ -7213,6 +7214,118 @@
       "review_record": "docs/evidence/security-20261122/agent-native-rebuild.json",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libc.so.6": "4551026b3d4a10e1a5de4f0727a71dfc05333b0338642d73bf7c645b5d5b1dc3"
+      }
+    },
+    {
+      "distribution": "debian",
+      "release": "13",
+      "artifact_type": "deb",
+      "artifact_versions": {
+        "libpam-modules": "1.7.0-5+trip1"
+      },
+      "requires_dpkg": {
+        "libpam-modules": "1.7.0-5+trip1",
+        "libpam-modules-bin": "1.7.0-5+trip1",
+        "libpam-runtime": "1.7.0-5",
+        "libpam0g": "1.7.0-5+trip1"
+      },
+      "requires_architecture": "amd64",
+      "ids": [
+        "CVE-2026-137898"
+      ],
+      "classification": "not_affected_build_configuration",
+      "reason": "The Debian source configuration and the exact installed pam_env module lack libeconf support, which is required for CVE-2026-137898. All four related package versions and the actual module are bound.",
+      "references": [
+        "https://security-tracker.debian.org/tracker/CVE-2026-137898",
+        "https://github.com/linux-pam/linux-pam/pull/1070"
+      ],
+      "review_record": "docs/evidence/security-v0.1.11/agent-pam-libeconf.json",
+      "file_sha256": {
+        "/usr/lib/x86_64-linux-gnu/security/pam_env.so": "6cdd760c263f19bb8a100477c0aa7b842c4069e1f2c63658f3195957ccba028a"
+      }
+    },
+    {
+      "distribution": "debian",
+      "release": "13",
+      "artifact_type": "deb",
+      "artifact_versions": {
+        "libpam-modules-bin": "1.7.0-5+trip1"
+      },
+      "requires_dpkg": {
+        "libpam-modules": "1.7.0-5+trip1",
+        "libpam-modules-bin": "1.7.0-5+trip1",
+        "libpam-runtime": "1.7.0-5",
+        "libpam0g": "1.7.0-5+trip1"
+      },
+      "requires_architecture": "amd64",
+      "ids": [
+        "CVE-2026-137898"
+      ],
+      "classification": "not_affected_build_configuration",
+      "reason": "The Debian source configuration and the exact installed pam_env module lack libeconf support, which is required for CVE-2026-137898. All four related package versions and the actual module are bound.",
+      "references": [
+        "https://security-tracker.debian.org/tracker/CVE-2026-137898",
+        "https://github.com/linux-pam/linux-pam/pull/1070"
+      ],
+      "review_record": "docs/evidence/security-v0.1.11/agent-pam-libeconf.json",
+      "file_sha256": {
+        "/usr/lib/x86_64-linux-gnu/security/pam_env.so": "6cdd760c263f19bb8a100477c0aa7b842c4069e1f2c63658f3195957ccba028a"
+      }
+    },
+    {
+      "distribution": "debian",
+      "release": "13",
+      "artifact_type": "deb",
+      "artifact_versions": {
+        "libpam-runtime": "1.7.0-5"
+      },
+      "requires_dpkg": {
+        "libpam-modules": "1.7.0-5+trip1",
+        "libpam-modules-bin": "1.7.0-5+trip1",
+        "libpam-runtime": "1.7.0-5",
+        "libpam0g": "1.7.0-5+trip1"
+      },
+      "requires_architecture": "amd64",
+      "ids": [
+        "CVE-2026-137898"
+      ],
+      "classification": "not_affected_build_configuration",
+      "reason": "The Debian source configuration and the exact installed pam_env module lack libeconf support, which is required for CVE-2026-137898. All four related package versions and the actual module are bound.",
+      "references": [
+        "https://security-tracker.debian.org/tracker/CVE-2026-137898",
+        "https://github.com/linux-pam/linux-pam/pull/1070"
+      ],
+      "review_record": "docs/evidence/security-v0.1.11/agent-pam-libeconf.json",
+      "file_sha256": {
+        "/usr/lib/x86_64-linux-gnu/security/pam_env.so": "6cdd760c263f19bb8a100477c0aa7b842c4069e1f2c63658f3195957ccba028a"
+      }
+    },
+    {
+      "distribution": "debian",
+      "release": "13",
+      "artifact_type": "deb",
+      "artifact_versions": {
+        "libpam0g": "1.7.0-5+trip1"
+      },
+      "requires_dpkg": {
+        "libpam-modules": "1.7.0-5+trip1",
+        "libpam-modules-bin": "1.7.0-5+trip1",
+        "libpam-runtime": "1.7.0-5",
+        "libpam0g": "1.7.0-5+trip1"
+      },
+      "requires_architecture": "amd64",
+      "ids": [
+        "CVE-2026-137898"
+      ],
+      "classification": "not_affected_build_configuration",
+      "reason": "The Debian source configuration and the exact installed pam_env module lack libeconf support, which is required for CVE-2026-137898. All four related package versions and the actual module are bound.",
+      "references": [
+        "https://security-tracker.debian.org/tracker/CVE-2026-137898",
+        "https://github.com/linux-pam/linux-pam/pull/1070"
+      ],
+      "review_record": "docs/evidence/security-v0.1.11/agent-pam-libeconf.json",
+      "file_sha256": {
+        "/usr/lib/x86_64-linux-gnu/security/pam_env.so": "6cdd760c263f19bb8a100477c0aa7b842c4069e1f2c63658f3195957ccba028a"
       }
     }
   ],
