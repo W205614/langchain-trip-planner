@@ -188,11 +188,11 @@
     "docs/evidence/native-security-20261110/budget-source-e81765b/source-delta-review.json": "45cf4b1500069701ef5c8102b49aae45557770e1176b4c11c72bde3d62d3f079",
     "docs/evidence/native-security-20261110/budget-source-e81765b/budget-source.patch": "55e96861556f19e57097ed7552e1996c2a556cd29542416b018972c7f618783f",
     "tools/container_sources.py": "c9aa184a3caae459a92bb8c39ecc8f9ffff26c829f81a4c247d3b6b0b915ad7b",
-    "backend/tests/test_openssl_security_backport.py": "5855e31a2dd02b67e860d4bb25f42dbe4d0f7bb4168d6cc0bfd15e3d47228f53",
+    "backend/tests/test_openssl_security_backport.py": "4913d51e6c885c60f9dc0e07c0d35b1c8f3bf0cb053195ebc43fc1b6179df701",
     "backend/security/openssl-backport/adapt_aad_regression.py": "8a3659bead4b7bb6bc0e4a1b1859eee052e4b7f21bae3a7742b01705f2c6f427",
     "backend/security/openssl-backport/build-inputs.sh": "cc78312a1964b49ea4274fe2860021c0861b78f512231df277daf07a8ba16c92",
-    "backend/security/openssl-backport/build.sh": "a7047511ea5bf97b837dadaa234a83b27960d171746677a89716dcfc9aa8d71e",
-    "backend/security/openssl-backport/check-backport.sh": "c70d2cb5bbc9856ee952559b1ecc6d484eb122c66d1aa17e04771b8b791e4542",
+    "backend/security/openssl-backport/build.sh": "ba1b7acca7bce8f931fe91a5b29ec62f77268c0b0279a64736dd3da42125413a",
+    "backend/security/openssl-backport/check-backport.sh": "e56055897b4fe8e39f301416b1c25d4978a4d5bc6b259b69c73958336cbc3030",
     "backend/security/openssl-backport/patches/0001-CVE-2026-107496.patch": "b17c218785e0988d1f000ef365e9b9124143c460b2be2593d7cc616f6c2d4763",
     "backend/security/openssl-backport/patches/0002-CVE-2026-88822.patch": "669866cd57343c0249b4f5297d53a228c6f9f9d5490443cdfdd39be6e4cc9998",
     "backend/security/openssl-backport/patches/0003-CVE-2026-88823.patch": "d75b8abfde7d47732b685464080d1af556932cf3baa9501fbabda56317448b51",
@@ -201,8 +201,8 @@
     "backend/security/openssl-backport/patches/0006-CVE-2026-88823-test.patch": "b02374041ba40333c3a7537486e193c9a70de4beedff5056ff3958a8abe074d4",
     "backend/security/openssl-backport/patches/0007-CVE-2026-95691-test.patch": "eeef48c844d158505ff2421855559e87b9bedb9cc32ef1eab77ac5ff605bf0c2",
     "backend/security/openssl-backport/patches/0008-CVE-2026-95692-test.patch": "1e83b853591f7a815bf918a1a4d1fc8f2b7f7253f4bf45766304020bd29e1c70",
-    "backend/security/openssl-backport/patches.sha256": "8d6eb4fe7934e1fa2ba12b4cb3fcfc6859d25e7a831cff55af42a488382ec73e",
-    "backend/security/openssl-backport/README.md": "5951218e4ebf17c962dfc76ebe617b0eb86454784e3ab5c5ea68f4810dc407a3",
+    "backend/security/openssl-backport/patches.sha256": "acfd983b4913f2ec1d9583c13d19938ea86e8b8efbb476d1a022db9ebdef57e9",
+    "backend/security/openssl-backport/README.md": "fb87589cc6b1b8ddc3e967e8b8f9b6d5d027eee59bbc928e4c5e0a6efc5c55f5",
     "backend/security/openssl-backport/sources.sha256": "a8a5622989a0d38ccd109f0fe0dfb6bc45d80e245e2240cf3fd5c72b84a2c798",
     "backend/security/openssl-backport/test-dgram-detect-peer.c": "3d3b2a276a5308235b22a44a425af88bdfadaba760cf3e55e8efc3391d3b874c",
     "docs/evidence/native-security-20261112/openssl-manifest-delta-review.json": "eedcdc9031b7ffee22ab928b505c60f1d455bff9e6bcf80fdfeda87a3ed401ab",
@@ -245,7 +245,9 @@
     "docs/evidence/security-20261127/agent-remediation.json": "60efe794b9416bb8de0f5900855e72ab4ed2d5d941010f125fd79eb82133c9b9",
     "backend/security/openssl-backport/patches/0018-CVE-2026-84785.patch": "dca8baab4bc73db2b72f5f89454d91fd28a37b6ebca90a0c6651be40a9a45f20",
     "backend/security/cpython-backports/CVE-2026-107784.patch": "6398e10d10f712b22622f55f7d6cdf68d2fdfca522332e1a7745f7631d0309e0",
-    "docs/evidence/security-v0.1.11/agent-pam-libeconf.json": "a2c041d72a5e13ba10474ba7b73d645ff96e8d314eabc7fbecf36fb80b7e5569"
+    "docs/evidence/security-v0.1.11/agent-pam-libeconf.json": "a2c041d72a5e13ba10474ba7b73d645ff96e8d314eabc7fbecf36fb80b7e5569",
+    "backend/security/openssl-backport/patches/0019-CVE-2026-120666.patch": "196eebe9a820b7565341d5302ec70b4fd338c20478fd6a837ab7a5f38ab7e7e1",
+    "docs/evidence/security-v0.1.11/agent-openssl-trip6.json": "c2ed758a2400c6020f60cfd22ab81c8bcd519203aefcdf6e2c2d76ed5e506d94"
   },
   "assessments": [
     {
@@ -1417,7 +1419,7 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/local/lib/python3.13/poplib.py": "a6ffff188814b56d95b043c31d9e0dfee51ac6d6e92afe74ab070cb6136b076f",
-        "/usr/local/share/tripplanner/cpython-backports/installed-files.sha256": "01ea428f1d343b1661d662c6623bbbce7b9a90a594964728097959f822785be3"
+        "/usr/local/share/tripplanner/cpython-backports/installed-files.sha256": "abdc2154d922ab7c959378161347a06563096cb222fc6c38707c002dfd9e1066"
       }
     },
     {
@@ -3050,7 +3052,7 @@
       "file_sha256": {
         "/usr/local/lib/python3.13/http/client.py": "423465d4992ffe34fe6db0ec3560cd15372319b6628af3ee544483a3348dc1c7",
         "/usr/local/lib/python3.13/lib-dynload/_socket.cpython-313-x86_64-linux-gnu.so": "ab8788f2fedc1b88b281aec51a7cc8fa63a70f11312561d46a64568e0d7d8c06",
-        "/usr/local/share/tripplanner/cpython-backports/installed-files.sha256": "01ea428f1d343b1661d662c6623bbbce7b9a90a594964728097959f822785be3"
+        "/usr/local/share/tripplanner/cpython-backports/installed-files.sha256": "abdc2154d922ab7c959378161347a06563096cb222fc6c38707c002dfd9e1066"
       }
     },
     {
@@ -4006,7 +4008,7 @@
       "file_sha256": {
         "/usr/local/lib/python3.13/http/client.py": "423465d4992ffe34fe6db0ec3560cd15372319b6628af3ee544483a3348dc1c7",
         "/usr/local/lib/python3.13/lib-dynload/_socket.cpython-313-x86_64-linux-gnu.so": "ab8788f2fedc1b88b281aec51a7cc8fa63a70f11312561d46a64568e0d7d8c06",
-        "/usr/local/share/tripplanner/cpython-backports/installed-files.sha256": "01ea428f1d343b1661d662c6623bbbce7b9a90a594964728097959f822785be3"
+        "/usr/local/share/tripplanner/cpython-backports/installed-files.sha256": "abdc2154d922ab7c959378161347a06563096cb222fc6c38707c002dfd9e1066"
       }
     },
     {
@@ -6444,21 +6446,21 @@
       "release": "13",
       "artifact_type": "deb",
       "artifact_versions": {
-        "libssl3t64": "3.5.9-1~deb13u1+trip5",
-        "openssl": "3.5.9-1~deb13u1+trip5",
-        "openssl-provider-legacy": "3.5.9-1~deb13u1+trip5"
+        "libssl3t64": "3.5.9-1~deb13u1+trip6",
+        "openssl": "3.5.9-1~deb13u1+trip6",
+        "openssl-provider-legacy": "3.5.9-1~deb13u1+trip6"
       },
       "requires_dpkg": {
-        "libssl3t64": "3.5.9-1~deb13u1+trip5",
-        "openssl": "3.5.9-1~deb13u1+trip5",
-        "openssl-provider-legacy": "3.5.9-1~deb13u1+trip5"
+        "libssl3t64": "3.5.9-1~deb13u1+trip6",
+        "openssl": "3.5.9-1~deb13u1+trip6",
+        "openssl-provider-legacy": "3.5.9-1~deb13u1+trip6"
       },
       "requires_architecture": "amd64",
       "file_sha256": {
-        "/usr/lib/x86_64-linux-gnu/libcrypto.so.3": "ab3eeb4f433446fed97889edd96bc6e07dbc439904d252cbc518dac6f536aa0e",
+        "/usr/lib/x86_64-linux-gnu/libcrypto.so.3": "83165c7dd05ced44bc7d23f3af2b4355d45e1b10c0a4a31bfe357a0a756fa9f3",
         "/usr/lib/x86_64-linux-gnu/libssl.so.3": "c4f5c002a2d1dc72db2634a8c088f1afcaa2a057ad5ada4dcb78f681bb499c12",
         "/usr/lib/x86_64-linux-gnu/ossl-modules/legacy.so": "47af7436924d44b49719792780eaee3c472df720908cb969f00c940c219cba45",
-        "/usr/local/share/tripplanner/openssl-backport/patches.sha256": "8d6eb4fe7934e1fa2ba12b4cb3fcfc6859d25e7a831cff55af42a488382ec73e"
+        "/usr/local/share/tripplanner/openssl-backport/patches.sha256": "acfd983b4913f2ec1d9583c13d19938ea86e8b8efbb476d1a022db9ebdef57e9"
       },
       "ids": [
         "CVE-2026-107496",
@@ -6474,7 +6476,8 @@
         "CVE-2026-107494",
         "CVE-2026-84786",
         "CVE-2026-95690",
-        "CVE-2026-84785"
+        "CVE-2026-84785",
+        "CVE-2026-120666"
       ],
       "classification": "fixed_by_distribution_backport",
       "vendor_status": "fixed_in_exact_tripplanner_source_backport",
@@ -6495,13 +6498,15 @@
         "https://github.com/openssl/openssl/pull/33544",
         "https://github.com/openssl/openssl/pull/33634",
         "https://github.com/openssl/openssl/pull/33729",
-        "https://github.com/openssl/openssl/commit/7a14b6e410c881365881596231ea6f88e7d27c6e"
+        "https://github.com/openssl/openssl/commit/7a14b6e410c881365881596231ea6f88e7d27c6e",
+        "https://openssl-library.org/news/secadv/20261201.txt",
+        "https://github.com/openssl/openssl/commit/d48c5f13ade12430eb6ada25224ba04261310c41"
       ],
       "absent_paths": [
         "/usr/bin/openssl"
       ],
-      "review_record": "docs/evidence/security-20261127/agent-remediation.json",
-      "artifact_delta_review": "docs/evidence/security-20261127/agent-remediation.json"
+      "review_record": "docs/evidence/security-v0.1.11/agent-openssl-trip6.json",
+      "artifact_delta_review": "docs/evidence/security-v0.1.11/agent-openssl-trip6.json"
     },
     {
       "distribution": "debian",
@@ -6976,7 +6981,7 @@
       "file_sha256": {
         "/usr/local/lib/python3.13/http/client.py": "423465d4992ffe34fe6db0ec3560cd15372319b6628af3ee544483a3348dc1c7",
         "/usr/local/lib/python3.13/lib-dynload/_socket.cpython-313-x86_64-linux-gnu.so": "ab8788f2fedc1b88b281aec51a7cc8fa63a70f11312561d46a64568e0d7d8c06",
-        "/usr/local/share/tripplanner/cpython-backports/installed-files.sha256": "01ea428f1d343b1661d662c6623bbbce7b9a90a594964728097959f822785be3",
+        "/usr/local/share/tripplanner/cpython-backports/installed-files.sha256": "abdc2154d922ab7c959378161347a06563096cb222fc6c38707c002dfd9e1066",
         "/usr/local/lib/python3.13/http/cookiejar.py": "d88db01f53951c92be73570dc4005907349ec5da4a34f4beeaf808ed87dc5909",
         "/usr/local/lib/python3.13/http/cookies.py": "f2ffe419457e1f1d985f169dce6f58e45b603abc2d38799f37414c88d0eb3c01",
         "/usr/local/lib/python3.13/ssl.py": "1567ffa264e5f43e73c45ce1d7fddf4e77e3fdb09e4ebaff6e669404544abbb9",

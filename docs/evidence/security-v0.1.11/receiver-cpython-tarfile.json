@@ -1,0 +1,17 @@
+{
+  "advisory": "https://mail.python.org/archives/list/security-announce@python.org/thread/ANUOLPP6MFFJ45RT6XG2BRGZPFHMGDAS/",
+  "workflow_run": 46835738839,
+  "artifact_id": 15582587899,
+  "image_id": "sha256:668af6278241994f1a043378c271d585b950a61c19d0250626512fa42c01f1b8",
+  "previous_image_id": "sha256:03fe8d7da4f88ca20c6ec22b9012aeabd89b0e974aac0fc7416e59d46dd13e48",
+  "manifest": "/usr/local/share/tripplanner/cpython-backports/installed-files.sha256",
+  "previous_manifest_sha256": "d58a532e6599f453285fad819f57697a3d416552081b3dd8c1560f99a8de85dd",
+  "current_manifest_sha256": "57d9edcdbff4999d7d304756672b2d85e943b7504656dc24b6d16c0289c199d2",
+  "only_manifest_member_delta": {
+    "/usr/local/lib/python3.13/tarfile.py": [
+      "1d45900b8bac76641c9d93772c00237c0647cc1887906599f8cb15e7658cfdb7",
+      "04ee18c9b881408f8b105acdf0c8a86a94f5186f25ef2a886ddf0154750c7d34"
+    ]
+  },
+  "verification": "Read both provenance manifests and tarfile.py from the exported root filesystems. Verified all four content SHA-256 values against the matching image inventories. Package versions and every other manifest member are identical."
+}

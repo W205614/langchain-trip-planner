@@ -1,0 +1,47 @@
+{
+  "advisory": "https://openssl-library.org/news/secadv/20261201.txt",
+  "upstream_patch": "https://github.com/openssl/openssl/commit/d48c5f13ade12430eb6ada25224ba04261310c41",
+  "candidate_source": "4acbed31fba276e83bfb33feb6cdd0306f731f35",
+  "candidate_build_run": 46836912302,
+  "fingerprint_workflow_run": 46841460475,
+  "fingerprint_workflow_artifact": 15583618337,
+  "built_candidate_image_id": "sha256:d8a5235acddcbdbe4b42c2315b47ec91f54e9ba38f70139bd30308877515cb43",
+  "installed_versions": {
+    "libpam-modules": "1.7.0-5+trip1",
+    "libpam-modules-bin": "1.7.0-5+trip1",
+    "libpam-runtime": "1.7.0-5",
+    "libpam0g": "1.7.0-5+trip1",
+    "libssl3t64": "3.5.9-1~deb13u1+trip6",
+    "openssl": "3.5.9-1~deb13u1+trip6",
+    "openssl-provider-legacy": "3.5.9-1~deb13u1+trip6"
+  },
+  "openssl_version_banner": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+  "package_sha256": {
+    "libssl3t64_3.5.9-1~deb13u1+trip6_amd64.deb": "94ef56c1623e5ba04d97091bf31da28ced80abcba43b2162ae81594e0d30fd4a",
+    "openssl-provider-legacy_3.5.9-1~deb13u1+trip6_amd64.deb": "51c860dcbb05746576b2c9ffe3f6daabacf93a61b5eb69a7608e886de7a8e74c",
+    "openssl_3.5.9-1~deb13u1+trip6_amd64.deb": "56cb6c00ef5a11e86f9c3b2ff1279eeb706aeacfbac7fe8bf861fcd21a921635"
+  },
+  "candidate_runtime_sha256": {
+    "/usr/lib/x86_64-linux-gnu/libcrypto.so.3": "83165c7dd05ced44bc7d23f3af2b4355d45e1b10c0a4a31bfe357a0a756fa9f3",
+    "/usr/lib/x86_64-linux-gnu/libssl.so.3": "c4f5c002a2d1dc72db2634a8c088f1afcaa2a057ad5ada4dcb78f681bb499c12",
+    "/usr/lib/x86_64-linux-gnu/ossl-modules/legacy.so": "47af7436924d44b49719792780eaee3c472df720908cb969f00c940c219cba45",
+    "/usr/lib/x86_64-linux-gnu/security/pam_env.so": "6cdd760c263f19bb8a100477c0aa7b842c4069e1f2c63658f3195957ccba028a",
+    "/usr/local/share/tripplanner/openssl-backport/patches.sha256": "acfd983b4913f2ec1d9583c13d19938ea86e8b8efbb476d1a022db9ebdef57e9",
+    "/usr/local/share/tripplanner/cpython-backports/installed-files.sha256": "abdc2154d922ab7c959378161347a06563096cb222fc6c38707c002dfd9e1066",
+    "/usr/local/lib/python3.13/tarfile.py": "04ee18c9b881408f8b105acdf0c8a86a94f5186f25ef2a886ddf0154750c7d34"
+  },
+  "build_source_sha256": {
+    "backend/security/openssl-backport/build.sh": "ba1b7acca7bce8f931fe91a5b29ec62f77268c0b0279a64736dd3da42125413a",
+    "backend/security/openssl-backport/check-backport.sh": "e56055897b4fe8e39f301416b1c25d4978a4d5bc6b259b69c73958336cbc3030",
+    "backend/security/openssl-backport/README.md": "fb87589cc6b1b8ddc3e967e8b8f9b6d5d027eee59bbc928e4c5e0a6efc5c55f5",
+    "backend/security/openssl-backport/patches.sha256": "acfd983b4913f2ec1d9583c13d19938ea86e8b8efbb476d1a022db9ebdef57e9",
+    "backend/security/openssl-backport/patches/0019-CVE-2026-120666.patch": "196eebe9a820b7565341d5302ec70b4fd338c20478fd6a837ab7a5f38ab7e7e1",
+    "backend/tests/test_openssl_security_backport.py": "4913d51e6c885c60f9dc0e07c0d35b1c8f3bf0cb053195ebc43fc1b6179df701"
+  },
+  "runtime_regressions": "IPv4/IPv6 peer detection, package installation, SONAME and exported ABI checks passed",
+  "pip_check": "No broken requirements found.\nVersion: 0.163.2",
+  "cpython_manifest_changed_members": [
+    "/usr/local/lib/python3.13/tarfile.py"
+  ],
+  "previous_openssl_review": "docs/evidence/security-20261127/agent-remediation.json"
+}

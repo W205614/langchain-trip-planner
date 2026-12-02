@@ -63,7 +63,8 @@
     "backend/security/cpython-backports/test.sh": "8f99bff33c08245787e58a9d52b2964c7fb7aee1ff87e275f732617de82af2df",
     "docs/evidence/security-20261122/receiver-openssl-rebind.json": "0c5b2808325005d68c2d9bba8dd10db62fdccb9d7d7f577c84b2449c2f5d25be",
     "docs/evidence/security-20261128/receiver-libffi-delta.json": "98fdb097227e8ef39b78938ee610cd013604e1cace143b180526695cffe0e8fa",
-    "backend/security/cpython-backports/CVE-2026-107784.patch": "6398e10d10f712b22622f55f7d6cdf68d2fdfca522332e1a7745f7631d0309e0"
+    "backend/security/cpython-backports/CVE-2026-107784.patch": "6398e10d10f712b22622f55f7d6cdf68d2fdfca522332e1a7745f7631d0309e0",
+    "docs/evidence/security-v0.1.11/receiver-cpython-tarfile.json": "ea225b58cc105a3bcde3c2565847f62916befccecc8166cf02274b0c14b2b9b6"
   },
   "assessments": [
     {
@@ -1099,7 +1100,7 @@
         "/usr/local/lib/python3.13/http/cookies.py": "f2ffe419457e1f1d985f169dce6f58e45b603abc2d38799f37414c88d0eb3c01",
         "/usr/local/lib/python3.13/ssl.py": "1567ffa264e5f43e73c45ce1d7fddf4e77e3fdb09e4ebaff6e669404544abbb9",
         "/usr/local/lib/python3.13/imaplib.py": "b88fed864f221c0d2fb571bfaa35c550e81f6b83cda4b31335dd8919c9c143e0",
-        "/usr/local/share/tripplanner/cpython-backports/installed-files.sha256": "d58a532e6599f453285fad819f57697a3d416552081b3dd8c1560f99a8de85dd",
+        "/usr/local/share/tripplanner/cpython-backports/installed-files.sha256": "57d9edcdbff4999d7d304756672b2d85e943b7504656dc24b6d16c0289c199d2",
         "/usr/local/lib/python3.13/gzip.py": "ac5b777fff2f2e20d0443d17ce2e3459705fe867dbeb12471616be2063585080",
         "/usr/local/lib/python3.13/runpy.py": "d6427ee5e18638122f7f0409a38b27867034b5fe1768b35c03ab53c79b275ba6",
         "/usr/local/lib/python3.13/tarfile.py": "04ee18c9b881408f8b105acdf0c8a86a94f5186f25ef2a886ddf0154750c7d34",
@@ -1156,7 +1157,7 @@
         "https://github.com/python/cpython/commit/8aa5d657e4d3f1a4cca5ff6c976e2e868e0a9056",
         "https://github.com/python/cpython/pull/161357"
       ],
-      "artifact_delta_review": "docs/evidence/security-20261128/receiver-libffi-delta.json"
+      "artifact_delta_review": "docs/evidence/security-v0.1.11/receiver-cpython-tarfile.json"
     }
   ]
 }
