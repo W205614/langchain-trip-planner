@@ -13,7 +13,7 @@ fetch_source() {
 }
 echo "$APKBUILD_SHA256  /trip-busybox/aports-busybox.tar.gz" | sha256sum -c -
 tar -xzf /trip-busybox/aports-busybox.tar.gz --strip-components=3 -C /work/main/busybox
-fetch_source "https://busybox.net/downloads/busybox-$UPSTREAM_VERSION.tar.bz2" "/var/cache/distfiles/busybox-$UPSTREAM_VERSION.tar.bz2"
+fetch_source "https://distfiles.alpinelinux.org/distfiles/v3.24/busybox-$UPSTREAM_VERSION.tar.bz2" "/var/cache/distfiles/busybox-$UPSTREAM_VERSION.tar.bz2"
 echo "$UPSTREAM_SHA256  /var/cache/distfiles/busybox-$UPSTREAM_VERSION.tar.bz2" | sha256sum -c -
 cd /work/main/busybox
 grep -qx 'pkgver=1.37.0' APKBUILD

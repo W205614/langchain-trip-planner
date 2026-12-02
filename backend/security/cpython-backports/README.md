@@ -36,6 +36,11 @@ The build replaces `_socket`, `http.client`, `http.cookiejar`, `http.cookies`,
   The patch keeps the merged 3.14 runtime changes and adjusts the three CLI
   hunks to match 3.13.18. The runtime uses the rebuilt `libpython`, which
   contains frozen `runpy`, and the patched on-disk standard library modules.
+* CVE-2026-107784 uses the production `Lib/tarfile.py` hunk from the public
+  [CPython 3.13 backport proposal](https://github.com/python/cpython/pull/161357)
+  at `2185ed8f973416990ac9323567026c9fdbd998f5`. The upstream advisory scopes
+  the original filesystem impact to Windows. Both Linux images install the
+  patched module and record its exact digest.
 
 The patches contain PSF-licensed upstream code. The complete original source,
 patches and build instructions must remain in the corresponding-source bundle.

@@ -13,6 +13,7 @@ patch --fuzz=0 -p1 < /patches/CVE-2026-124249.patch
 patch --fuzz=0 -p1 < /patches/CVE-2026-19552.patch
 patch --fuzz=0 -p1 < /patches/CVE-2026-115559.patch
 patch --fuzz=0 -p1 < /patches/CVE-2026-115791.patch
+patch --fuzz=0 -p1 < /patches/CVE-2026-107784.patch
 # Keep the runtime, tests and NEWS from the upstream patch. The 3.16 manual
 # hunk references attributes that are absent from the 3.13 manual.
 sed -n '/^diff --git a\/Lib\/http\/cookies.py /,$p' /patches/CVE-2026-16052.patch > /tmp/trip-stdlib-cookies.patch

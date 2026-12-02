@@ -7,9 +7,9 @@
     "deploy/images/alert-receiver.Dockerfile.dockerignore": "d028e11e9df300c026001c51ab88348e006de25de829ec15adb6d5697b073500",
     "deploy/images/tests/receiver_security_check.py": "d2f6d11a8a969c83eb89c9ededd486d384be10562bd9c2d14e2b9bf0ae2dee2c",
     "backend/scripts/operational_alert_receiver.py": "823d6f65f52de27737cd1f8e8331dd4b7c3924575970fec2f03ce0c4446accfd",
-    "backend/security/cpython-backports/build.sh": "704482d02447b33bf8b1545a793e1add1890870a8f7fe18d8e093679dae81528",
-    "backend/security/cpython-backports/patches.sha256": "4e3853daff89bf2bdbe26bf74b81a7c3c950ca3212a44e3e33efca6a59a7edbf",
-    "backend/security/cpython-backports/README.md": "111f000b94f9495d4c27192d8ab22739930c9099f49afda2ca2b8360ef97fe47",
+    "backend/security/cpython-backports/build.sh": "53bcbf656531ea32b57566b4b200b6003edf87e6208b6b93964c261aaf5bd13e",
+    "backend/security/cpython-backports/patches.sha256": "86cdede5745750b8936b65f231a7bb90269291ed02dca971576c05efd12818ea",
+    "backend/security/cpython-backports/README.md": "a1a3837f23b917bc33924f20dc7bf34b70eb0725e00e4a59bf6e8ed33adb990d",
     "docs/evidence/runtime-support-security-20261110/receiver-review.md": "a23bbb2c384b9bb1c7f2937d2ae2749f5cabc51311086839c2e48c76084f73d6",
     "docs/evidence/runtime-support-security-20261110/receiver-artifacts.json": "fc456380d90afb39dd46ea6927cbf6bf6f89fa0ff6d5e19715d48fc2c29491a3",
     "backend/security/cpython-backports/CVE-2025-15367.patch": "91b3e851cf4e6cf85d1abab8bd384ab79069346a341e3441d8cd89e411fd967a",
@@ -62,7 +62,8 @@
     "backend/security/cpython-backports/CVE-2026-115791.patch": "2008437c586077ec7c368a499c418bd95c6955520dcfb02899665ad8f4906c58",
     "backend/security/cpython-backports/test.sh": "8f99bff33c08245787e58a9d52b2964c7fb7aee1ff87e275f732617de82af2df",
     "docs/evidence/security-20261122/receiver-openssl-rebind.json": "0c5b2808325005d68c2d9bba8dd10db62fdccb9d7d7f577c84b2449c2f5d25be",
-    "docs/evidence/security-20261128/receiver-libffi-delta.json": "98fdb097227e8ef39b78938ee610cd013604e1cace143b180526695cffe0e8fa"
+    "docs/evidence/security-20261128/receiver-libffi-delta.json": "98fdb097227e8ef39b78938ee610cd013604e1cace143b180526695cffe0e8fa",
+    "backend/security/cpython-backports/CVE-2026-107784.patch": "6398e10d10f712b22622f55f7d6cdf68d2fdfca522332e1a7745f7631d0309e0"
   },
   "assessments": [
     {
@@ -478,7 +479,7 @@
         "/usr/local/share/tripplanner/cpython-backports/installed-files.sha256": "d58a532e6599f453285fad819f57697a3d416552081b3dd8c1560f99a8de85dd",
         "/usr/local/lib/python3.13/gzip.py": "ac5b777fff2f2e20d0443d17ce2e3459705fe867dbeb12471616be2063585080",
         "/usr/local/lib/python3.13/runpy.py": "d6427ee5e18638122f7f0409a38b27867034b5fe1768b35c03ab53c79b275ba6",
-        "/usr/local/lib/python3.13/tarfile.py": "1d45900b8bac76641c9d93772c00237c0647cc1887906599f8cb15e7658cfdb7",
+        "/usr/local/lib/python3.13/tarfile.py": "04ee18c9b881408f8b105acdf0c8a86a94f5186f25ef2a886ddf0154750c7d34",
         "/usr/local/lib/python3.13/zipfile/__init__.py": "80b0ec4c7b17b895d15eea638c133f505ac33a6cfd28685e805665ffd4880631"
       },
       "review_record": "backend/security/cpython-backports/README.md",
@@ -520,15 +521,17 @@
         "CVE-2026-16052",
         "CVE-2026-19552",
         "CVE-2026-115559",
-        "CVE-2026-115791"
+        "CVE-2026-115791",
+        "CVE-2026-107784"
       ],
-      "reason": "The installed CPython 3.13.18 modules contain the reviewed cookie, TLS, IMAP and archive CLI backports. The official executable, rebuilt shared library containing frozen runpy, patched archive modules and installed manifest must match.",
+      "reason": "The installed CPython 3.13.18 modules contain the reviewed cookie, TLS, IMAP and archive CLI backports. The official executable, rebuilt shared library containing frozen runpy, patched archive modules and installed manifest must match. The installed tarfile.py also carries the pinned CPython 3.13 production change for CVE-2026-107784.",
       "references": [
         "https://github.com/python/cpython/commit/8eb3d2c1c41ca7ce628554413981c1eb763a1494",
         "https://github.com/python/cpython/commit/27026842f6774c167295f4b59972589f12ec5987",
         "https://github.com/python/cpython/commit/8dde46eaa6baf5f027a7234845b20d50b509624e",
         "https://github.com/python/cpython/commit/2f0e294d85c905691e360586ebd1d1f7e7a1f5df",
-        "https://github.com/python/cpython/commit/8aa5d657e4d3f1a4cca5ff6c976e2e868e0a9056"
+        "https://github.com/python/cpython/commit/8aa5d657e4d3f1a4cca5ff6c976e2e868e0a9056",
+        "https://github.com/python/cpython/pull/161357"
       ],
       "artifact_delta_review": "docs/evidence/security-20261122/receiver-openssl-rebind.json"
     },
@@ -698,13 +701,13 @@
         "alpine-baselayout-data": "3.7.2-r1",
         "alpine-keys": "2.6-r0",
         "alpine-release": "3.24.4-r0",
-        "apk-tools": "3.0.9-r0",
+        "apk-tools": "3.0.11-r0",
         "busybox": "1.37.0_p20261110-r0",
         "busybox-binsh": "1.37.0_p20261110-r0",
         "ca-certificates": "20261020-r0",
         "ca-certificates-bundle": "20261020-r0",
         "gdbm": "1.26-r0",
-        "libapk": "3.0.9-r0",
+        "libapk": "3.0.11-r0",
         "libbz2": "1.0.8-r6",
         "libcrypto3": "3.5.10_p20261202-r0",
         "libffi": "3.8.2-r0",
@@ -812,13 +815,13 @@
         "alpine-baselayout-data": "3.7.2-r1",
         "alpine-keys": "2.6-r0",
         "alpine-release": "3.24.4-r0",
-        "apk-tools": "3.0.9-r0",
+        "apk-tools": "3.0.11-r0",
         "busybox": "1.37.0_p20261110-r0",
         "busybox-binsh": "1.37.0_p20261110-r0",
         "ca-certificates": "20261020-r0",
         "ca-certificates-bundle": "20261020-r0",
         "gdbm": "1.26-r0",
-        "libapk": "3.0.9-r0",
+        "libapk": "3.0.11-r0",
         "libbz2": "1.0.8-r6",
         "libcrypto3": "3.5.10_p20261202-r0",
         "libffi": "3.8.2-r0",
@@ -925,13 +928,13 @@
         "alpine-baselayout-data": "3.7.2-r1",
         "alpine-keys": "2.6-r0",
         "alpine-release": "3.24.4-r0",
-        "apk-tools": "3.0.9-r0",
+        "apk-tools": "3.0.11-r0",
         "busybox": "1.37.0_p20261110-r0",
         "busybox-binsh": "1.37.0_p20261110-r0",
         "ca-certificates": "20261020-r0",
         "ca-certificates-bundle": "20261020-r0",
         "gdbm": "1.26-r0",
-        "libapk": "3.0.9-r0",
+        "libapk": "3.0.11-r0",
         "libbz2": "1.0.8-r6",
         "libcrypto3": "3.5.10_p20261202-r0",
         "libffi": "3.8.2-r0",
@@ -1038,13 +1041,13 @@
         "alpine-baselayout-data": "3.7.2-r1",
         "alpine-keys": "2.6-r0",
         "alpine-release": "3.24.4-r0",
-        "apk-tools": "3.0.9-r0",
+        "apk-tools": "3.0.11-r0",
         "busybox": "1.37.0_p20261110-r0",
         "busybox-binsh": "1.37.0_p20261110-r0",
         "ca-certificates": "20261020-r0",
         "ca-certificates-bundle": "20261020-r0",
         "gdbm": "1.26-r0",
-        "libapk": "3.0.9-r0",
+        "libapk": "3.0.11-r0",
         "libbz2": "1.0.8-r6",
         "libcrypto3": "3.5.10_p20261202-r0",
         "libffi": "3.8.2-r0",
@@ -1099,7 +1102,7 @@
         "/usr/local/share/tripplanner/cpython-backports/installed-files.sha256": "d58a532e6599f453285fad819f57697a3d416552081b3dd8c1560f99a8de85dd",
         "/usr/local/lib/python3.13/gzip.py": "ac5b777fff2f2e20d0443d17ce2e3459705fe867dbeb12471616be2063585080",
         "/usr/local/lib/python3.13/runpy.py": "d6427ee5e18638122f7f0409a38b27867034b5fe1768b35c03ab53c79b275ba6",
-        "/usr/local/lib/python3.13/tarfile.py": "1d45900b8bac76641c9d93772c00237c0647cc1887906599f8cb15e7658cfdb7",
+        "/usr/local/lib/python3.13/tarfile.py": "04ee18c9b881408f8b105acdf0c8a86a94f5186f25ef2a886ddf0154750c7d34",
         "/usr/local/lib/python3.13/zipfile/__init__.py": "80b0ec4c7b17b895d15eea638c133f505ac33a6cfd28685e805665ffd4880631"
       },
       "review_record": "backend/security/cpython-backports/README.md",
@@ -1141,15 +1144,17 @@
         "CVE-2026-16052",
         "CVE-2026-19552",
         "CVE-2026-115559",
-        "CVE-2026-115791"
+        "CVE-2026-115791",
+        "CVE-2026-107784"
       ],
-      "reason": "The installed CPython 3.13.18 modules contain the reviewed cookie, TLS, IMAP and archive CLI backports. The official executable, rebuilt shared library containing frozen runpy, patched archive modules and installed manifest must match.",
+      "reason": "The installed CPython 3.13.18 modules contain the reviewed cookie, TLS, IMAP and archive CLI backports. The official executable, rebuilt shared library containing frozen runpy, patched archive modules and installed manifest must match. The installed tarfile.py also carries the pinned CPython 3.13 production change for CVE-2026-107784.",
       "references": [
         "https://github.com/python/cpython/commit/8eb3d2c1c41ca7ce628554413981c1eb763a1494",
         "https://github.com/python/cpython/commit/27026842f6774c167295f4b59972589f12ec5987",
         "https://github.com/python/cpython/commit/8dde46eaa6baf5f027a7234845b20d50b509624e",
         "https://github.com/python/cpython/commit/2f0e294d85c905691e360586ebd1d1f7e7a1f5df",
-        "https://github.com/python/cpython/commit/8aa5d657e4d3f1a4cca5ff6c976e2e868e0a9056"
+        "https://github.com/python/cpython/commit/8aa5d657e4d3f1a4cca5ff6c976e2e868e0a9056",
+        "https://github.com/python/cpython/pull/161357"
       ],
       "artifact_delta_review": "docs/evidence/security-20261128/receiver-libffi-delta.json"
     }
