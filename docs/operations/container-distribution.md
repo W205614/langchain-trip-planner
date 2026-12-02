@@ -4,7 +4,7 @@
 
 ## 首次使用镜像
 
-获取对应 Tag 的源码，按该版本 Release 的启动说明准备模型、高德服务端配置并首次生成 `deploy/runtime/`。应用镜像不包含配置、账号、数据库、上传或向量索引。在项目根目录 `.env` 显式设置对应的 `TRIP_VERSION`，并按需填写浏览器地图 Key：
+获取对应 Tag 的源码，按该版本 README 准备模型、高德服务端配置并首次生成 `deploy/runtime/`。应用镜像不包含配置、账号、数据库、上传或向量索引。在项目根目录 `.env` 显式设置对应的 `TRIP_VERSION`，并按需填写浏览器地图 Key：
 
 ```dotenv
 TRIP_VERSION=v0.1.11
@@ -46,6 +46,20 @@ glibc、libstdc++ 和 util-linux 的项目修改见源码包 `project/backend/se
 5. 按公开发布范围设置新建 GHCR 包可见性，匿名拉取并核对 registry 摘要和许可入口；完成实际使用者验收后更新本机日常环境。
 
 Packages 列表读取、指定版本读取、推送及公开可见性分别验收。403 或列表为空不能代替这些结果。发布后的事实和限制写入该批次交付记录，历史失败日志保留。
+
+## v0.1.11 的不可变身份
+
+[Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.1.11) 和 Git Tag 都绑定发布提交 `d33d092014b038b8f2a0198ef144c2da4de0b77e`。三个 `linux/amd64` 镜像以 `:v0.1.11` 发布，复用从 `4acbed31fba276e83bfb33feb6cdd0306f731f35` 构建的应用层。两个提交之间的组件文件变化为 Python 和前端测试更新。匿名消费者核对了附件、镜像配置及有序层。
+
+| 组件 | Registry 摘要 | 配置摘要 |
+| --- | --- | --- |
+| Agent | `sha256:9cbe8ceffd109499d76a01b03a1ce6423f27b4e58bb3102bf0e9101212349831` | `sha256:cf80eb62a9378d1c057437240e48758129c3f34b0760ad8e599e68d1b73a661f` |
+| Java 业务服务 | `sha256:4ae354264c321b21f5e07df375520d3918a806be3c238da9c9da419abcf9fa9b` | `sha256:fbbd741ba3837dc90a3e3971998767657cf2d5a98145767a6f73b2068c8c9457` |
+| Web 前端 | `sha256:fbbc2a7194d9ca97fd1fefbcd208439eeaf18ec3fcb8cfeb4e9d11c15b2916fe` | `sha256:2a65097e4477f4a516387487c0a5a7ce39c4af61e9ef2aeab3b5b9930ec191b7` |
+
+[同提交 CI](https://github.com/W205614/langchain-trip-planner/actions/runs/46856538491)、[安全检查](https://github.com/W205614/langchain-trip-planner/actions/runs/46856538564)、[封装镜像复扫](https://github.com/W205614/langchain-trip-planner/actions/runs/46868098422)和[推广与匿名消费者检查](https://github.com/W205614/langchain-trip-planner/actions/runs/46872129903)均通过。Release 的 `container-manifest.json` 记录了镜像身份，`SHA256SUMS` 记录附件校验值。
+
+在独立的 Windows Docker Desktop 环境，用空业务卷和三个公开应用镜像完成新账号注册、杭州一日行程生成和重新登录读回。同一份结果含一个高德 POI 和时间轴，营业与预约保留待核验。OpenAI `gpt-6.1-sol` 返回成功，记录 1 次文本请求及 34 次高德 MCP 工具调用，未调用 Embedding 或视觉。未登录提交被拒绝。此次业务验证使用已验收的 PostgreSQL 17.12 镜像和独立数据卷。
 
 ## v0.1.10 的不可变身份
 

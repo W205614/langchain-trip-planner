@@ -34,9 +34,9 @@ SELECT d.id,d.submitted_by,d.reviewed_by FROM knowledge_documents d
 
 ## 备份和恢复
 
-Windows 任务 `TripPlanner-AutomatedBackup` 保持停用。截至 2026-11-28，本机项目目录的 `backups/` 仅保留备份状态说明。此前的本机恢复点已退役，回收站载荷不可作为受管备份。
+Windows 任务 `TripPlanner-AutomatedBackup` 保持停用。本机 `backups/` 下的 v0.1.11 升级前恢复点包含业务数据库、原件、索引、账本和原配置，按其 `RESTORE.md` 操作。监控数据卷的恢复需另行准备。此前已退役的恢复点不能用于当前恢复。
 
-v0.1.10 升级前曾使用成套快照在独立环境验证恢复，核对 46 张原表、1,132 行，并验证 Flyway V21。该次结果见[本版验收记录](container-distribution.md#v0110-的不可变身份)。本机保留的三张 v0.1.9 镜像可供回退。涉及数据库迁移的回退还需要兼容的数据备份及配置，升级前须先生成并验证新的恢复点。
+v0.1.11 应用升级前使用现有恢复点在隔离环境核对了 47 张表、1,133 行和 13 个备份载荷。候选后端沿用 21 条 Flyway 记录。回退按恢复点记录获取 v0.1.10 的三个应用摘要，并使用该恢复点的兼容数据和配置。v0.1.10 的既往恢复记录仍见[对应版本验收](container-distribution.md#v0110-的不可变身份)。
 
 以下命令仅核查任务状态，不启动备份或业务容器：
 

@@ -94,7 +94,7 @@ Java 管理账号、行程、任务、权限和持久化；Agent 处理规划、
 
 已验证发布平台为 **Linux/amd64**，本机使用 Windows Docker Desktop。两条 Docker 路线都需要 Docker Compose、Git、用于配置生成的 Python 3.11+ 与 pip；无需在宿主安装 JDK 或 Node。源码冷构建还会下载编译工具和依赖，时间及资源需求明显高于拉取应用镜像。
 
-### 1. 选择源码版本并准备配置
+### 1. 获取发布源码并准备配置
 
 预构建镜像请使用同版本的源码和部署配置。基于其他提交构建时，请在该提交的检出目录中执行源码路线，并用该提交的 SHA 设置 `BUILD_REVISION`。
 
@@ -165,9 +165,11 @@ docker compose ps
 
 此路线重新构建，不承诺与公开镜像逐字节相同。已有构建缓存时，获取前端系统安全更新可执行`docker compose build --pull --no-cache frontend`，再按原Compose启动。复现随发行物保留的历史评估输入时，先按[源码与历史输入说明](docs/operations/container-distribution.md)准备并验证原始文件；不设置伪造的 CI 环境变量，也不将历史报告视为新一轮模型测试。
 
-### 3. 打开并验证
+### 3. 访问
 
 打开 [http://127.0.0.1:8380](http://127.0.0.1:8380)，注册自己的账号并登录；没有默认账号密码。数据库由 Flyway 初始化。模板仅把前端端口绑定到本机，Java、Agent 和 PostgreSQL 不开放宿主端口。
+
+### 4. 首次使用
 
 1. 首次选择一个城市、一天行程，填写必要的每日时窗与已知预约。确认供应商额度后提交。
 2. 查看任务进度和结果中的待核验项；刷新页面，再从“我的行程”打开同一记录，确认持久化与恢复。
@@ -183,11 +185,17 @@ docker compose @imageCompose stop
 
 不要用 `down -v` 处理配置或启动问题。数据位置、已有七服务的启动与升级、备份及回退边界见[单机运行手册](docs/operations/single-host.md)。
 
+### 5. 常见问题
+
+- **端口占用**。在根目录 `.env` 把 `APP_PORT` 改为未使用的端口，例如 `8381`，并用同一端口访问。并行运行多个安装目录时，每套还需要独立的 Compose 项目名和数据目录。
+- **数据库构建下载失败**。两条 Docker 路线都需要 Alpine 软件源。看到 APK 索引 I/O 错误时，确认 Docker Desktop 的网络或代理能访问报错的仓库，重新执行启动路线的构建步骤。
+- **模型报错或地图空白**。生成任务依赖服务端模型和高德 MCP 配置，可从任务详情查看失败原因。仅浏览器地图空白时，检查浏览器 JS Key 与浏览器控制台。
+
 ## 验证、开发与运维
 
-修改源码后，可按贡献指南启动独立的数据库和离线验证栈，检查创建、调整和刷新行程等流程。真实模型和高德联调需要单独配置。v0.1.10 已核对三张公开镜像的不可变摘要、层和运行配置。输入、事实或有效期变化后需要重新核验。
+修改源码后，可按贡献指南启动独立的数据库和离线验证栈，检查创建、调整和刷新行程等流程。真实模型和高德联调需要单独配置。输入、事实或有效期变化后需要重新核验。
 
-v0.1.11 的候选验收范围包括行程生成、改排确认、资料上传和原件读回。制品摘要与验收记录随 Release 提供。[v0.1.11 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.1.11)。
+v0.1.11 的三个公开应用镜像已按摘要匿名拉取并核对配置和有序层。发行附件、源码提交和 CI 回执见[本版验证与制品身份](docs/operations/container-distribution.md#v0111-的不可变身份)。
 
 - [贡献与按改动选择测试](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [安全复核规则](docs/operations/security-review-policy.md)
 - [时间规划与恢复](docs/operations/final-planning.md) · [事实与费用工作台](docs/operations/trip-operations.md) · [高德 MCP](docs/amap-mcp.md)
