@@ -4,7 +4,7 @@
   "scope": "Exact Alpine 3.24.4 amd64 OpenSSL APK revisions and installed ELF review for seven built backports. Grype raw findings are retained.",
   "source_bindings": {
     ".github/workflows/security.yml": "fc80f12a4c7b9c880a3ea0c51eb329c05e2bddfb0798e3d721728f1537c687e4",
-    "business-backend/Dockerfile": "51b399b2f42d36d4e4a5169d18ca655173de1bd4ce90d15a1c6aeeb3119032c5",
+    "business-backend/Dockerfile": "ae83955ab2826ebef867f27cd01b55b8c72e907cd7209454f43d54047a314ada",
     "business-backend/security/openssl-backport/build.sh": "780a4b4680a3fc78c624737b55365b0c15be5fa7619a3495b24adcc98a42b529",
     "business-backend/security/openssl-backport/cli.sha256": "728b59bb4ba187b383caa5db4370978a416c44a75507461511f55438049d1a13",
     "business-backend/security/openssl-backport/install.sh": "f5cf366ef73cb3f39d25716271ea7f50bebeaf2ca44538c5bb4c3d619199ed27",
