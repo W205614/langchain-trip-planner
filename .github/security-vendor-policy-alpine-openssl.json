@@ -1,38 +1,38 @@
 {
   "schema_version": 2,
   "review_policy": "source_and_artifact_bound",
-  "scope": "Exact Alpine 3.24.4 amd64 OpenSSL APK revisions and installed ELF review for seven built backports. Grype raw findings are retained.",
+  "scope": "Exact Alpine 3.24.4 amd64 OpenSSL 3.5.10 APK revisions and installed ELF review for six upstream fixes and the remaining DTLS backport. Grype raw findings are retained.",
   "source_bindings": {
     ".github/workflows/security.yml": "fc80f12a4c7b9c880a3ea0c51eb329c05e2bddfb0798e3d721728f1537c687e4",
     "business-backend/Dockerfile": "ae83955ab2826ebef867f27cd01b55b8c72e907cd7209454f43d54047a314ada",
-    "business-backend/security/openssl-backport/build.sh": "780a4b4680a3fc78c624737b55365b0c15be5fa7619a3495b24adcc98a42b529",
-    "business-backend/security/openssl-backport/cli.sha256": "728b59bb4ba187b383caa5db4370978a416c44a75507461511f55438049d1a13",
-    "business-backend/security/openssl-backport/install.sh": "f5cf366ef73cb3f39d25716271ea7f50bebeaf2ca44538c5bb4c3d619199ed27",
-    "business-backend/security/openssl-backport/libraries.sha256": "418bb055714e6ad60db4f7c99ce46402ffbe51564550396ff96509deeab31135",
-    "business-backend/security/openssl-backport/recipe.tar.gz": "7eff065afa6bb9739de575c3798ac0cb7640f9d23d45406c38578382534276e9",
-    "business-backend/security/openssl-backport/source.lock": "2c2df79813a230a18afb33dc8b70770327bafc87ceb8be958e535af00c8528a9",
+    "business-backend/security/openssl-backport/build.sh": "7aac4b2530d8bf8da6f09a3bd714c221785ee01d1fc835981eafd26b0518e6fc",
+    "business-backend/security/openssl-backport/cli.sha256": "9ca8a7a22af6ffa2a350004ff95c906155c157b2a055000c4286324be1001640",
+    "business-backend/security/openssl-backport/install.sh": "e41a27f4466332ef385b9e22d1b93fe4508d2d38577218f95262703f732b47d0",
+    "business-backend/security/openssl-backport/libraries.sha256": "9d7534331a85737dc4e8a1a4ac5befba0eee04652431b2b64effb023ca98c7e9",
+    "business-backend/security/openssl-backport/recipe.tar.gz": "33b117425f4230d91fc532e2c509cca11595cd864589e53e5c9e0fd2d730396e",
+    "business-backend/security/openssl-backport/source.lock": "9b39a2c94afd611d634a78a2fd22178e13ba316e5df998cc1fc9855fee32665c",
     "deploy/images/.dockerignore": "79579feb0b7b34a40a456fa9ee4b129843595eae85a00dc99321ec1579833a56",
     "deploy/images/alert-receiver.Dockerfile": "5730f8763dbc21e5484397cc8b4cf278c9162dce9b01f0bbe38becc2e1a9f86a",
     "deploy/images/alert-receiver.Dockerfile.dockerignore": "d028e11e9df300c026001c51ab88348e006de25de829ec15adb6d5697b073500",
     "deploy/images/alertmanager.Dockerfile": "5dbaefe676dc8660aa9e81d86b7ff4cfc1f75e0d8a1bac1830ee5b8125303e09",
     "deploy/images/caddy.Dockerfile": "a5df89ff9626653317ee9078c4a42dfa1e724b6b0e47b3370add11a86b021722",
-    "deploy/images/openssl-backport/build.sh": "780a4b4680a3fc78c624737b55365b0c15be5fa7619a3495b24adcc98a42b529",
-    "deploy/images/openssl-backport/cli.sha256": "728b59bb4ba187b383caa5db4370978a416c44a75507461511f55438049d1a13",
-    "deploy/images/openssl-backport/install.sh": "f5cf366ef73cb3f39d25716271ea7f50bebeaf2ca44538c5bb4c3d619199ed27",
-    "deploy/images/openssl-backport/libraries.sha256": "418bb055714e6ad60db4f7c99ce46402ffbe51564550396ff96509deeab31135",
-    "deploy/images/openssl-backport/README.md": "e822cc1ec54f7d3b81399e8373229ebc809c515bd6fea7c53a241ef864ef4cdc",
-    "deploy/images/openssl-backport/recipe.tar.gz": "7eff065afa6bb9739de575c3798ac0cb7640f9d23d45406c38578382534276e9",
-    "deploy/images/openssl-backport/source.lock": "2c2df79813a230a18afb33dc8b70770327bafc87ceb8be958e535af00c8528a9",
+    "deploy/images/openssl-backport/build.sh": "7aac4b2530d8bf8da6f09a3bd714c221785ee01d1fc835981eafd26b0518e6fc",
+    "deploy/images/openssl-backport/cli.sha256": "9ca8a7a22af6ffa2a350004ff95c906155c157b2a055000c4286324be1001640",
+    "deploy/images/openssl-backport/install.sh": "e41a27f4466332ef385b9e22d1b93fe4508d2d38577218f95262703f732b47d0",
+    "deploy/images/openssl-backport/libraries.sha256": "9d7534331a85737dc4e8a1a4ac5befba0eee04652431b2b64effb023ca98c7e9",
+    "deploy/images/openssl-backport/README.md": "7303f767f631d7a48b4e1ccd2197193c0929df75839ffef05f8fd4521c2303f6",
+    "deploy/images/openssl-backport/recipe.tar.gz": "33b117425f4230d91fc532e2c509cca11595cd864589e53e5c9e0fd2d730396e",
+    "deploy/images/openssl-backport/source.lock": "9b39a2c94afd611d634a78a2fd22178e13ba316e5df998cc1fc9855fee32665c",
     "deploy/images/postgres.Dockerfile": "8f7463136585f7dce6aef857dbf55a798c60df7726b632efde243cff9c7c9e1e",
     "deploy/images/prometheus.Dockerfile": "5bb89fd7c37fe78c9531a69919d13965ff3c6db17d051f507296d130e4edb2c9",
     "frontend/Dockerfile": "5e7e3e1bcfce738af8f4ec6bf0496b0c3c8983e741186c5a2b4393825b950b32",
-    "frontend/security/openssl-backport/build.sh": "780a4b4680a3fc78c624737b55365b0c15be5fa7619a3495b24adcc98a42b529",
-    "frontend/security/openssl-backport/cli.sha256": "728b59bb4ba187b383caa5db4370978a416c44a75507461511f55438049d1a13",
-    "frontend/security/openssl-backport/install.sh": "f5cf366ef73cb3f39d25716271ea7f50bebeaf2ca44538c5bb4c3d619199ed27",
-    "frontend/security/openssl-backport/libraries.sha256": "418bb055714e6ad60db4f7c99ce46402ffbe51564550396ff96509deeab31135",
-    "frontend/security/openssl-backport/recipe.tar.gz": "7eff065afa6bb9739de575c3798ac0cb7640f9d23d45406c38578382534276e9",
-    "frontend/security/openssl-backport/source.lock": "2c2df79813a230a18afb33dc8b70770327bafc87ceb8be958e535af00c8528a9",
-    "tools/image_policy.py": "a839fc5ed3ff07265fa854a6ca6ca31e28e60981aee3f0826f0a8ce78c506b2e",
+    "frontend/security/openssl-backport/build.sh": "7aac4b2530d8bf8da6f09a3bd714c221785ee01d1fc835981eafd26b0518e6fc",
+    "frontend/security/openssl-backport/cli.sha256": "9ca8a7a22af6ffa2a350004ff95c906155c157b2a055000c4286324be1001640",
+    "frontend/security/openssl-backport/install.sh": "e41a27f4466332ef385b9e22d1b93fe4508d2d38577218f95262703f732b47d0",
+    "frontend/security/openssl-backport/libraries.sha256": "9d7534331a85737dc4e8a1a4ac5befba0eee04652431b2b64effb023ca98c7e9",
+    "frontend/security/openssl-backport/recipe.tar.gz": "33b117425f4230d91fc532e2c509cca11595cd864589e53e5c9e0fd2d730396e",
+    "frontend/security/openssl-backport/source.lock": "9b39a2c94afd611d634a78a2fd22178e13ba316e5df998cc1fc9855fee32665c",
+    "tools/image_policy.py": "df499b62da0d070ca5a80a601bc7c8ba7fc10edb1f16d81b25e78b00f1ac171d",
     "tools/security_gate.py": "f1371df349536ecb32e973556e45197141ccfe2096f9dd8c2a58e710da5253df",
     "tools/sync_busybox_inputs.py": "9ddbd50e04fbf779458a039b940ab714d2c4f077ec7c9fa2e10ba5aab1adf523"
   },
@@ -42,7 +42,7 @@
       "release": "3.24.4",
       "artifact_type": "apk",
       "artifact_versions": {
-        "libcrypto3": "3.5.9_p20261122-r0"
+        "libcrypto3": "3.5.10_p20261202-r0"
       },
       "ids": [
         "CVE-2026-107493",
@@ -56,8 +56,8 @@
       "classification": "fixed_by_distribution_backport",
       "requires_architecture": "amd64",
       "requires_apk": {
-        "libcrypto3": "3.5.9_p20261122-r0",
-        "libssl3": "3.5.9_p20261122-r0"
+        "libcrypto3": "3.5.10_p20261202-r0",
+        "libssl3": "3.5.10_p20261202-r0"
       },
       "requires_apk_architectures": {
         "libcrypto3": "x86_64",
@@ -69,14 +69,14 @@
         "/usr/lib/ossl-modules/legacy.so"
       ],
       "file_sha256": {
-        "/usr/lib/libcrypto.so.3": "2cf8f4862ee5d90a187f4dff3ee8b4a79a4fc101b9e468b72aaec314680e58cc",
-        "/usr/lib/libssl.so.3": "d73268019d9e4008d56ceb88817cb598d81b8dfc736e97a93520b28777216fc7",
-        "/usr/lib/ossl-modules/legacy.so": "f82d2d3f31903546c8814a7e572fd47477336ea878da407c636bc518ec120568",
-        "/usr/local/share/tripplanner/openssl-backport/source.lock": "2c2df79813a230a18afb33dc8b70770327bafc87ceb8be958e535af00c8528a9",
-        "/usr/local/share/tripplanner/openssl-backport/recipe.tar.gz": "7eff065afa6bb9739de575c3798ac0cb7640f9d23d45406c38578382534276e9"
+        "/usr/lib/libcrypto.so.3": "e6696c86be46bd6f78c554f601133b1298cc0715c77cfae02e587d22093c511c",
+        "/usr/lib/libssl.so.3": "43cf31f240ad03e50d027b6505535bacf6031007555382fdedac03f8df9f7ff1",
+        "/usr/lib/ossl-modules/legacy.so": "c8fdae080cfcb4c0bfc079aefab847bb3ccbd1792214ece9a5dd5adb82f80bee",
+        "/usr/local/share/tripplanner/openssl-backport/source.lock": "9b39a2c94afd611d634a78a2fd22178e13ba316e5df998cc1fc9855fee32665c",
+        "/usr/local/share/tripplanner/openssl-backport/recipe.tar.gz": "33b117425f4230d91fc532e2c509cca11595cd864589e53e5c9e0fd2d730396e"
       },
       "review_record": "deploy/images/openssl-backport/README.md",
-      "reason": "The signed Alpine APKs carry seven OpenSSL 3.5 backports. The final image must match the exact package versions, ELF digests and source recipe.",
+      "reason": "The signed Alpine APKs include six fixes from OpenSSL 3.5.10 and the reviewed CVE-2026-95690 DTLS backport. The final image must match the exact package versions, ELF digests and source recipe.",
       "references": [
         "https://github.com/openssl/openssl/commit/f3acb0a3328046741479482c51cec815839e1b05",
         "https://github.com/openssl/openssl/commit/468c287cf451a834b370b69ab321b8ffdfac23aa",
@@ -92,7 +92,7 @@
       "release": "3.24.4",
       "artifact_type": "apk",
       "artifact_versions": {
-        "libssl3": "3.5.9_p20261122-r0"
+        "libssl3": "3.5.10_p20261202-r0"
       },
       "ids": [
         "CVE-2026-107493",
@@ -106,8 +106,8 @@
       "classification": "fixed_by_distribution_backport",
       "requires_architecture": "amd64",
       "requires_apk": {
-        "libcrypto3": "3.5.9_p20261122-r0",
-        "libssl3": "3.5.9_p20261122-r0"
+        "libcrypto3": "3.5.10_p20261202-r0",
+        "libssl3": "3.5.10_p20261202-r0"
       },
       "requires_apk_architectures": {
         "libcrypto3": "x86_64",
@@ -119,14 +119,14 @@
         "/usr/lib/ossl-modules/legacy.so"
       ],
       "file_sha256": {
-        "/usr/lib/libcrypto.so.3": "2cf8f4862ee5d90a187f4dff3ee8b4a79a4fc101b9e468b72aaec314680e58cc",
-        "/usr/lib/libssl.so.3": "d73268019d9e4008d56ceb88817cb598d81b8dfc736e97a93520b28777216fc7",
-        "/usr/lib/ossl-modules/legacy.so": "f82d2d3f31903546c8814a7e572fd47477336ea878da407c636bc518ec120568",
-        "/usr/local/share/tripplanner/openssl-backport/source.lock": "2c2df79813a230a18afb33dc8b70770327bafc87ceb8be958e535af00c8528a9",
-        "/usr/local/share/tripplanner/openssl-backport/recipe.tar.gz": "7eff065afa6bb9739de575c3798ac0cb7640f9d23d45406c38578382534276e9"
+        "/usr/lib/libcrypto.so.3": "e6696c86be46bd6f78c554f601133b1298cc0715c77cfae02e587d22093c511c",
+        "/usr/lib/libssl.so.3": "43cf31f240ad03e50d027b6505535bacf6031007555382fdedac03f8df9f7ff1",
+        "/usr/lib/ossl-modules/legacy.so": "c8fdae080cfcb4c0bfc079aefab847bb3ccbd1792214ece9a5dd5adb82f80bee",
+        "/usr/local/share/tripplanner/openssl-backport/source.lock": "9b39a2c94afd611d634a78a2fd22178e13ba316e5df998cc1fc9855fee32665c",
+        "/usr/local/share/tripplanner/openssl-backport/recipe.tar.gz": "33b117425f4230d91fc532e2c509cca11595cd864589e53e5c9e0fd2d730396e"
       },
       "review_record": "deploy/images/openssl-backport/README.md",
-      "reason": "The signed Alpine APKs carry seven OpenSSL 3.5 backports. The final image must match the exact package versions, ELF digests and source recipe.",
+      "reason": "The signed Alpine APKs include six fixes from OpenSSL 3.5.10 and the reviewed CVE-2026-95690 DTLS backport. The final image must match the exact package versions, ELF digests and source recipe.",
       "references": [
         "https://github.com/openssl/openssl/commit/f3acb0a3328046741479482c51cec815839e1b05",
         "https://github.com/openssl/openssl/commit/468c287cf451a834b370b69ab321b8ffdfac23aa",
@@ -142,7 +142,7 @@
       "release": "3.24.4",
       "artifact_type": "apk",
       "artifact_versions": {
-        "openssl": "3.5.9_p20261122-r0"
+        "openssl": "3.5.10_p20261202-r0"
       },
       "ids": [
         "CVE-2026-107493",
@@ -156,9 +156,9 @@
       "classification": "fixed_by_distribution_backport",
       "requires_architecture": "amd64",
       "requires_apk": {
-        "libcrypto3": "3.5.9_p20261122-r0",
-        "libssl3": "3.5.9_p20261122-r0",
-        "openssl": "3.5.9_p20261122-r0"
+        "libcrypto3": "3.5.10_p20261202-r0",
+        "libssl3": "3.5.10_p20261202-r0",
+        "openssl": "3.5.10_p20261202-r0"
       },
       "requires_apk_architectures": {
         "libcrypto3": "x86_64",
@@ -172,15 +172,15 @@
         "/usr/lib/ossl-modules/legacy.so"
       ],
       "file_sha256": {
-        "/usr/lib/libcrypto.so.3": "2cf8f4862ee5d90a187f4dff3ee8b4a79a4fc101b9e468b72aaec314680e58cc",
-        "/usr/lib/libssl.so.3": "d73268019d9e4008d56ceb88817cb598d81b8dfc736e97a93520b28777216fc7",
-        "/usr/lib/ossl-modules/legacy.so": "f82d2d3f31903546c8814a7e572fd47477336ea878da407c636bc518ec120568",
-        "/usr/bin/openssl": "08ab66a8766a4ebfc167d7f0b0f33211474a7e3d22a97a88c3752944aa19869c",
-        "/usr/local/share/tripplanner/openssl-backport/source.lock": "2c2df79813a230a18afb33dc8b70770327bafc87ceb8be958e535af00c8528a9",
-        "/usr/local/share/tripplanner/openssl-backport/recipe.tar.gz": "7eff065afa6bb9739de575c3798ac0cb7640f9d23d45406c38578382534276e9"
+        "/usr/lib/libcrypto.so.3": "e6696c86be46bd6f78c554f601133b1298cc0715c77cfae02e587d22093c511c",
+        "/usr/lib/libssl.so.3": "43cf31f240ad03e50d027b6505535bacf6031007555382fdedac03f8df9f7ff1",
+        "/usr/lib/ossl-modules/legacy.so": "c8fdae080cfcb4c0bfc079aefab847bb3ccbd1792214ece9a5dd5adb82f80bee",
+        "/usr/bin/openssl": "3bbd3b69c750d8cbd7ebdd235fdb16470bdf29a62ee5fd8d2fdeae16b27e35a3",
+        "/usr/local/share/tripplanner/openssl-backport/source.lock": "9b39a2c94afd611d634a78a2fd22178e13ba316e5df998cc1fc9855fee32665c",
+        "/usr/local/share/tripplanner/openssl-backport/recipe.tar.gz": "33b117425f4230d91fc532e2c509cca11595cd864589e53e5c9e0fd2d730396e"
       },
       "review_record": "deploy/images/openssl-backport/README.md",
-      "reason": "The signed Alpine APKs carry seven OpenSSL 3.5 backports. The final image must match the exact package versions, ELF digests and source recipe.",
+      "reason": "The signed Alpine APKs include six fixes from OpenSSL 3.5.10 and the reviewed CVE-2026-95690 DTLS backport. The final image must match the exact package versions, ELF digests and source recipe.",
       "references": [
         "https://github.com/openssl/openssl/commit/f3acb0a3328046741479482c51cec815839e1b05",
         "https://github.com/openssl/openssl/commit/468c287cf451a834b370b69ab321b8ffdfac23aa",

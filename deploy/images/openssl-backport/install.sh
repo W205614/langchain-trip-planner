@@ -3,11 +3,11 @@ set -eu
 root=/tmp/trip-openssl
 . "$root/provenance/source.lock"
 for name in libcrypto3 libssl3; do
-    apk --no-network info -e "$name=$UPSTREAM_VERSION-r1" > /dev/null
+    apk --no-network info -e "$name=$BASE_VERSION" > /dev/null
 done
 set -- "$root/packages/libcrypto3-$PACKAGE_VERSION.apk" "$root/packages/libssl3-$PACKAGE_VERSION.apk"
 if apk --no-network info -e openssl > /dev/null; then
-    apk --no-network info -e "openssl=$UPSTREAM_VERSION-r1" > /dev/null
+    apk --no-network info -e "openssl=$BASE_VERSION" > /dev/null
     set -- "$@" "$root/packages/openssl-$PACKAGE_VERSION.apk"
 fi
 apk --keys-dir "$root/keys" verify "$@"

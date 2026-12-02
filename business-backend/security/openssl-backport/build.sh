@@ -13,7 +13,7 @@ tar -xzf /trip-openssl/recipe.tar.gz
 archive="$SRCDEST/openssl-$UPSTREAM_VERSION.tar.gz"
 checksum="$UPSTREAM_SHA256  $archive"
 if ! echo "$checksum" | sha256sum -cs -; then
-    url="https://deb.debian.org/debian/pool/main/o/openssl/openssl_$UPSTREAM_VERSION.orig.tar.gz"
+    url="https://distfiles.alpinelinux.org/distfiles/v3.24/openssl-$UPSTREAM_VERSION.tar.gz"
     for attempt in 1 2 3; do
         wget -c -T 60 -O "$archive" "$url" && break
         test "$attempt" -lt 3 || exit 1

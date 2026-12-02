@@ -20,6 +20,7 @@
 
 - Agent 升级到 FastAPI 0.163.2。源码构建支持选择 Debian 软件源，以及提供经 SHA-256 核验的 CPython 源码归档。
 - 后端使用 Jetty 12.1.15 和 Temurin 21.0.13+9。Alpine BusyBox 回补支持已核实的 r32 基础包。
+- Alpine 镜像使用 OpenSSL 3.5.10，并继续携带尚未并入该版本的 DTLS 修复。
 
 ## v0.1.10 更新
 

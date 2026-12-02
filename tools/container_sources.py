@@ -329,7 +329,7 @@ def alpine_openssl_provenance(collector, image, service, packages):
     if 'openssl' in installed:
         docker(image, 'sha256sum', '-c', prefix + 'cli.sha256')
     version = lock['UPSTREAM_VERSION']
-    collector.fetch(f'https://deb.debian.org/debian/pool/main/o/openssl/openssl_{version}.orig.tar.gz',
+    collector.fetch(f'https://distfiles.alpinelinux.org/distfiles/v3.24/openssl-{version}.tar.gz',
                     f'alpine/distfiles/openssl-{version}.tar.gz', lock['UPSTREAM_SHA256'], immutable=True)
     return set(installed)
 

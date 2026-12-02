@@ -32,7 +32,7 @@ APK_RECEIVER_PATCH_FILES = {APK_RECEIVER_SOCKET, '/usr/local/lib/python3.13/http
                             '/usr/local/lib/python3.13/poplib.py'}
 APK_DATABASE = '/lib/apk/db/installed'
 APK_OPENSSL_LIBRARIES = {'/usr/lib/libcrypto.so.3', '/usr/lib/libssl.so.3', '/usr/lib/ossl-modules/legacy.so'}
-APK_OPENSSL_PACKAGE_VERSION = '3.5.9_p20261122-r0'
+APK_OPENSSL_PACKAGE_VERSION = '3.5.10_p20261202-r0'
 APK_OPENSSL_PROVENANCE = '/usr/local/share/tripplanner/openssl-backport/'
 APK_OPENSSL_FIXED_IDS = {'CVE-2026-124709', 'CVE-2026-121482', 'CVE-2026-107493', 'CVE-2026-35190',
                          'CVE-2026-107494', 'CVE-2026-84786', 'CVE-2026-95690'}
