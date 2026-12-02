@@ -8,6 +8,8 @@
 
 只安装原运行镜像已有的 `busybox`、`busybox-binsh`、`ssl_client` 三个包。构建签名私钥留在临时构建阶段，运行镜像不保留该私钥，也不扩大运行时 APK 信任目录。镜像记录修改后的 APKBUILD、源码锁、补丁和包/实际文件摘要，原始漏洞扫描仍保留。包来源与补丁覆盖、实际回归及最终摘要需要单独验收，未完成前不声明归零。
 
+Alpine 3.24 的 `1.37.0-r32` 仅调整了由 `busybox-extras` 提供的 httpd OpenRC 服务。安装允许经过核实的 r31 和 r32，并在检测到 `busybox-extras` 时失败。回补仍基于锁定的 r31 原料，并继续校验最终安装的下游版本。[Alpine r32 提交](https://github.com/alpinelinux/aports/commit/b52cea3aa8201f39769a614bd1a3d422eafc8a1c)
+
 APK 所需的 RFC822 构建身份使用 `Trip Planner downstream build <build@tripplanner.invalid>`；`.invalid` 是保留域名，此处为构建标识，不是支持或漏洞报告邮箱。
 
 原 BusyBox 和 Alpine 配方/补丁按各自原条款分发，BusyBox 为 GPL-2.0-only；项目 MIT 不重新许可这些内容。对应原始源码、完整配方和修改须随实际镜像收集到发布材料。

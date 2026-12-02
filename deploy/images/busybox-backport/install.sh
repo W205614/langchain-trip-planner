@@ -2,7 +2,16 @@
 set -eu
 package_dir=/tmp/trip-busybox/packages
 key_dir=/tmp/trip-busybox/keys
-apk --no-network info -e 'busybox=1.37.0-r31' > /dev/null
+# Alpine r32 only changes the httpd OpenRC service in busybox-extras.
+if apk --no-network info -e busybox-extras > /dev/null; then
+    printf '%s\n' 'BusyBox backport requires a runtime without busybox-extras' >&2
+    exit 1
+fi
+if ! apk --no-network info -e 'busybox=1.37.0-r31' > /dev/null \
+    && ! apk --no-network info -e 'busybox=1.37.0-r32' > /dev/null; then
+    printf '%s\n' 'BusyBox backport requires the reviewed Alpine r31 or r32 package' >&2
+    exit 1
+fi
 # Trust this build's package key only for this install; it is not a runtime trust anchor.
 apk --keys-dir "$key_dir" add --no-network "$package_dir"/*.apk
 mkdir -p /usr/local/share/tripplanner/busybox-backport
