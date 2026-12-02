@@ -13,6 +13,8 @@ AMAP_WEB_JS_KEY=替换为自己的高德Web端JS_API_Key
 
 该 Key 会公开给浏览器；模型、Embedding、服务端高德 Key 不得填入这个变量。`frontend/.env` 仍供本地 Vite 开发或自行构建使用，预制镜像通过启动时的 `runtime-config.js` 接收浏览器 Key，无需重新构建。
 
+原生 Linux 首次启动前，按[配置步骤](../../README.md#1-获取发布源码并准备配置)准备空的上传、Chroma 与 Agent 挂载目录，确保由镜像内对应 UID 写入。
+
 ```powershell
 $imageCompose = @('-f', 'docker-compose.yml', '-f', 'docker-compose.images.yml')
 docker compose @imageCompose config --quiet

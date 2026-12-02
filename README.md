@@ -131,6 +131,13 @@ $env:BUILD_REVISION = (git rev-parse HEAD).Trim()
 
 生成器创建私有 `deploy/runtime/{postgres,business,agent}.env` 及随机数据库、JWT、内部服务凭据；已有目录会拒绝覆盖。不要删除旧目录后重生成，也不要提交这些文件。默认普通部署不要改 `--output`，Compose 使用固定的 `deploy/runtime/` 路径。
 
+首次在原生 Linux 上使用本文的四服务 Compose 时，请在启动前用 Linux shell 准备三个空的持久目录。Java 镜像使用 UID/GID `999:999`，Agent 镜像使用 `1000:1000`。这些命令用于全新目录，已有数据应沿用原挂载及权限。Windows Docker Desktop 按上面的 PowerShell 流程操作。
+
+```bash
+sudo install -d -m 0750 -o 999 -g 999 backend/data/knowledge_uploads
+sudo install -d -m 0750 -o 1000 -g 1000 backend/data/chroma backend/data/agent-runtime
+```
+
 在项目根新建 `.env`；已有文件只补充所需项，不覆盖其他配置：
 
 ```dotenv
