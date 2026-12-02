@@ -4,7 +4,7 @@
 
 模型负责整理草案，本地求解器核对时间窗口；营业、预约、路线端点等事实无法核实时保留“待核验”，不会把估算自动当作已确认安排。项目按个人单机使用维护，不提供真实预订或支付。
 
-本版制品见 [**v0.1.11 Release**](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.1.11)、[三个公开容器包](https://github.com/W205614?tab=packages&repo_name=langchain-trip-planner)和[镜像分发手册](docs/operations/container-distribution.md)。
+当前正式版本：[**v0.1.11 Release**](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.1.11)、[三个公开容器包](https://github.com/W205614?tab=packages&repo_name=langchain-trip-planner)和[镜像分发手册](docs/operations/container-distribution.md)。
 
 ## 可以做什么
 
