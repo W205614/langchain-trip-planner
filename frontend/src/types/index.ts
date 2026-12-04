@@ -223,6 +223,7 @@ export interface TimelineItem {
   status: 'confirmed' | 'estimated' | 'unverified'
   source?: string
   evidence_refs?: (string | { source?: string; id?: string })[]
+  route_evidence?: { source?: string; observed_at: string; expires_at: string }
   notes?: string[]
   location?: Location
 }

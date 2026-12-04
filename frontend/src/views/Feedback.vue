@@ -2,7 +2,7 @@
   <main class="operations-page">
     <a-button type="link" @click="router.push('/')">← 返回首页</a-button>
     <h1>问题反馈</h1>
-    <p>描述遇到的问题，可附上本人行程、任务或页面显示的请求编号。</p>
+    <p>可附上本人行程、任务或请求编号。附带行程或任务时，将保留提交时的规划资料供人工复查。</p>
     <a-alert v-if="error" type="error" :message="error" show-icon />
     <a-form layout="vertical" :model="{ category, subject, description, trip, task, request }" @finish="submit">
       <a-form-item name="category" label="问题类别"><a-select v-model:value="category" :options="categories" /></a-form-item>
@@ -32,7 +32,7 @@ import { publicOperations, type FeedbackItem } from '@/services/publicOperations
 const router = useRouter(), busy = ref(false), error = ref('')
 const category = ref('planning'), subject = ref(''), description = ref(''), trip = ref<number>(), task = ref(''), request = ref('')
 const items = ref<FeedbackItem[]>([])
-const categories = [{ value: 'planning', label: '行程规划' }, { value: 'account', label: '账号' }, { value: 'knowledge', label: '知识资料' }, { value: 'other', label: '其他' }]
+const categories = [{ value: 'planning', label: '行程规划' }, { value: 'wrong_poi', label: '景点有误' }, { value: 'expired_fact', label: '事实已过期' }, { value: 'time_conflict', label: '时间冲突' }, { value: 'rejected_proposal', label: '退回的改排提案' }, { value: 'account', label: '账号' }, { value: 'knowledge', label: '知识资料' }, { value: 'other', label: '其他' }]
 const statuses: Record<string, string> = { open: '待处理', processing: '处理中', closed: '已关闭' }
 async function load() { items.value = (await publicOperations.feedback()).data }
 async function submit() {

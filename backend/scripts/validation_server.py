@@ -1,8 +1,10 @@
 """Explicit offline HTTP fixture server. Never imported by the production application."""
+import hashlib
 import json
 import os
 import re
 import sys
+import time
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
 from fastapi import Request
@@ -23,6 +25,7 @@ class FixtureMap:
     api_key = "fixture"
     transport = "fixture"
     details = {}
+    fault_dispatches = 0
 
     def close(self):
         pass
@@ -61,12 +64,28 @@ class FixtureMap:
             raise TimeoutError("fixture weather failure")
         return [WeatherInfo(date="2026-09-11", day_weather="晴", day_temp=25)]
     def plan_route_by_locations(self, left, right, **kwargs):
+        from app.services.route_facts import note_route_dispatch
+        note_route_dispatch()
+        pause = int(os.environ.get("VALIDATION_ROUTE_PAUSE_SECONDS", "0"))
+        if pause and kwargs.get("city") == "路线恢复":
+            key = (left.longitude, left.latitude, right.longitude, right.latitude, kwargs["city"], kwargs["route_type"])
+            identity = hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()
+            print(f"fixture_route_dispatch {identity}", flush=True)
+            self.fault_dispatches += 1
+            if self.fault_dispatches == 2:
+                try:
+                    Path("/tmp/trip-fixture-route-pause").touch(exist_ok=False)
+                except FileExistsError:
+                    pass
+                else:
+                    print("fixture_route_pause", flush=True)
+                    time.sleep(min(pause, 60))
         if 118 <= left.longitude < 119:
             raise TimeoutError("fixture route failure")
         # A new invocation is a fresh synthetic provider observation. The solver
         # and checkpoint caches must preserve these stamps rather than renew them.
         observed=datetime.now(timezone.utc)
-        return {"distance":600,"duration":600,"walking_distance":200,
+        return {"distance":600,"duration":600,"walking_distance":200,"source":"offline_fixture",
             "observed_at":observed.isoformat(),"expires_at":(observed+timedelta(minutes=30)).isoformat()}
     def get_poi_photo_by_name(self, name):
         return None

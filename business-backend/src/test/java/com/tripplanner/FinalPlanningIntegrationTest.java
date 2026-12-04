@@ -88,7 +88,11 @@ class FinalPlanningIntegrationTest {
     db.update("INSERT INTO trip_tasks(id,user_id,idempotency_key,fingerprint,request_json,status,execution_id,deadline_at) VALUES(?,?,?,'test',?,'running',?,timezone('UTC',now())+interval '5 minutes')",task,uid,task,request,exec);
     var checkpoint=json.createObjectNode().put("stage","candidates").put("input_hash","a".repeat(64)).put("expires_at",Instant.now().plusSeconds(300).toString());checkpoint.putObject("payload");checkpoint.putObject("compatibility");
     governance.save(exec,checkpoint);assertTrue(json.valueToTree(governance.get(exec)).path("checkpoints").size()>0);
+    checkpoint.put("stage","routes").putObject("recovery").put("routes_reused",2).put("provider_dispatches",3);
+    governance.save(exec,checkpoint);
+    db.update("UPDATE execution_checkpoints SET expires_at=now()-interval '1 second' WHERE stage='routes' AND task_id=?",task);
     db.update("UPDATE trip_tasks SET status='failed',error_code='PROCESS_INTERRUPTED' WHERE id=?",task);
+    assertEquals(2,tasks.snapshot(uid,task).path("recovery").path("routes_reused").asInt());
     assertEquals(409,assertThrows(ApiException.class,()->governance.save(exec,checkpoint)).status);
     var resumed=tasks.resume(uid,task,"resume:"+UUID.randomUUID(),"test");String child=resumed.path("data").path("id").asText();
     assertNotEquals(task,child);assertEquals("failed",db.queryForObject("SELECT status FROM trip_tasks WHERE id=?",String.class,task));assertEquals(task,db.queryForObject("SELECT resumed_from FROM trip_tasks WHERE id=?",String.class,child));

@@ -154,9 +154,11 @@ def generate(client,case,result):
 def execute_a(client,case,result,record_id,initial):
     before=get_input(client,record_id);result['before_fact']=deepcopy(before)
     initial_rail=case['request']['planning_input']['commitments'][0]
-    railway=next((item for item in before['planning_input'].get('commitments',[]) if str(item.get('id'))==initial_rail['id']),{})
-    fields=('id','category','status','time_mode','origin_city','destination_city','origin_name','destination_name','origin_location','destination_location')
-    conserved=all(railway.get(key)==initial_rail.get(key) for key in fields)
+    matches=[item for item in before['planning_input'].get('commitments',[])
+             if str(item.get('input_commitment_id',item.get('id')))==initial_rail['id']]
+    railway=matches[0] if len(matches)==1 else {}
+    fields=('category','status','time_mode','origin_city','destination_city','origin_name','destination_name','origin_location','destination_location')
+    conserved=len(matches)==1 and all(railway.get(key)==initial_rail.get(key) for key in fields)
     try:conserved=conserved and all(instant(railway[key])==instant(initial_rail[key]) for key in ('start_at','end_at'))
     except (KeyError,ValueError):conserved=False
     rule(result,'A01',conserved,'Fixed railway input interval and endpoints are conserved')

@@ -99,7 +99,7 @@ def refresh_saved_quality(plan, request, previous):
     return report
 
 
-def finalize_plan(plan: TripPlan, request: TripRequest, route_planner=None, *, repair=True, allowed_days=None, enhanced=False):
+def finalize_plan(plan: TripPlan, request: TripRequest, route_planner=None, *, repair=True, allowed_days=None, enhanced=False, recovery=None):
     initial_generation = repair and allowed_days is None
     plan.departure_city = request.departure_city
     plan.traveler_count = request.traveler_count
@@ -131,7 +131,7 @@ def finalize_plan(plan: TripPlan, request: TripRequest, route_planner=None, *, r
     schedule_routes = {}
     if enhanced:
         from .time_planner import plan_time_windows
-        schedules = plan_time_windows(plan, request, route_planner, allowed_days, schedule_routes)
+        schedules = plan_time_windows(plan, request, route_planner, allowed_days, schedule_routes, recovery)
 
     def remove(day, attraction, reason):
         day.attractions.remove(attraction)

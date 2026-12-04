@@ -71,6 +71,7 @@ public class TasksController {
                   for (String f :
                       List.of("id", "status", "message", "created_at", "record_id", "error_code"))
                     r.put(f, row.get(f));
+                  r.put("recovery",json.readTree(row.get("recovery_json").toString()));
                   r.put(
                       "city",
                       json.readTree(row.get("request_json").toString()).path("city").asText(""));

@@ -109,7 +109,21 @@
           <a-list v-else-if="tasks.length" :data-source="tasks" class="task-list">
             <template #renderItem="{ item }">
               <a-list-item :data-testid="`task-${item.id}`">
-                <a-list-item-meta :title="item.city" :description="`${item.message || ''} ${item.error_code || ''}`.trim()" />
+                <a-list-item-meta :title="item.city">
+                  <template #description>
+                    <div>{{ `${item.message || ''} ${item.error_code || ''}`.trim() }}</div>
+                    <div v-if="item.recovery?.route_lookup_limit" data-testid="task-recovery">
+                      <div v-if="item.recovery.draft_reused">已复用有效草稿</div>
+                      <div v-if="item.recovery.schedule_days_reused?.length">
+                        已复用第 {{ item.recovery.schedule_days_reused.map((day: number) => day + 1).join('、') }} 天排程
+                      </div>
+                      <div>有效路线复用 {{ item.recovery.routes_reused }} · 过期后重查 {{ item.recovery.expired_rechecked }} · 供应商发起 {{ item.recovery.provider_dispatches }}</div>
+                      <div>预算不足未发送 {{ item.recovery.budget_unsent }} · 发起后失败 {{ item.recovery.sent_failed }} · 发送结果未知 {{ item.recovery.dispatch_outcome_unknown }}</div>
+                      <div v-if="item.recovery.not_dispatched">未进入供应商调用 {{ item.recovery.not_dispatched }}</div>
+                      <div>每次执行最多查询 {{ item.recovery.route_lookup_limit }} 条路线，排程预算 {{ item.recovery.solve_budget_seconds }} 秒</div>
+                    </div>
+                  </template>
+                </a-list-item-meta>
                 <template #actions>
                   <a-tag :color="taskColors[item.status] || 'default'">{{ item.detailsUnavailable ? '待查看' : isAssistantTask(item) ? '助手方案' : taskLabels[item.status] || item.status }}</a-tag>
                   <a-button v-if="['queued', 'running'].includes(item.status)" :disabled="taskBusy === item.id" @click="cancelTaskItem(item.id)">取消任务</a-button>

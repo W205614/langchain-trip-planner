@@ -25,5 +25,6 @@ public class PublicOperationsController {
   @PostMapping("/feedback") public Object feedback(HttpServletRequest req,@Valid @RequestBody Feedback body){return operations.createFeedback(UsersController.uid(req),body.category(),body.subject(),body.message(),body.trip_id(),body.task_id(),body.request_id());}
   @GetMapping("/feedback") public Object feedback(HttpServletRequest req,@RequestParam(defaultValue="1")int page){return operations.feedback(UsersController.uid(req),page,false,"");}
   @GetMapping("/admin/operations/feedback") public Object feedback(@RequestParam(defaultValue="1")int page,@RequestParam(defaultValue="")String status){return operations.feedback(0,page,true,status);}
+  @GetMapping("/admin/operations/feedback/{id}") public Object feedbackEvidence(@PathVariable long id){return operations.feedbackEvidence(id);}
   @PutMapping("/admin/operations/feedback/{id}") public Object reply(HttpServletRequest req,@PathVariable long id,@RequestHeader("If-Match")int version,@Valid @RequestBody Response body){return operations.respond(UsersController.uid(req),id,version,body.status(),body.reply(),req.getHeader("X-Request-ID"));}
 }

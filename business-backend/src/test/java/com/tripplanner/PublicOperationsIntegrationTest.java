@@ -135,6 +135,41 @@ class PublicOperationsIntegrationTest {
     assertEquals(200,response.statusCode());assertTrue(response.body().contains("已处理"));assertFalse(response.body().contains("他人反馈关联不能泄露"));
   }
 
+  @Test void planningFeedbackEvidenceRemainsTheOriginalAcrossEdits() throws Exception {
+    long uid=user(false),admin=user(true),tripId=trip(uid,"feedback-original");
+    db.update("UPDATE trip_records SET plan_json=? WHERE id=?",new tools.jackson.databind.json.JsonMapper()
+        .createObjectNode().put("city","feedback-original").toString(),tripId);
+    String taskId=UUID.randomUUID().toString();
+    db.update("""
+        INSERT INTO trip_tasks(id,user_id,idempotency_key,fingerprint,request_json,status,error_code,deadline_at)
+        VALUES(?,?,?,'test','{"constraints":{"daily_minutes":180}}','failed','PROCESS_INTERRUPTED',now())
+        """,taskId,uid,taskId);
+    db.update("""
+        INSERT INTO execution_checkpoints(task_id,execution_id,stage,input_hash,payload,compatibility,expires_at)
+        VALUES(?,?,'draft','hash','{"trusted_candidates":{"candidate-id":{"name":"original"}}}','{}',now())
+        """,taskId,UUID.randomUUID().toString());
+    var created=(Map<?,?>)operations.createFeedback(uid,"wrong_poi","景点有误","核对原候选",tripId,taskId,"");
+    long id=((Number)created.get("id")).longValue();
+    db.update("UPDATE trip_records SET plan_json='{}', version=version+1 WHERE id=?",tripId);
+    db.update("UPDATE trip_tasks SET request_json='{}' WHERE id=?",taskId);
+    var endpoint=URI.create("http://localhost:"+port+"/api/admin/operations/feedback/"+id);
+    var client=HttpClient.newHttpClient();
+    var normal=client.send(HttpRequest.newBuilder(endpoint).header("Authorization","Bearer "+tokens.issue(users.byId(uid))).GET().build(),HttpResponse.BodyHandlers.ofString());
+    assertEquals(403,normal.statusCode());
+    String adminToken=tokens.issue(users.byId(admin));
+    var adminRequest=HttpRequest.newBuilder(endpoint).header("Authorization","Bearer "+adminToken).GET().build();
+    assertEquals(403,client.send(adminRequest,HttpResponse.BodyHandlers.ofString()).statusCode());
+    db.update("INSERT INTO account_security(user_id,totp_enabled) VALUES(?,true)",admin);
+    var response=client.send(adminRequest,HttpResponse.BodyHandlers.ofString());
+    assertEquals(200,response.statusCode(),response.body());
+    var evidence=new tools.jackson.databind.json.JsonMapper().readTree(response.body()).path("data");
+    assertEquals(1,evidence.path("trip").path("version").asInt());
+    assertTrue(evidence.path("trip").path("plan").toString().contains("feedback-original"));
+    assertEquals(180,evidence.path("task").path("request").path("constraints").path("daily_minutes").asInt());
+    assertEquals("PROCESS_INTERRUPTED",evidence.path("task").path("error_code").asText());
+    assertEquals("original",evidence.path("task").path("draft").path("trusted_candidates").path("candidate-id").path("name").asText());
+  }
+
   @Test void feedbackVersionLimitRejectsWithoutChangingDataOrAudit() {
     long uid=user(false),admin=user(true);
     @SuppressWarnings("unchecked") var created=(Map<String,Object>)operations.createFeedback(uid,"planning","版本边界","隔离测试",null,null,"version-boundary");

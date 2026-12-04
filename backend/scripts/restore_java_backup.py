@@ -119,6 +119,7 @@ def enroll_clone_dataset(backup, output, manifest, postgres, source_values):
     if sql(postgres,"trip_restore","SELECT dataset_id FROM deployment_identity WHERE id=1")!=identity:
         raise RuntimeError("Clone dataset identity registration did not match")
     return {"dataset_id":identity,"scope":"fresh isolated clone only","original_rows_and_files_verified":True,
+            "database_identity_added":not bool(current),
             "marker_directories":[str(output/name) for name in ("knowledge_uploads","chroma","agent-runtime")],
             "production_guard_required":True,"existing_markers_overwritten":False}
 
@@ -274,7 +275,8 @@ def restore_v2(backup,output,candidate_image=None,network_subnet=None,object_con
         database_resource["created"]=True;report["containers"].append(postgres)
         stage("await_isolated_postgres")
         for _ in range(120):
-            ready=subprocess.run(["docker","exec",postgres,"pg_isready","-U","trip"],capture_output=True)
+            # The image's temporary init server only listens on the Unix socket.
+            ready=subprocess.run(["docker","exec",postgres,"pg_isready","-h","127.0.0.1","-U","trip"],capture_output=True)
             if ready.returncode==0:break
             time.sleep(.5)
         else:raise RuntimeError("Isolated PostgreSQL did not become ready")
@@ -351,7 +353,18 @@ def restore_v2(backup,output,candidate_image=None,network_subnet=None,object_con
                 "boundary":"Starting the retained old image uses the candidate-upgraded database; this is not a data rollback and compatibility is not guaranteed. Restore the verified backup into a separate fresh clone to verify an actual database rollback.",
                 "inspection_restart_command":["docker","start",preserved]}
             stage("enroll_verified_clone_dataset")
-            if object_config is None:report["dataset_identity"]=enroll_clone_dataset(backup,output,manifest,postgres,values)
+            if object_config is None:
+                enrollment=enroll_clone_dataset(backup,output,manifest,postgres,values)
+                report["dataset_identity"]=enrollment
+                # The original empty table was verified before enrollment. The
+                # one newly enrolled identity must itself survive the migration.
+                if enrollment["database_identity_added"] and "deployment_identity" in columns:
+                    original=expected["deployment_identity"]
+                    enrolled=database_summary(postgres,"trip_restore",
+                        columns={"deployment_identity":columns["deployment_identity"]})["deployment_identity"]
+                    if not original.startswith("0:") or not enrolled.startswith("1:"):
+                        raise RuntimeError("Unexpected clone identity row count after enrollment")
+                    expected["deployment_identity"]=enrolled
             values.update(DATASET_ID=report["dataset_identity"]["dataset_id"],DATASET_ENROLL_NEW="false",
                           APP_ENV="production",VALIDATION_ALLOW_FIXTURES="no")
             environment.update(values)

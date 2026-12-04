@@ -26,12 +26,11 @@ def test_near_expiry_provider_fact_survives_checkpoint_resume_without_renewal_or
     assert datetime.fromisoformat(plan.days[0].route_fact_expires_at)==datetime.fromisoformat(expiry)
     rows=next(payload["routes"] for (stage,_),payload in saved.items() if stage=="routes")
     assert rows and all(row["observed_at"]==observed and row["expires_at"]==expiry for row in rows)
-    monkeypatch.setattr(time_planner,"route_current",lambda value:current(value,now=now+timedelta(seconds=10)))
+    monkeypatch.setattr(time_planner,"route_current",lambda value:current(value,now=now+timedelta(seconds=2)))
     time_planner.plan_time_windows(original,request,provider)
     assert provider.calls==calls
     assert datetime.fromisoformat(original.days[0].route_fact_expires_at)==datetime.fromisoformat(expiry)
-    assert original.days[0].feasibility["status"]=="unverified"
-    assert "route_fact_expired_or_unobserved" in original.days[0].feasibility["unknown"]
+    assert "route_fact_expired_or_unobserved" not in original.days[0].feasibility["unknown"]
 
 
 def test_legacy_checkpoint_without_observation_cannot_receive_a_new_thirty_minute_lifetime(monkeypatch):

@@ -14,10 +14,10 @@ from zoneinfo import ZoneInfo
 from ..models.schemas import TripPlan, TripRequest
 from ..core.exceptions import BizException
 
-RULE_VERSION = "time-windows-v11-independent-visits"
+RULE_VERSION = "time-windows-v12-fact-recovery"
 from .planning_semantics import CONTRACT, FACT_TTLS
 from .travel_facts import boarding_minutes, relation_pairs
-from .route_facts import observation as route_observation, current as route_current, instant as route_instant, bind_day as bind_route_day, EPOCH as ROUTE_EPOCH
+from .route_facts import route_dispatch, observation as route_observation, current as route_current, instant as route_instant, bind_day as bind_route_day, EPOCH as ROUTE_EPOCH
 
 
 def confirmed(commitment):
@@ -28,22 +28,41 @@ def effective_locks(inputs):
     return [*inputs.locks,*inputs._execution_locks]
 
 
+def fact_expiry(fact, kind="opening", now=None):
+    now = now or datetime.now(timezone.utc)
+    try:
+        observed = route_instant(fact["observed_at"])
+        if not fact.get("source") or not fact.get("confirmed") or observed > now:
+            return None
+        limit = observed + timedelta(seconds=FACT_TTLS[kind])
+        if fact.get("expires_at"):
+            limit = min(limit, route_instant(fact["expires_at"]))
+        return limit
+    except (KeyError, ValueError, TypeError):
+        return None
+
+
 def fact_current(fact, kind="opening", now=None):
     """A claimed confirmation cannot override missing provenance/date/freshness."""
     now = now or datetime.now(timezone.utc)
-    try:
-        observed = datetime.fromisoformat(fact["observed_at"].replace("Z", "+00:00"))
-        if observed.tzinfo is None or not fact.get("source") or not fact.get("confirmed"):
-            return False
-        limit = observed + timedelta(seconds=FACT_TTLS[kind])
-        if fact.get("expires_at"):
-            expiry = datetime.fromisoformat(fact["expires_at"].replace("Z", "+00:00"))
-            if expiry.tzinfo is None:
-                return False
-            limit = min(limit, expiry)
-        return observed <= now < limit
-    except (KeyError, ValueError, TypeError):
-        return False
+    expiry = fact_expiry(fact, kind, now)
+    return expiry is not None and expiry > now
+
+
+def day_fact_expiry(day, inputs, now):
+    pois = {activity.poi_id for activity in [*day.attractions, *day.meals]}
+    dated = lambda fact: fact.get("date") == day.date and fact.get("poi_id") in pois
+    relevant = [
+        *(("opening", fact) for fact in inputs.opening_windows if dated(fact)),
+        *(("verification", fact) for fact in inputs.reservation_facts if dated(fact)),
+        *(("verification", fact) for fact in inputs.hotel_stays if fact.get("day_index") in {day.day_index - 1, day.day_index}),
+        *(("verification", fact) for fact in inputs.meal_resolutions if fact.get("day_index") == day.day_index),
+        *(("verification", fact) for fact in inputs.poi_relations if {fact.get("parent_poi_id"), fact.get("child_poi_id")} & pois),
+    ]
+    # Also checked when reading a saved timeline, which knows the exact trip IDs.
+    relevant.extend(("verification", fact) for fact in inputs.transport_buffers)
+    return min((expiry for kind, fact in relevant
+                if (expiry := fact_expiry(fact, kind, now)) is not None and expiry > now), default=None)
 
 
 def ensure_activity_ids(plan):
@@ -207,6 +226,7 @@ def _route_notes(minutes, known, unknown):
 def _route(left, right, planner, city, route_type, cache, unknown):
     from .execution import remaining
     from .amap_mcp_client import AmapMCPError
+    from .call_budget import CallBudgetExceeded
     import httpx
 
     remaining()
@@ -216,32 +236,78 @@ def _route(left, right, planner, city, route_type, cache, unknown):
     if left == right:
         return 0, True
     key = _route_key(left, right, city, route_type)
+    outcomes = cache.setdefault("_route_outcomes", {})
+    recovery = cache.get("_recovery")
+    persist = cache.get("_persist_routes")
     if key not in cache:
         result = {}
-        if planner and cache.get("_lookups",0) < max(1,int(os.getenv("PLANNER_ROUTE_LOOKUPS","120"))) and time.monotonic() < cache.get("_deadline",float("inf")):
-            cache["_lookups"] = cache.get("_lookups",0) + 1
+        # A valid observation can expire between runs. Legacy rows with no
+        # observation and responses lost after dispatch keep their prior status.
+        expired = key in cache.get("_expired_route_facts", set())
+        limit = max(1, int(os.getenv("PLANNER_ROUTE_LOOKUPS", "120")))
+        if planner and cache.get("_lookups", 0) < limit and time.monotonic() < cache.get("_deadline", float("inf")):
+            cache["_lookups"] = cache.get("_lookups", 0) + 1
+            dispatched = False
+
+            def dispatch():
+                nonlocal dispatched
+                first = not dispatched
+                dispatched = True
+                if recovery is not None:
+                    recovery["provider_dispatches"] += 1
+                    if expired and first:
+                        recovery["expired_rechecked"] += 1
+                    outcomes[key] = "dispatch_outcome_unknown"
+                    persist(pending=key)
+
+            token = route_dispatch.set(dispatch)
             try:
                 result = planner.plan_route_by_locations(left, right, route_type=route_type, city=city)
+            except CallBudgetExceeded:
+                if recovery is not None:
+                    recovery["budget_unsent"] += 1
+                    persist(pending=key if dispatched else None)
+                raise
             except (httpx.HTTPError, AmapMCPError, TimeoutError, ValueError):
-                remaining()
+                # The adapter can fail before reaching transport, for example
+                # while connecting to MCP or waiting for a route rate limit.
+                pass
+            finally:
+                route_dispatch.reset(token)
+            try:
+                seconds = float(result["duration"])
+                if not isfinite(seconds) or seconds <= 0:
+                    raise ValueError("Invalid route duration")
+            except (KeyError, TypeError, ValueError):
+                cache[key] = (CONTRACT["unknown_route_minutes"], False)
+                cache.setdefault("_route_facts", {})[key] = {"observed_at": None, "expires_at": ROUTE_EPOCH}
+                if dispatched:
+                    outcomes[key] = "sent_failed"
+                else:
+                    outcomes[key] = "not_dispatched" if getattr(planner, "transport", None) in {"rest", "mcp", "fixture"} else "lookup_failed"
+                if recovery is not None:
+                    counter = "sent_failed" if dispatched else "not_dispatched"
+                    recovery[counter] += 1
+            else:
+                fact = route_observation(result, fresh=True)
+                verified = route_current(fact)
+                cache[key] = (ceil(seconds / 60), verified)
+                cache.setdefault("_route_facts", {})[key] = fact
+                outcomes[key] = "observed"
+                if verified:
+                    cache.get("_expired_route_facts", set()).discard(key)
+                else:
+                    cache.setdefault("_expired_route_facts", set()).add(key)
+            if persist:
+                persist()
+            remaining()
         else:
-            # An unsent lookup may run in the next stage; it is not a paid failure.
-            cache.setdefault("_deferred_routes",set()).add(key)
-        remaining()
-        try:
-            seconds = float(result["duration"])
-            if not isfinite(seconds) or seconds < 0 or (seconds == 0 and left != right):
-                raise ValueError("Invalid route duration")
-        except (KeyError, TypeError, ValueError):
+            # A route with no dispatch can be attempted on resume.
             cache[key] = (CONTRACT["unknown_route_minutes"], False)
-            cache.setdefault("_route_facts",{})[key]={"observed_at":None,"expires_at":ROUTE_EPOCH}
-        else:
-            cache[key] = (ceil(seconds / 60), True)
-            fact=route_observation(result,fresh=True)
-            cache.setdefault("_route_facts",{})[key]=fact
-            if not route_current(fact):
-                cache[key]=(cache[key][0],False)
-                cache.setdefault("_expired_route_facts",set()).add(key)
+            cache.setdefault("_deferred_routes", set()).add(key)
+            cache.setdefault("_route_facts", {}).setdefault(key, {"observed_at": None, "expires_at": ROUTE_EPOCH})
+            if recovery is not None:
+                recovery["budget_unsent" if planner else "not_dispatched"] += 1
     elif cache[key][1]:
         fact=cache.get("_route_facts",{}).get(key)
         if not fact:
@@ -250,7 +316,12 @@ def _route(left, right, planner, city, route_type, cache, unknown):
         if not fact or not route_current(fact):
             cache[key]=(cache[key][0],False)
             cache.setdefault("_expired_route_facts",set()).add(key)
+    if cache[key][1] and key in cache.get("_restored_current", set()):
+        cache["_restored_current"].remove(key)
+        recovery["routes_reused"] += 1
     if not cache[key][1]:
+        if outcomes.get(key) == "dispatch_outcome_unknown":
+            unknown.add("route_dispatch_outcome_unknown")
         unknown.add("route_fact_expired_or_unobserved" if key in cache.get("_expired_route_facts",set()) else "route_duration_estimated_30_minutes")
         if key in cache.get("_deferred_routes",set()):
             unknown.add("route_lookup_deferred")
@@ -277,10 +348,13 @@ def _nodes(day, inputs, low, high, zone, unknown):
         else:
             unknown.add(f"opening_{'conflict' if len(valid) > 1 else 'unknown_or_stale'}:{attraction.activity_id}")
         reservations=[fact for fact in inputs.reservation_facts if fact.get("poi_id")==attraction.poi_id and fact.get("date")==day.date and fact_current(fact,"verification")]
-        if len(reservations)!=1:
+        statuses = {fact["status"] for fact in reservations}
+        if not statuses:
             unknown.add(f"reservation_unverified:{attraction.activity_id}")
-        elif reservations[0]["status"]=="unavailable":
-            intervals=[]
+        elif len(statuses) > 1:
+            unknown.add(f"reservation_conflict:{attraction.activity_id}")
+        elif "unavailable" in statuses:
+            intervals = []
         nodes.append(dict(activity_id=attraction.activity_id, title=attraction.name, kind="attraction", duration=duration,
             intervals=intervals, location=attraction.location, source=valid[0].get("source", "") if len(valid) == 1 else "", evidence_refs=[attraction.poi_id],
             optional=attraction.optional, priority=attraction.priority))
@@ -791,7 +865,14 @@ def solve_day(day, request, route_planner=None, cache=None, seconds=None, previo
     unknown = {gap for gap in unknown if not any(gap.endswith(":"+identity) for identity in omitted)}
     selected_edges = [key for key, literal in literals.items() if solver.value(literal)]
     selected_facts = [cache["_route_facts"][key] for key in connection_route_keys]
+
+    def attach_route_observation(row, key):
+        fact = cache.get("_route_facts", {}).get(key, {})
+        if fact.get("observed_at"):
+            row["route_evidence"] = {field: fact[field] for field in ("source", "observed_at", "expires_at") if field in fact}
+
     for row, key, minutes in connection_route_rows:
+        attach_route_observation(row, key)
         if key and not route_current(cache["_route_facts"][key]):
             unknown.add("route_fact_expired_or_unobserved")
             row.update(status="estimated", notes=_route_notes(minutes, False, {"route_fact_expired_or_unobserved"}))
@@ -821,6 +902,7 @@ def solve_day(day, request, route_planner=None, cache=None, seconds=None, previo
         if travel:
             timeline.append(dict(activity_id=f"route:{previous}:{node['activity_id']}", title=f"前往{node['title']}", kind="travel",
                 start_at=instant(cursor), end_at=instant(cursor+travel), status="confirmed" if known else "estimated", source="map" if known else "conservative_allowance", evidence_refs=[], notes=_route_notes(travel, known, edge_unknown[previous, following])))
+            attach_route_observation(timeline[-1], edge_keys[previous, following])
         start = solver.value(starts[following-1])
         if start > cursor+travel:
             timeline.append(dict(activity_id=f"wait:{node['activity_id']}", title="等待", kind="waiting", start_at=instant(cursor+travel), end_at=instant(start), status="estimated", source="solver", evidence_refs=[], notes=[]))
@@ -833,6 +915,7 @@ def solve_day(day, request, route_planner=None, cache=None, seconds=None, previo
     if travel:
         title = "前往出发站" if outbound_anchor else "离开接驳（终点待补充）" if outbound_required or departure_today else "返回住宿"
         timeline.append(dict(activity_id="hotel:return", title=title, kind="travel", start_at=instant(cursor), end_at=instant(cursor+travel), status="confirmed" if known else "estimated", source="map" if known else "conservative_allowance", evidence_refs=[], notes=_route_notes(travel, known, edge_unknown[previous, 0])))
+        attach_route_observation(timeline[-1], edge_keys[previous, 0])
     timeline.extend(connections)
     timeline.extend(bridges)
     timeline.sort(key=lambda item: datetime.fromisoformat(item["start_at"]))
@@ -866,25 +949,66 @@ def attraction_limits(plan, request, allowed_days):
     return limits
 
 
-def plan_time_windows(plan: TripPlan, request: TripRequest, route_planner=None, allowed_days=None, route_evidence=None):
+def plan_time_windows(plan: TripPlan, request: TripRequest, route_planner=None, allowed_days=None, route_evidence=None, recovery=None):
     from .durable_execution import input_hash, read_checkpoint, save_checkpoint
     started = time.monotonic()
     limit = max(1, min(120, float(os.getenv("PLANNER_TOTAL_SECONDS", "30"))))
-    cache, reports = {"_deadline":started+limit}, []
+    recovery = {} if recovery is None else recovery
+    recovery.update(route_lookup_limit=max(1, int(os.getenv("PLANNER_ROUTE_LOOKUPS", "120"))),
+                    solve_budget_seconds=limit, routes_reused=0, expired_rechecked=0, budget_unsent=0,
+                    provider_dispatches=0, sent_failed=0, not_dispatched=0,
+                    dispatch_outcome_unknown=0, schedule_days_reused=[])
+    cache = {"_deadline": started + limit, "_recovery": recovery, "_route_outcomes": {},
+             "_restored_current": set()}
+    outcomes = cache["_route_outcomes"]
     digest = input_hash(request,plan,instruction=json.dumps({"baseline_times":request.planning_input._baseline_times,
         "scope_mutable_ids":sorted(request.planning_input._scope_mutable_ids),"execution_locks":request.planning_input._execution_locks},sort_keys=True))
     saved_routes = read_checkpoint("routes",digest)
     if saved_routes:
-        for row in saved_routes.get("routes",[]):
-            key=tuple(row["key"])
-            cache[key] = (row["minutes"],bool(row["verified"]))
-            fact=route_observation(row,fresh=False)
-            cache.setdefault("_route_facts",{})[key]=fact
-            if not route_current(fact):
-                cache[key]=(row["minutes"],False)
-                cache.setdefault("_expired_route_facts",set()).add(key)
-            if not row["verified"]:
-                cache.setdefault("_restored_unverified",set()).add(key)
+        for row in saved_routes["routes"]:
+            key = tuple(row["key"])
+            fact = route_observation(row)
+            outcome = row.get("outcome", "observed" if row["verified"] else "lookup_failed")
+            outcomes[key] = outcome
+            cache.setdefault("_route_facts", {})[key] = fact
+            verified = row["verified"] and route_current(fact)
+            if not verified and outcome == "observed":
+                cache.setdefault("_expired_route_facts", set()).add(key)
+                if fact.get("observed_at"):
+                    continue
+            cache[key] = (row["minutes"], verified)
+            if verified:
+                cache.setdefault("_restored_current", set()).add(key)
+            elif outcome == "dispatch_outcome_unknown":
+                recovery["dispatch_outcome_unknown"] += 1
+            elif not row["verified"]:
+                cache.setdefault("_restored_unverified", set()).add(key)
+
+    def persist_routes(pending=None):
+        facts = cache.get("_route_facts", {})
+        rows = []
+        for key, outcome in outcomes.items():
+            if outcome == "not_dispatched":
+                continue
+            if key == pending:
+                rows.append({"key": list(key), "minutes": CONTRACT["unknown_route_minutes"],
+                             "verified": False, "outcome": "dispatch_outcome_unknown"})
+            elif key in cache and key not in cache.get("_deferred_routes", set()):
+                minutes, verified = cache[key]
+                rows.append({"key": list(key), "minutes": minutes, "verified": verified,
+                             "outcome": outcome, **facts.get(key, {})})
+            elif outcome == "observed" and key in prior_rows:
+                # Retain time and duration for stale routes that this run has not queried.
+                rows.append(prior_rows[key])
+        snapshot = {**recovery, "dispatch_outcome_unknown":
+                    recovery["dispatch_outcome_unknown"] + int(pending is not None)}
+        # Keep the journal longer than provider evidence so expiry can be
+        # distinguished from a route never queried.
+        save_checkpoint("routes", digest, {"routes": rows}, ttl=86400, recovery=snapshot)
+
+    prior_rows = {tuple(row["key"]): row for row in (saved_routes or {}).get("routes", [])}
+    cache["_persist_routes"] = persist_routes
+    persist_routes()
     allowed_days = set(range(len(plan.days))) if allowed_days is None else allowed_days
     hotel_options=_fit_recommended_hotels(plan,request,route_planner,cache,allowed_days)
     target = request.planning_input.attraction_count
@@ -902,8 +1026,10 @@ def plan_time_windows(plan: TripPlan, request: TripRequest, route_planner=None, 
         attraction_limit = limits[day.day_index] + carry if target else None
         checkpoint_stage=f"schedule_day:{day.day_index}:{digest[:16]}"
         cached_day=read_checkpoint(checkpoint_stage,digest)
-        dated_facts=[fact for fact in request.planning_input.opening_windows if fact.get("date")==day.date and fact.get("confirmed")]
-        if cached_day and all(fact_current(fact) for fact in dated_facts):
+        now = datetime.now(timezone.utc)
+        expiry = day_fact_expiry(day, request.planning_input, now)
+        saved_expiry = cached_day.get("facts_expires_at") if cached_day else None
+        if cached_day and not cache.get("_expired_route_facts") and (not saved_expiry or route_instant(saved_expiry) > now):
             from ..models.schemas import DayPlan
             restored=DayPlan.model_validate(cached_day["day"])
             expiry=getattr(restored,"route_fact_expires_at",None)
@@ -915,6 +1041,7 @@ def plan_time_windows(plan: TripPlan, request: TripRequest, route_planner=None, 
                     restored.feasibility["unknown"]=sorted(set(restored.feasibility.get("unknown",[]))|buffer_gaps)
                     restored.feasibility["status"]="unverified"
                 plan.days[plan.days.index(day)]=restored
+                recovery["schedule_days_reused"].append(day.day_index)
                 if target and target.scope == "trip":
                     carry = max(0, attraction_limit - len(restored.attractions))
                 continue
@@ -945,12 +1072,10 @@ def plan_time_windows(plan: TripPlan, request: TripRequest, route_planner=None, 
         if target and target.scope == "trip":
             carry = max(0, attraction_limit - len(day.attractions))
         bind_route_day(day)
-        reports.append({"day_index":day.day_index, **day.feasibility})
         if day.timeline and day.feasibility.get("status") in {"feasible","unverified"}:
-            save_checkpoint(checkpoint_stage,digest,{"day":day.model_dump(mode="json")})
-        route_rows=[{"key":list(key),"minutes":value[0],"verified":value[1],**cache.get("_route_facts",{}).get(key,{"observed_at":None,"expires_at":ROUTE_EPOCH})}
-                    for key,value in cache.items() if isinstance(key,tuple) and key not in cache.get("_deferred_routes",set())]
-        save_checkpoint("routes",digest,{"routes":route_rows})
+            save_checkpoint(checkpoint_stage, digest, {"day": day.model_dump(mode="json"),
+                            "facts_expires_at": expiry.isoformat() if expiry else None})
+        persist_routes()
     # Two bounded neighboring-day exchanges improve balance without moving any
     # fixed date, appointment or protected activity. Revision scope forbids this
     # global improvement pass even when several days were explicitly selected.
@@ -1021,6 +1146,7 @@ def plan_time_windows(plan: TripPlan, request: TripRequest, route_planner=None, 
                 if day.feasibility.get("status")=="feasible":day.feasibility["status"]="unverified"
     reports = [{"day_index":d.day_index,**d.feasibility} for d in plan.days if d.day_index in allowed_days]
     plan.planning_input = request.planning_input.model_copy(deep=True)
+    persist_routes()
     if route_evidence is not None:
         route_evidence.update({key:value for key,value in cache.items() if isinstance(key,tuple)})
         route_evidence["_route_facts"] = cache.get("_route_facts", {})

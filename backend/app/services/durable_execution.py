@@ -148,6 +148,12 @@ def checkpoint_compatible(stage, saved, current):
         return True
     if not isinstance(saved,dict) or not isinstance(current,dict):
         return False
+    if current.get("rules") == "time-windows-v12-fact-recovery":
+        if stage.startswith("schedule"):
+            return False
+        # The candidate prompt/data contracts did not change in this revision.
+        prior = {**current, "rules": "time-windows-v11-independent-visits"}
+        return checkpoint_compatible(stage, saved, prior)
     if current.get("rules") == "time-windows-v11-independent-visits" and current.get("generation") in {
         "day-candidates-v2-independent-window", "day-candidates-v3-single-day-count"} and (
         (saved.get("rules") in {
@@ -195,10 +201,12 @@ def checkpoint_compatible(stage, saved, current):
         and {key:value for key,value in saved.items() if key!="rules"}=={key:value for key,value in current.items() if key!="rules"})
 
 
-def save_checkpoint(stage, digest, payload, ttl=1800):
+def save_checkpoint(stage, digest, payload, ttl=1800, *, recovery=None):
     identity = execution_id_var.get()
     if identity:
         row = {"stage":stage,"input_hash":digest,"payload":payload,"expires_at":(datetime.now(timezone.utc)+timedelta(seconds=ttl)).isoformat(),"compatibility":compatibility()}
+        if recovery is not None:
+            row["recovery"] = recovery
         _call("POST", f"/internal/v2/executions/{identity}/checkpoints",row)
         cache=journal_cache_var.get()
         if cache is not None:

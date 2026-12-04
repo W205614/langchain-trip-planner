@@ -1,9 +1,18 @@
 """Route observation time survives memory caches and durable checkpoint reuse."""
+from contextvars import ContextVar
 from datetime import datetime, timezone, timedelta
 from math import isfinite
 from .planning_semantics import FACT_TTLS
 
 EPOCH = "1970-01-01T00:00:00+00:00"
+route_dispatch = ContextVar("route_dispatch", default=None)
+
+
+def note_route_dispatch():
+    # Called after the budget reservation and immediately before entering transport.
+    record = route_dispatch.get()
+    if record is not None:
+        record()
 
 
 def instant(value):
@@ -24,6 +33,8 @@ def observation(value, *, fresh=False, now=None):
         if value.get("expires_at"):
             expires=min(expires,instant(value["expires_at"]))
         fact = {"observed_at":observed.isoformat(),"expires_at":expires.isoformat()}
+        if value.get("source") in {"amap_rest", "amap_mcp", "offline_fixture"}:
+            fact["source"] = value["source"]
         for field in ("distance", "walking_distance"):
             try:
                 quantity = float(value[field])

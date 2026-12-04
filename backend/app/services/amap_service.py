@@ -78,7 +78,11 @@ class AmapService:
                     time.sleep(wait)
                 self._last_requests[path] = time.monotonic()
             reserve("amap")
-            resp = self.client.get(f"{AMAP_BASE_URL}{path}", params=request_params, timeout=remaining(10))
+            timeout = remaining(10)
+            if path.startswith("/v3/direction/"):
+                from .route_facts import note_route_dispatch
+                note_route_dispatch()
+            resp = self.client.get(f"{AMAP_BASE_URL}{path}", params=request_params, timeout=timeout)
             resp.raise_for_status()
             data = resp.json()
             if data.get("status") == "1":
@@ -340,7 +344,7 @@ class AmapService:
             "route_type": route_type,
             "description": f"全程约{distance / 1000:.1f}公里,预计{duration // 60}分钟",
         }
-        result.update(observation(data,fresh=True))
+        result.update(observation({**data, "source": f"amap_{self.transport}"}, fresh=True))
         return result
 
     def geocode(self, address: str, city: Optional[str] = None) -> List[dict]:

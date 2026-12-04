@@ -101,6 +101,9 @@ class AmapMCPClient:
             await anyio.sleep(max(0, slot - anyio.current_time()))
             from .call_budget import reserve
             reserve("amap",map_protocol="mcp")
+            if name.startswith("maps_direction_"):
+                from .route_facts import note_route_dispatch
+                note_route_dispatch()
             return await self._session.call_tool(name, arguments, read_timeout_seconds=timedelta(seconds=timeout))
 
     def call(self, name: str, arguments: dict) -> dict:

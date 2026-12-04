@@ -116,9 +116,10 @@ import { Alert as AAlert, Button as AButton, Collapse as ACollapse, CollapsePane
 
 import { computed, ref, watch } from 'vue'
 import type { PlanningInput, Location, PlanningCommitment } from '@/types'
+import { defaultPlanningInput } from '@/utils/planningInput'
 const props = withDefaults(defineProps<{ modelValue?: PlanningInput; days?: number; startDate?: string; disabled?: boolean; commitmentsReadOnly?: boolean; hideBudgetAmount?: boolean; activities?: { id: string; name: string }[] }>(), { days: 1, disabled: false, commitmentsReadOnly: false, activities: () => [] })
 const emit = defineEmits<{ 'update:modelValue': [value: PlanningInput] }>()
-const normalize = (value?: PlanningInput): PlanningInput => ({ timezone: 'Asia/Shanghai', day_start: '09:00', day_end: '20:00', day_windows: [], city_segments: [], commitments: [], hotel_stays: [], meal_windows: [], opening_windows: [], locks: [], completed_activity_ids: [], budget_mode: 'estimate', ...JSON.parse(JSON.stringify(value || {})) })
+const normalize = (value?: PlanningInput): PlanningInput => ({ ...defaultPlanningInput(), ...JSON.parse(JSON.stringify(value || {})) })
 const draft = ref(normalize(props.modelValue))
 watch(() => props.modelValue, value => { const next = normalize(value); if (JSON.stringify(next) !== JSON.stringify(draft.value)) draft.value = next }, { deep: true })
 watch(draft, value => emit('update:modelValue', JSON.parse(JSON.stringify(value))), { deep: true, immediate: true })

@@ -729,6 +729,33 @@ paths:
           default: ''
       description: 需要管理员权限；ADMIN_MFA_REQUIRED=true时必须已完成TOTP设置并通过登录验证。
   /api/admin/operations/feedback/{id}:
+    get:
+      operationId: adminFeedbackEvidence
+      summary: 读取提交反馈时的规划快照
+      tags: [admin]
+      x-required-role: ADMIN
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: 该反馈附带的规划与任务证据
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: true
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '403':
+          $ref: '#/components/responses/ApiError'
+        '404':
+          $ref: '#/components/responses/ApiError'
+        default:
+          $ref: '#/components/responses/ApiError'
     put:
       operationId: adminReplyFeedback
       summary: 按版本回复或关闭反馈
@@ -1703,6 +1730,10 @@ components:
           type: string
           enum:
           - planning
+          - wrong_poi
+          - expired_fact
+          - time_conflict
+          - rejected_proposal
           - account
           - knowledge
           - other
@@ -1761,6 +1792,10 @@ components:
           type: string
           enum:
           - planning
+          - wrong_poi
+          - expired_fact
+          - time_conflict
+          - rejected_proposal
           - account
           - knowledge
           - other

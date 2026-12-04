@@ -345,6 +345,7 @@ import { useRouter } from 'vue-router'
 import { fetchCapabilities, fetchTravelPreferences, generateTripPlanStream, storeTripResult, saveTravelPreferences, logout } from '@/services/api'
 import { isAuthenticated, getUsername, isAdmin } from '@/services/auth'
 import type { AttractionCount, TripFormData, PlanningInput } from '@/types'
+import { defaultPlanningInput } from '@/utils/planningInput'
 import PlanningInputEditor from '@/components/trip/PlanningInputEditor.vue'
 import type { Dayjs } from 'dayjs'
 
@@ -380,7 +381,7 @@ type FormDataType = Omit<TripFormData, 'start_date' | 'end_date'> & {
 
 const planningConstraints = reactive({ must_visit: [] as string[], avoid: [] as string[], daily_minutes: 600,
   max_inter_stop_walking_km: null as number | null })
-const planningInput = ref<PlanningInput>()
+const planningInput = ref<PlanningInput>(defaultPlanningInput())
 const planningEditor = ref<InstanceType<typeof PlanningInputEditor>>()
 const reviewOpen = ref(false)
 const reviewRequest = ref<TripFormData>()
@@ -520,7 +521,7 @@ const handleSubmit = () => {
     preferences: formData.preferences,
     free_text_input: formData.free_text_input,
     constraints: { ...planningConstraints },
-    planning_input: planningInput.value ? { ...planningInput.value, budget_cents: budgetCents } : undefined
+    planning_input: { ...planningInput.value, budget_cents: budgetCents }
   }
 
   reviewRequest.value = JSON.parse(JSON.stringify(requestData))

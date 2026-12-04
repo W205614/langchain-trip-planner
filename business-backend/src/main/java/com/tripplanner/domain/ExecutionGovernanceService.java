@@ -39,6 +39,12 @@ public class ExecutionGovernanceService {
     Instant expires;try{expires=Instant.parse(body.path("expires_at").asText());}catch(Exception ex){throw new ApiException(422,"快照有效期无效");}
     if(!expires.isAfter(Instant.now()))throw new ApiException(422,"快照已过期");
     db.update("INSERT INTO execution_checkpoints(task_id,execution_id,stage,input_hash,payload,compatibility,expires_at) VALUES(?,?,?,?,?::jsonb,?::jsonb,?) ON CONFLICT(task_id,stage) DO UPDATE SET execution_id=excluded.execution_id,input_hash=excluded.input_hash,payload=excluded.payload,compatibility=excluded.compatibility,expires_at=excluded.expires_at,created_at=now()",task.get("id"),execution,stage,hash,json.writeValueAsString(body.path("payload")),json.writeValueAsString(body.path("compatibility")),Timestamp.from(expires));
+    if (body.has("recovery")) {
+      var recovery=body.path("recovery");
+      if (!"routes".equals(stage) || !recovery.isObject() || json.writeValueAsString(recovery).length()>4096)
+        throw new ApiException(422,"恢复摘要无效");
+      db.update("UPDATE trip_tasks SET recovery_json=?::jsonb WHERE id=?",json.writeValueAsString(recovery),task.get("id"));
+    }
     return Map.of("success",true);});}
   public Object get(String execution){var task=running(execution,false);
     String query="""

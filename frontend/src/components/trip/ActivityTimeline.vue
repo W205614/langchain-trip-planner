@@ -13,7 +13,13 @@
           <p v-if="places[index].address">地址 {{ places[index].address }}</p>
           <p v-if="places[index].entrance">已确认入口 {{ places[index].entrance?.name }} · {{ places[index].entrance?.source }}</p>
           <p v-for="note in item.notes || []" :key="note">{{ issueText(note) }}</p>
-          <details v-if="item.source || item.evidence_refs?.length"><summary>查看依据</summary><p v-if="item.source">{{ item.source }}</p><p v-for="(evidence, i) in item.evidence_refs || []" :key="i">{{ typeof evidence === 'string' ? evidence : evidence.source || evidence.id }}</p></details>
+          <details v-if="item.source || item.evidence_refs?.length">
+            <summary>查看依据</summary>
+            <p v-if="item.route_evidence?.source">{{ routeSources[item.route_evidence.source] || item.route_evidence.source }}</p>
+            <p v-else-if="item.source">{{ item.source }}</p>
+            <p v-if="item.route_evidence">路线观测 {{ new Date(item.route_evidence.observed_at).toLocaleString() }} · 有效至 {{ new Date(item.route_evidence.expires_at).toLocaleString() }}</p>
+            <p v-for="(evidence, i) in item.evidence_refs || []" :key="i">{{ typeof evidence === 'string' ? evidence : evidence.source || evidence.id }}</p>
+          </details>
         </div>
         <div v-if="editable && item.activity_id && ['attraction', 'meal', 'commitment'].includes(item.kind)" class="actions">
           <a-button v-if="['attraction', 'meal'].includes(item.kind) && !locked(item.activity_id) && !completed(item.activity_id)"
@@ -33,6 +39,7 @@ import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import { scheduleCurrent } from '@/utils/scheduleValidity'
 import { activityPlace, orderedTimeline } from '@/utils/tripDay'
 import type { DayPlan, PlanningInput, TimelineItem } from '@/types'
+const routeSources: Record<string, string> = { amap_rest: '高德 REST', amap_mcp: '高德 MCP', offline_fixture: '离线验证地图' }
 const props = defineProps<{ day: DayPlan; planning?: PlanningInput; editable?: boolean; busy?: boolean }>()
 const emit = defineEmits<{ locate: [item: TimelineItem]; state: [id: string, state: { locked?: boolean; completed?: boolean; lock_mode?: string }]; revise: [id: string] }>()
 const selected = ref<string>()
@@ -69,6 +76,8 @@ function issueText(issue: string) {
     arrival_endpoint_unknown: '尚未填写实际抵达地点，首段接驳仅为估算；请在工作台补充。',
     departure_endpoint_unknown: '尚未填写实际离开地点，末段接驳仅为估算；请在工作台补充。',
     start_endpoint_unknown: '尚未填写当天出发地点，首段接驳仅为估算；请在工作台补充。',
+    reservation_conflict: '此活动的有效预约信息相互冲突，请向预约渠道核实。',
+    route_dispatch_outcome_unknown: '路线查询中断，无法确认这次请求的结果。请重新核验这段路线。',
     route_fact_expired_or_unobserved: '路线观测已过期或旧记录缺少获取时间；当前时长仅供对照，不能证明可行。请显式重新核验。',
     commitment_time_unknown: '固定事项缺少明确起止时间，请补充后重新校验。', invalid_commitment: '固定事项时间无效，请检查起止时间与日期。',
     locked_duration_changed: '活动时长与锁定时段冲突，请检查锁定事项。', invalid_time_lock: '锁定时段无效，请重新确认起止时间。', no_time_window: '没有可用时间窗口，请检查营业、预约与每日时间边界。',

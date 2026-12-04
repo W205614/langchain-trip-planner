@@ -40,6 +40,7 @@ export const publicOperations = {
   feedback: async () => (await client.get('/api/feedback')).data,
   submitFeedback: async (values: { category: string; subject: string; message: string; trip_id?: number; task_id?: string; request_id?: string }) => (await client.post('/api/feedback', values)).data,
   adminFeedback: async (status = '') => (await client.get('/api/admin/operations/feedback', { params: { status } })).data,
+  feedbackEvidence: async (id: number) => (await client.get(`/api/admin/operations/feedback/${id}`)).data.data,
   reply: async (item: FeedbackItem, status: string, reply: string) => (await client.put(`/api/admin/operations/feedback/${item.id}`, { status, reply }, { headers: { 'If-Match': String(item.version) } })).data,
   mail: async () => (await client.get('/api/admin/mail')).data,
   replayMail: async (id: number) => (await client.post(`/api/admin/mail/${id}/replay`)).data,

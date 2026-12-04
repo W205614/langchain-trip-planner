@@ -38,6 +38,8 @@
       <a-form layout="vertical"><a-form-item v-for="field in quotaFields" :key="field.key" :label="`${field.label}（当前有效值 ${effective[field.key] ?? '—'}）`"><a-input-number v-model:value="quota[field.key]!" :min="0" :max="field.maximum" style="width:100%" /></a-form-item></a-form>
     </a-modal>
     <a-modal v-model:open="feedbackOpen" title="处理反馈" :confirm-loading="busy" @ok="saveFeedback">
+      <a-button v-if="selectedFeedback?.trip_id || selectedFeedback?.task_id" :loading="busy" @click="loadFeedbackEvidence">读取规划快照</a-button>
+      <pre v-if="feedbackEvidence" class="feedback-evidence">{{ feedbackEvidence }}</pre>
       <a-form layout="vertical"><a-form-item label="处理状态"><a-select v-model:value="replyStatus" :options="statusOptions.filter(o => o.value)" /></a-form-item><a-form-item label="回复（关闭时必填）"><a-textarea v-model:value="reply" :rows="5" :maxlength="3000" /></a-form-item></a-form>
     </a-modal>
   </main>
@@ -74,12 +76,16 @@ const editState = (user: OperationalUser) => { selectedUser.value = user; stateR
 const saveState = () => action(async () => { if (!selectedUser.value) return; await publicOperations.userState(selectedUser.value.id, selectedUser.value.account_state === 'active' ? 'disabled' : 'active', stateReason.value); stateOpen.value = false; await load() })
 const editQuota = (user: OperationalUser) => action(async () => { selectedUser.value = user; const result = await publicOperations.quotas(user.id); quota.value = result.overrides; effective.value = result.limits; quotaOpen.value = true })
 const saveQuota = () => action(async () => { if (!selectedUser.value) return; await publicOperations.saveQuotas(selectedUser.value.id, quota.value); quotaOpen.value = false; message.success('配额已更新') })
-const editFeedback = (item: FeedbackItem) => { selectedFeedback.value = item; reply.value = item.reply; replyStatus.value = item.status; feedbackOpen.value = true }
+const feedbackEvidence = ref('')
+const editFeedback = (item: FeedbackItem) => { selectedFeedback.value = item; feedbackEvidence.value = ''; reply.value = item.reply; replyStatus.value = item.status; feedbackOpen.value = true }
+const loadFeedbackEvidence = () => action(async () => {
+  if (selectedFeedback.value) feedbackEvidence.value = JSON.stringify(await publicOperations.feedbackEvidence(selectedFeedback.value.id), null, 2)
+})
 const saveFeedback = () => action(async () => { if (!selectedFeedback.value) return; await publicOperations.reply(selectedFeedback.value, replyStatus.value, reply.value); feedbackOpen.value = false; await load() })
 const replayMail = (id: number) => action(async () => { await publicOperations.replayMail(id); await load() })
 const replayJob = (id: string) => action(async () => { await publicOperations.replayJob(id); await load() })
 onMounted(() => action(load))
 </script>
 <style scoped>
-.operations-page{max-width:1120px;margin:32px auto;padding:28px;background:#fff;border-radius:12px;color:#202b40}article{padding:18px 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere}.prewrap{white-space:pre-wrap}.ant-pagination{margin-top:20px}@media(max-width:600px){.operations-page{margin:12px;padding:18px}}
+.operations-page{max-width:1120px;margin:32px auto;padding:28px;background:#fff;border-radius:12px;color:#202b40}article{padding:18px 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere}.prewrap{white-space:pre-wrap}.feedback-evidence{max-height:300px;overflow:auto;white-space:pre-wrap}.ant-pagination{margin-top:20px}@media(max-width:600px){.operations-page{margin:12px;padding:18px}}
 </style>

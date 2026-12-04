@@ -210,6 +210,7 @@ public class TaskService {
     for (String field : List.of("id", "status", "stage", "percent", "message", "error_code", "resumed_from", "execution_id"))
       state.set(field, json.valueToTree(row.get(field)));
     state.set("usage", json.readTree(row.get("usage_json").toString()));
+    state.set("recovery", json.readTree(row.get("recovery_json").toString()));
     state.put(
         "deadline_at",
         ((Timestamp) row.get("deadline_at"))

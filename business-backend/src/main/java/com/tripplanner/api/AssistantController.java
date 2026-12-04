@@ -241,7 +241,6 @@ public class AssistantController {
     var proposal=pendingProposal(uid,id,recordId,version);
     var quality=(ObjectNode)json.readTree(proposal.get("quality_json").toString());
     quality.put("assistant_confirmation_required",false).put("assistant_proposal_status","discarded");
-    quality.remove("revision_parent");
     tx.executeWithoutResult(s->{
       if(history.update(Map.of("id",recordId,"user_id",uid,"version",version,
           "plan_json",proposal.get("plan_json"),"quality_json",json.writeValueAsString(quality)))!=1)
