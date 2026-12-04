@@ -1,13 +1,13 @@
 # 应用镜像与源码材料
 
-三个应用镜像的命名空间为 `ghcr.io/w205614/langchain-trip-planner-{agent,backend,frontend}`，平台 `linux/amd64`。v0.2.0 的制品与摘要见 [v0.2.0 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.0)。PostgreSQL、Prometheus、Alertmanager、告警接收器和可选 Caddy 作为配套组件单独构建。
+三个应用镜像的命名空间为 `ghcr.io/w205614/langchain-trip-planner-{agent,backend,frontend}`，平台 `linux/amd64`。v0.2.1 的制品、镜像清单和校验值见 [v0.2.1 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.1)。PostgreSQL、Prometheus、Alertmanager、告警接收器和可选 Caddy 作为配套组件单独构建。
 
 ## 首次使用镜像
 
 获取对应 Tag 的源码，按该版本 README 准备模型、高德服务端配置并首次生成 `deploy/runtime/`。应用镜像不包含配置、账号、数据库、上传或向量索引。在项目根目录 `.env` 显式设置对应的 `TRIP_VERSION`，并按需填写浏览器地图 Key：
 
 ```dotenv
-TRIP_VERSION=v0.2.0
+TRIP_VERSION=v0.2.1
 AMAP_WEB_JS_KEY=替换为自己的高德Web端JS_API_Key
 ```
 
@@ -49,7 +49,11 @@ glibc、libstdc++ 和 util-linux 的项目修改见源码包 `project/backend/se
 
 Packages 列表读取、指定版本读取、推送及公开可见性分别验收。403 或列表为空不能代替这些结果。发布后的事实和限制写入该批次交付记录，历史失败日志保留。
 
-## v0.2.0 的不可变身份
+## v0.2.1 升级
+
+Java 后端提前进入关停状态，使同一关停窗口内失败的 Agent 回调显示为服务重启中断。Agent 和前端沿用 v0.2.0 的应用层。旧版部署继续使用 Flyway V23。升级前在隔离环境验证备份，从 Release 获取三个应用的摘要，再按[单机运行手册](single-host.md#现有七服务部署操作)切换原 Compose 中的镜像引用。
+
+## 历史版本 v0.2.0 的不可变身份
 
 [Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.0) 和 Git Tag 绑定发布提交 `a54737f380a8e2356e06c443bdf3255acf4db497`。以下三个 `linux/amd64` 镜像均以 `:v0.2.0` 发布。需要固定部署时，使用对应仓库的 `@sha256:…` 引用。
 

@@ -4,7 +4,7 @@
 
 模型负责整理草案，本地求解器核对时间窗口；营业、预约、路线端点等事实无法核实时保留“待核验”，不会把估算自动当作已确认安排。项目按个人单机使用维护，不提供真实预订或支付。
 
-当前正式版本：[**v0.2.0 Release**](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.0)、[三个公开容器包](https://github.com/W205614?tab=packages&repo_name=langchain-trip-planner)和[镜像分发手册](docs/operations/container-distribution.md)。
+当前正式版本：[**v0.2.1 Release**](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.1)、[三个公开容器包](https://github.com/W205614?tab=packages&repo_name=langchain-trip-planner)和[镜像分发手册](docs/operations/container-distribution.md)。
 
 ## 可以做什么
 
@@ -15,6 +15,10 @@
 | 检查与分享 | 展示事实来源、时间轴和待核验项。支持只读分享、同行建议及 PNG、PDF、离线 HTML 导出 |
 | 使用旅行资料 | 上传资料、审核事实、攻略问答和可选 RAG；Chroma/关键词召回在本地，向量与图文解析依赖外部模型 |
 | 管理个人数据 | 账号与权限、配额、反馈、数据导出及注销；邮件、S3、公网 HTTPS 需另配相应外部服务 |
+
+## v0.2.1 更新
+
+后端开始关停时立即标记执行状态。关停打断 Agent 回调时，进行中的任务会显示服务重启中断，仍可从任务页恢复。数据库继续使用 Flyway V23。
 
 ## v0.2.0 更新
 
@@ -111,7 +115,7 @@ Java 管理账号、行程、任务、权限和持久化；Agent 处理规划、
 预构建镜像请使用同版本的源码和部署配置。基于其他提交构建时，请在该提交的检出目录中执行源码路线，并用该提交的 SHA 设置 `BUILD_REVISION`。
 
 ```powershell
-git clone --branch v0.2.0 https://github.com/W205614/langchain-trip-planner.git
+git clone --branch v0.2.1 https://github.com/W205614/langchain-trip-planner.git
 cd langchain-trip-planner
 Copy-Item backend/.env.example backend/.env
 Copy-Item frontend/.env.example frontend/.env
@@ -153,7 +157,7 @@ sudo install -d -m 0750 -o 1000 -g 1000 backend/data/chroma backend/data/agent-r
 在项目根新建 `.env`；已有文件只补充所需项，不覆盖其他配置：
 
 ```dotenv
-TRIP_VERSION=v0.2.0
+TRIP_VERSION=v0.2.1
 APP_PORT=8380
 AMAP_WEB_JS_KEY=
 ```
@@ -214,7 +218,7 @@ docker compose @imageCompose stop
 
 修改源码后，可按贡献指南启动独立的数据库和离线验证栈，检查创建、调整和刷新行程等流程。真实模型和高德联调需要单独配置。输入、事实或有效期变化后需要重新核验。
 
-当前镜像的源码提交、摘要、许可材料和校验值见 [v0.2.0 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.0)。
+当前镜像的源码提交、摘要、许可材料和校验值见 [v0.2.1 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.1)。
 
 - [贡献与按改动选择测试](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [安全复核规则](docs/operations/security-review-policy.md)
 - [时间规划与恢复](docs/operations/final-planning.md) · [事实与费用工作台](docs/operations/trip-operations.md) · [高德 MCP](docs/amap-mcp.md)

@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.slf4j.MDC;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.event.ContextClosedEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -80,6 +82,12 @@ public class TaskService {
   @PostConstruct
   void recover() {
     if (workersEnabled) tasks.recover();
+  }
+
+  @EventListener(ContextClosedEvent.class)
+  void beginShutdown() {
+    // The Agent can report a failed callback as soon as Jetty stops accepting requests.
+    closing = true;
   }
 
   @PreDestroy
