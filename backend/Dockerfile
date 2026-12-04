@@ -137,11 +137,17 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 
 FROM python-dependencies AS runtime-security-base
 USER root
-# Refresh signed distribution security packages; --pull alone can retain packages
-# from the base image's publication date.
+COPY --from=openssl-backport /out/packages/ /tmp/openssl-backports/
+# Keep the reviewed OpenSSL packages during the general upgrade while the
+# distribution release still lacks the DTLS and Base64 backports.
 RUN --mount=type=cache,id=trip-agent-trixie-lists,target=/var/lib/apt/lists,sharing=locked \
     --mount=type=cache,id=trip-agent-trixie-archives,target=/var/cache/apt/archives,sharing=locked \
-    apt-get update && apt-get upgrade -y
+    apt-get update \
+    && apt-get install -y --no-install-recommends --no-remove /tmp/openssl-backports/*.deb \
+    && apt-mark hold libssl3t64 openssl openssl-provider-legacy \
+    && apt-get upgrade -y \
+    && apt-mark unhold libssl3t64 openssl openssl-provider-legacy \
+    && rm -rf /tmp/openssl-backports
 COPY runtime-security-packages.json /tmp/runtime-security-packages.json
 COPY scripts/install_runtime_security_patches.py /tmp/install_runtime_security_patches.py
 RUN --mount=type=cache,id=trip-agent-trixie-lists,target=/var/lib/apt/lists,sharing=locked \
@@ -156,7 +162,6 @@ COPY --from=libstdcxx-backport /out/ /tmp/native-backports/
 COPY --from=util-linux-backport /out/ /tmp/native-backports/
 COPY --from=pam-backport /out/packages/ /tmp/native-backports/
 COPY --from=dash-backport /out/packages/ /tmp/native-backports/
-COPY --from=openssl-backport /out/packages/ /tmp/native-backports/
 RUN DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --no-remove /tmp/native-backports/*.deb \
     && rm -rf /tmp/native-backports
 COPY --from=pam-backport /out/provenance/ /usr/local/share/tripplanner/pam-backport/
