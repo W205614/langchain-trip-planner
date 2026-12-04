@@ -49,7 +49,21 @@ glibc、libstdc++ 和 util-linux 的项目修改见源码包 `project/backend/se
 
 Packages 列表读取、指定版本读取、推送及公开可见性分别验收。403 或列表为空不能代替这些结果。发布后的事实和限制写入该批次交付记录，历史失败日志保留。
 
-## v0.1.11 的不可变身份
+## v0.2.0 的不可变身份
+
+[Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.0) 和 Git Tag 绑定发布提交 `a54737f380a8e2356e06c443bdf3255acf4db497`。以下三个 `linux/amd64` 镜像均以 `:v0.2.0` 发布。需要固定部署时，使用对应仓库的 `@sha256:…` 引用。
+
+| 组件 | Registry 摘要 | 配置摘要 |
+| --- | --- | --- |
+| Agent | `sha256:0bf4822eeb2ec85384bcb32a5a388e5402ca519f6972e3bf7fd58b78c872b92e` | `sha256:224643af0c4eb3fe695df0239eb8aa6ee12bcc15fd1235e5bba61257e992eac6` |
+| Java 业务服务 | `sha256:111a0f456becf686af13e0ae74cf213aee2a5004952de1b2b5758f88e00a2444` | `sha256:ed793ee2563e79466494ba22835c1661e07fcc8b991311a6c626446c108a637b` |
+| Web 前端 | `sha256:288568f3abc87159018ec0f5ff57e244ef957a60bdddc7e7ebe9d085be9ff8b3` | `sha256:2ae72af114b4652fdc253f9b6e8beeb2e0d2761ff4fa2883c453c15b98c06052` |
+
+Agent 应用层构建提交为 `7790e93486c6d672795a909b93e1df63e8b08984`，Java 和前端为 `bbb36702cdf6a61f08efdc5fef23b7f5f1db0865`。封装检查核对了对应工程目录与发布提交的内容，匿名消费者核对了附件、镜像配置和有序层。[同源 CI](https://github.com/W205614/langchain-trip-planner/actions/runs/47290688528) · [安全门禁](https://github.com/W205614/langchain-trip-planner/actions/runs/47290688632) · [最终镜像复扫与业务冒烟](https://github.com/W205614/langchain-trip-planner/actions/runs/47290706114) · [推广和匿名消费者](https://github.com/W205614/langchain-trip-planner/actions/runs/47300905045)
+
+从 v0.1.12 升级沿用 Flyway V23。先验证现有备份能在隔离环境恢复，再按[单机运行手册](single-host.md#现有七服务部署操作)切换三个应用。隔离的真实模型验收生成并保存了杭州一日行程，重新登录后读回同一份记录。OpenAI `gpt-6.1-sol` 调用 1 次，高德 MCP 调用 31 次，营业、预约和接驳仍显示待核验。
+
+## 历史版本 v0.1.11 的不可变身份
 
 [Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.1.11) 和 Git Tag 都绑定发布提交 `d33d092014b038b8f2a0198ef144c2da4de0b77e`。三个 `linux/amd64` 镜像以 `:v0.1.11` 发布，复用从 `4acbed31fba276e83bfb33feb6cdd0306f731f35` 构建的应用层。两个提交之间的组件文件变化为 Python 和前端测试更新。匿名消费者核对了附件、镜像配置及有序层。
 
