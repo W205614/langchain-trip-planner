@@ -139,3 +139,4 @@ docs/evidence/security-v0.1.11/codeql/** -text whitespace=trailing-space,space-b
 # Preserve the v0.1.12 review digest on Windows and Linux.
 docs/evidence/security-v0.1.12/codeql-route-recovery-review.json -text
 docs/evidence/security-v0.2.0/codeql-task-reconnection-review.json -text
+docs/evidence/security-v0.2.1/codeql-shutdown-review.json -text

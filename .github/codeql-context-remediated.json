@@ -10,7 +10,7 @@
   "analysis_origin": "GitHub CodeQL 2.27.6 security-extended",
   "flow_hash_algorithm": "sarif-semantic-flow-v1",
   "review_record": "docs/evidence/security-v0.2.1/codeql-shutdown-review.json",
-  "review_record_sha256": "f07892e8640d52ed70e526131136c8ecfd778e32536cb399ea47a771f322b9d7",
+  "review_record_sha256": "446c7c33a82b13a00f501e756027d780186b6adeff27fcc744e4db600537abe1",
   "business_tree_bindings": {
     "backend": "6b1b5bfd2ade30da062ba95a1dcc0f8a699bb7de",
     "business-backend": "b98ad566c6e63ac9a7b50e92dd72fc86bf74f91d",
