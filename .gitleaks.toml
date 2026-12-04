@@ -177,3 +177,11 @@ paths = [
 ]
 regexTarget = "secret"
 regexes = ['''^7169605F62C751356D054A26A821E680E5FA6305$''']
+
+[[allowlists]]
+description = "Two recomputed public Git source digests carried by the v0.1.12 CodeQL review"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['''(^|/)docs/evidence/security-v0\.1\.12/codeql-route-recovery-review\.json$''']
+regexTarget = "secret"
+regexes = ['''^(390b147e0ae5ddad3cea6026561afb9cb99db11aec49f12470898513676d8986|f0fda988393a3704b49ad25638e48aa6212bb0b053b4a0f7bf9e6add95b1c95a)$''']
