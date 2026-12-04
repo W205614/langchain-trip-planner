@@ -3,17 +3,17 @@
   "review_policy": "source_and_trace_bound",
   "expected_entry_count": 11,
   "classification": "not_affected_context",
-  "scope": "11 existing exact Java findings and 44 semantically unchanged traces; no new exceptions.",
-  "reviewed_business_revision": "7790e93486c6d672795a909b93e1df63e8b08984",
-  "original_sarif_revision": "7790e93486c6d672795a909b93e1df63e8b08984",
-  "original_workflow_run": 47290263542,
+  "scope": "11 existing, exact Java results and 44 unchanged flows with verified source-line offsets; no new exceptions.",
+  "reviewed_business_revision": "e97bc14153e116935b7a4c963b21c2e341362aa0",
+  "original_sarif_revision": "e97bc14153e116935b7a4c963b21c2e341362aa0",
+  "original_workflow_run": 47322482148,
   "analysis_origin": "GitHub CodeQL 2.27.6 security-extended",
   "flow_hash_algorithm": "sarif-semantic-flow-v1",
-  "review_record": "docs/evidence/security-v0.2.0/codeql-task-reconnection-review.json",
-  "review_record_sha256": "f834f673dec27b18b5d7b0af1c0bb0d278da17718df050188b3f33435dbe8de9",
+  "review_record": "docs/evidence/security-v0.2.1/codeql-shutdown-review.json",
+  "review_record_sha256": "f07892e8640d52ed70e526131136c8ecfd778e32536cb399ea47a771f322b9d7",
   "business_tree_bindings": {
     "backend": "6b1b5bfd2ade30da062ba95a1dcc0f8a699bb7de",
-    "business-backend": "f6815a92df8e4e81a188155ad2b102fc03dfd3c5",
+    "business-backend": "b98ad566c6e63ac9a7b50e92dd72fc86bf74f91d",
     "frontend": "22b37a4995dd00e0fb58efa258bd185a352948d3",
     "deploy": "42d51828a5adc02615f9733cf8ce18f3ec6ba068",
     "contracts": "7ca24a3a14db327b341c983c1677b4b508a0d133"
@@ -108,7 +108,7 @@
     "business-backend/src/main/java/com/tripplanner/domain/ExecutionGovernanceService.java": "49621b5cc40cc956b23ccb3fd72f620255e59aa6fd6679a7004dbdada6ce944d",
     "business-backend/src/main/java/com/tripplanner/domain/OutboundActorContext.java": "c5ded52c0b34df9b9b5c80befb5ff5085862110e80bc044502efdd25c83f210e",
     "business-backend/src/main/java/com/tripplanner/domain/PublicOperationsService.java": "2172433e9e01066d13872ddda8b13153ae6c2cf0a20f63ccb47c951cbec8d352",
-    "business-backend/src/main/java/com/tripplanner/domain/TaskService.java": "a626f370779628ce4bf049c606d1aefbcb9539cb0021237474c23f94cfa8c0a6",
+    "business-backend/src/main/java/com/tripplanner/domain/TaskService.java": "dc8a953b344f87fce8cb3d8d552c97b22fa1adab1580dbb4644cbc183911d733",
     "business-backend/src/main/java/com/tripplanner/domain/TripBookingExpenseService.java": "77a9379653d9839978dd83d5577f3285bee2ef0c4959f4b734e476ff1e1911c5",
     "business-backend/src/main/java/com/tripplanner/domain/TripCollaborationService.java": "b5319f40ea6cf4247583912bc751c9492ea903da8340cbb9de113aee4dbf7d02",
     "business-backend/src/main/java/com/tripplanner/domain/TripOperationsService.java": "5d2f03b8ede2b977acf81059323e2518b19429564dc255b351d21cd63fb3d055",
@@ -194,10 +194,10 @@
         "endColumn": 29
       },
       "security_severity": "8.8",
-      "semantic_flow_sha256": "d3ae0370763faee119a27fc602a604feb0a51513d996915966f6d5f9ab4fba4d",
+      "semantic_flow_sha256": "fb56b99ebb3274287a2c430069c7f5a28b7203f9337c55d944406340df5fa7f5",
       "classification": "not_affected_context",
       "source_sha256": "22d984a536705a16a94de25b365d20747f47913091cc06f6d06d22bac0d1c58f",
-      "reviewed_raw_trace_sha256": "b4fe33553e37ab5e6e8675265a641b8fc9b2a869c2a16ef021dd1ea1ddbecd0b",
+      "reviewed_raw_trace_sha256": "d417cfa2542b03f040f2061e4bd799eda2806a88040b0593657523006eb977dc",
       "reason": "Only readiness GET and /capabilities/status. forAgent returns before SQL for this exact path. The two task-progress flows dispatch an unrelated streaming lambda and cannot execute here.",
       "limitations": [
         "Exact source and four ordered flows only; source/trace changes require reassessment.",
@@ -214,10 +214,10 @@
         "endColumn": 27
       },
       "security_severity": "8.8",
-      "semantic_flow_sha256": "77d3da797a64a18abf15c9a4444e610f82ec52c2ed2edc6979b58356cf7aa5da",
+      "semantic_flow_sha256": "7ebd0c124d11b285641018bd419bd0b60259c3b5b6504204c40d63bf5fb6e33a",
       "classification": "not_affected_context",
       "source_sha256": "22d984a536705a16a94de25b365d20747f47913091cc06f6d06d22bac0d1c58f",
-      "reviewed_raw_trace_sha256": "db8bea90024128b43dad44b6e7925cf2990c70d190c38126c44d01c41af9b778",
+      "reviewed_raw_trace_sha256": "8e59b5f9bf0010bb6ccca2d6f7aca15191627511bb11569eedfcd8d67a0757ae",
       "reason": "Only Agent readiness GET /readyz; its concrete lambda sends HTTP and returns a boolean. Amap reservation and streaming task-progress lambdas are different Operation instances.",
       "limitations": [
         "Exact source and four ordered flows only; source/trace changes require reassessment.",
@@ -234,10 +234,10 @@
         "endColumn": 26
       },
       "security_severity": "8.8",
-      "semantic_flow_sha256": "a3fea483b2a4ad720ccc866d43c0c1e8900a9ec4ebac7e0e5ce5b457ffbbf638",
+      "semantic_flow_sha256": "c4403c450f49c4ace05ac637321989cf245e9deb30bfb333fa3c453d9d0f6162",
       "classification": "not_affected_context",
       "source_sha256": "22d984a536705a16a94de25b365d20747f47913091cc06f6d06d22bac0d1c58f",
-      "reviewed_raw_trace_sha256": "472ec203c6cab849deb195b867b4705013e06b4dae9708d441d97134edbd2a65",
+      "reviewed_raw_trace_sha256": "436a8ec6ac77125955dc8074aeefede0a204d7874c607e022040f56e4b20ccc1",
       "reason": "Only readiness and status GET. The exact status path is excluded before operation registration. Streaming callbacks in the supplied flows are unrelated.",
       "limitations": [
         "Exact source and four ordered flows only; source/trace changes require reassessment.",
@@ -254,10 +254,10 @@
         "endColumn": 20
       },
       "security_severity": "8.8",
-      "semantic_flow_sha256": "537d7260f4e7428277401899782410e58a402599bf0fd55ad1b77fd5f5b51306",
+      "semantic_flow_sha256": "b6877387052b0171fed95f267961904c1e3d57ac696f6f3f59dae4bf7efb3102",
       "classification": "not_affected_context",
       "source_sha256": "22d984a536705a16a94de25b365d20747f47913091cc06f6d06d22bac0d1c58f",
-      "reviewed_raw_trace_sha256": "6c0dff9973889c22d6849ffe5e21040172519847641427a5b0fd43044c623ef5",
+      "reviewed_raw_trace_sha256": "7812b476dd2f69c197fbcafe229727f7438c88aaa8ca5444f01f8ed62ae54804",
       "reason": "Reads RAG status. The exact rag-status path returns before SQL registration. Its HTTP response lambda cannot dispatch the separate streaming progress callback.",
       "limitations": [
         "Exact source and four ordered flows only; source/trace changes require reassessment.",
@@ -274,10 +274,10 @@
         "endColumn": 24
       },
       "security_severity": "8.8",
-      "semantic_flow_sha256": "179453869e4fbbe4cddb5a36a17eab25a4c35b21658ba1b5b572bf2558559ed2",
+      "semantic_flow_sha256": "13444d237a80bcac55308ff38da8c7e816829667f601eb5ef2a44fe7feaf5e15",
       "classification": "not_affected_context",
       "source_sha256": "22d984a536705a16a94de25b365d20747f47913091cc06f6d06d22bac0d1c58f",
-      "reviewed_raw_trace_sha256": "1b103b61b6548c99dd39b630e7c623140fa52f9f54106b862f96d7a0c3281b21",
+      "reviewed_raw_trace_sha256": "f0dd4f5d05cf19cb823de9687f23f1a6e4deec5920fa958b5a9e4e1ba453653a",
       "reason": "Fetches weather through AmapGateway. Actual map quota/operation accounting is incidental to retrieval; user identity comes from the authenticated request. No trip/account mutation. Streaming task-progress paths are unrelated callbacks.",
       "limitations": [
         "Exact source and four ordered flows only; source/trace changes require reassessment.",
@@ -294,10 +294,10 @@
         "endColumn": 23
       },
       "security_severity": "8.8",
-      "semantic_flow_sha256": "44dab77fda9c03947083d10315fa945600347a5728020b0187a2c8ee4a70c77f",
+      "semantic_flow_sha256": "08ef794e1e5fb3fc30bd6a406648dd1f44ce372ad668fc7b0f449e9172ab89ed",
       "classification": "not_affected_context",
       "source_sha256": "22d984a536705a16a94de25b365d20747f47913091cc06f6d06d22bac0d1c58f",
-      "reviewed_raw_trace_sha256": "e49d58b28b062e9d690f64ddba1bdd30b6b4c07d5d5362a5ed802beeca5df2cf",
+      "reviewed_raw_trace_sha256": "a06ab6da431e81c817b0f3201e15d1ca02d1ec202cfe873acfe1d837fe0602b4",
       "reason": "Retrieves one validated POI ID. Actual map operation/quota records are incidental retrieval accounting, not a trip/account action. Streaming task-progress paths are unrelated callbacks.",
       "limitations": [
         "Exact source and four ordered flows only; source/trace changes require reassessment.",
@@ -314,10 +314,10 @@
         "endColumn": 23
       },
       "security_severity": "8.8",
-      "semantic_flow_sha256": "17a005804116c0c712cba7e17663de0e79b36f0162007d64265d737b2317c10a",
+      "semantic_flow_sha256": "611a819efb2b9a3b74aafce94538337e79bc670c4d012e8baf292eb9e195c30d",
       "classification": "not_affected_context",
       "source_sha256": "22d984a536705a16a94de25b365d20747f47913091cc06f6d06d22bac0d1c58f",
-      "reviewed_raw_trace_sha256": "05ee2d5a1671dce2d084ddd4a9b460874fb43486b79e712d98bc0d7ba6a78710",
+      "reviewed_raw_trace_sha256": "16ba38feacd213f348b002d29236479a8120a6b2deb988b122ba822ec521f8b8",
       "reason": "Delegates to the same read-only POI search as poi. Real map accounting is retained. Query parameters cannot select a trip/account mutation or choose the authenticated actor. Streaming callbacks are unrelated.",
       "limitations": [
         "Exact source and four ordered flows only; source/trace changes require reassessment.",
@@ -334,10 +334,10 @@
         "endColumn": 20
       },
       "security_severity": "8.8",
-      "semantic_flow_sha256": "f733dab992105c875d9a36ed71342a1312d78572768f551de55a511687831393",
+      "semantic_flow_sha256": "5b615f0ab7cfa4e1bb26144a78fd0060f0c1a6ded5d5f79f9f7f0e175d2740b8",
       "classification": "not_affected_context",
       "source_sha256": "22d984a536705a16a94de25b365d20747f47913091cc06f6d06d22bac0d1c58f",
-      "reviewed_raw_trace_sha256": "77672fa036e7bfb56e942adca9da99a9d141d636366a9a36fd420a43dd63d7ed",
+      "reviewed_raw_trace_sha256": "06c079954a6aa6e29b56c6cdf68554b7241097d6634cfbbab8b57eca31b458a7",
       "reason": "Queries POIs using bounded validated query fields; retains real operation/quota accounting. No user business state is changed. The HTTP response lambda does not invoke streaming task progress.",
       "limitations": [
         "Exact source and four ordered flows only; source/trace changes require reassessment.",
@@ -354,10 +354,10 @@
         "endColumn": 27
       },
       "security_severity": "8.8",
-      "semantic_flow_sha256": "adbffc525be7ae37af3f09d3d81fcaf660c19c9098cf7ae69f588f67cc6f55b8",
+      "semantic_flow_sha256": "2c161934a485c99571e73c4c8fa53e032070f1140ba70b74a5855393ec21ecd2",
       "classification": "not_affected_context",
       "source_sha256": "22d984a536705a16a94de25b365d20747f47913091cc06f6d06d22bac0d1c58f",
-      "reviewed_raw_trace_sha256": "82cb637b12db188c23726134e3474a71b9c21dc4e4a752286afef18560c64cec",
+      "reviewed_raw_trace_sha256": "a53e06a40b5752806deff5c9a0381b8a152f3eff927bad592895a6525eeb97fd",
       "reason": "Reads evaluation policy. Exact eval-policy path returns before SQL registration. Agent GET dispatches only the policy response, never execution/streaming callbacks.",
       "limitations": [
         "Exact source and four ordered flows only; source/trace changes require reassessment.",
@@ -374,10 +374,10 @@
         "endColumn": 68
       },
       "security_severity": "8.8",
-      "semantic_flow_sha256": "316d8e346b1351d43b54b36f38d439e0bb31e91305a1d45ff4eebbaeaa9c0954",
+      "semantic_flow_sha256": "18b17a8cb6e39f3ceeb3b833702b712ef8cd5230f9f4336b758f8e3dcdfb3e2f",
       "classification": "not_affected_context",
       "source_sha256": "22d984a536705a16a94de25b365d20747f47913091cc06f6d06d22bac0d1c58f",
-      "reviewed_raw_trace_sha256": "656ae6372fab35cc0a2430997ac728611a690af5095d772a4f1ffae50350841a",
+      "reviewed_raw_trace_sha256": "007ea04b9071dd198edb232e895a8154ebee03d55582926c2c8f5b8d0808deb4",
       "reason": "Retrieves POI detail and a constrained image URL, or an explicit placeholder. Actual map accounting can occur and is retained. Neither operation dispatches the separate stream/progress callback or modifies a saved trip.",
       "limitations": [
         "Exact source and four ordered flows only; source/trace changes require reassessment.",
@@ -394,10 +394,10 @@
         "endColumn": 23
       },
       "security_severity": "8.8",
-      "semantic_flow_sha256": "78f04ee5777e68ec04f9bef9825afa5dce2aaf6be24c1d8143e4aa4dc632b26c",
+      "semantic_flow_sha256": "e00a0528bce57e13db04bbab1d7dfc616c56fa7279c7e5a508e248f2d076fae3",
       "classification": "not_affected_context",
       "source_sha256": "43694f4886de5f046ad3ae917ecb64a7af8acdc994cac517e8c8dc8b6c19fdde",
-      "reviewed_raw_trace_sha256": "11efad2859dc4a306c4a37e40b525b1ace28cb0080a9f940da98ec72d1753bcc",
+      "reviewed_raw_trace_sha256": "c9978e4829a574112f4fe0cf9943385dd33282a2f1e81cf3a6f9f9760cb8165b",
       "reason": "Reads the validation fixture marker under the existing validation-only boundary. An operation ledger entry can be created; no user business mutation. Its GET response lambda is distinct from execution streaming.",
       "limitations": [
         "Exact source and four ordered flows only; source/trace changes require reassessment.",
