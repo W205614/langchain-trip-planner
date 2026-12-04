@@ -4,7 +4,7 @@
 
 模型负责整理草案，本地求解器核对时间窗口；营业、预约、路线端点等事实无法核实时保留“待核验”，不会把估算自动当作已确认安排。项目按个人单机使用维护，不提供真实预订或支付。
 
-当前正式版本：[**v0.1.11 Release**](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.1.11)、[三个公开容器包](https://github.com/W205614?tab=packages&repo_name=langchain-trip-planner)和[镜像分发手册](docs/operations/container-distribution.md)。
+当前正式版本：[**v0.1.12 Release**](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.1.12)、[三个公开容器包](https://github.com/W205614?tab=packages&repo_name=langchain-trip-planner)和[镜像分发手册](docs/operations/container-distribution.md)。
 
 ## 可以做什么
 
@@ -15,6 +15,12 @@
 | 检查与分享 | 展示事实来源、时间轴和待核验项。支持只读分享、同行建议及 PNG、PDF、离线 HTML 导出 |
 | 使用旅行资料 | 上传资料、审核事实、攻略问答和可选 RAG；Chroma/关键词召回在本地，向量与图文解析依赖外部模型 |
 | 管理个人数据 | 账号与权限、配额、反馈、数据导出及注销；邮件、S3、公网 HTTPS 需另配相应外部服务 |
+
+## v0.1.12 更新
+
+- 普通生成和途中改排沿用同一套时间窗核验，保留事实来源、有效期和待补查项。确认改排时校验行程版本和事实有效期。
+- 路线查询可从阶段中断恢复。任务详情记录复用、重查、预算挡住的请求和发送结果。
+- 行程或任务反馈可保留提交时的规划快照。既有部署升级前请保留可恢复备份，后端首次启动会执行 Flyway V22 和 V23。
 
 ## v0.1.11 更新
 
@@ -99,7 +105,7 @@ Java 管理账号、行程、任务、权限和持久化；Agent 处理规划、
 预构建镜像请使用同版本的源码和部署配置。基于其他提交构建时，请在该提交的检出目录中执行源码路线，并用该提交的 SHA 设置 `BUILD_REVISION`。
 
 ```powershell
-git clone --branch v0.1.11 https://github.com/W205614/langchain-trip-planner.git
+git clone --branch v0.1.12 https://github.com/W205614/langchain-trip-planner.git
 cd langchain-trip-planner
 Copy-Item backend/.env.example backend/.env
 Copy-Item frontend/.env.example frontend/.env
@@ -141,7 +147,7 @@ sudo install -d -m 0750 -o 1000 -g 1000 backend/data/chroma backend/data/agent-r
 在项目根新建 `.env`；已有文件只补充所需项，不覆盖其他配置：
 
 ```dotenv
-TRIP_VERSION=v0.1.11
+TRIP_VERSION=v0.1.12
 APP_PORT=8380
 AMAP_WEB_JS_KEY=
 ```
@@ -202,7 +208,7 @@ docker compose @imageCompose stop
 
 修改源码后，可按贡献指南启动独立的数据库和离线验证栈，检查创建、调整和刷新行程等流程。真实模型和高德联调需要单独配置。输入、事实或有效期变化后需要重新核验。
 
-v0.1.11 的三个公开应用镜像已按摘要匿名拉取并核对配置和有序层。发行附件、源码提交和 CI 回执见[本版验证与制品身份](docs/operations/container-distribution.md#v0111-的不可变身份)。
+当前镜像的源码提交、摘要、许可材料和校验值见 [v0.1.12 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.1.12)。
 
 - [贡献与按改动选择测试](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [安全复核规则](docs/operations/security-review-policy.md)
 - [时间规划与恢复](docs/operations/final-planning.md) · [事实与费用工作台](docs/operations/trip-operations.md) · [高德 MCP](docs/amap-mcp.md)

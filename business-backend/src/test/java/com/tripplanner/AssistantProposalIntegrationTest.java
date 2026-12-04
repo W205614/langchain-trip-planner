@@ -306,6 +306,56 @@ class AssistantProposalIntegrationTest {
   }
 
   @Test
+  void factsExpiringWhileConfirmationWaitsForTheTripLockAreRejected() throws Exception {
+    String username = "confirm_wait_" + UUID.randomUUID().toString().substring(0, 12);
+    String owner = token(username);
+    long uid = jdbc.queryForObject("SELECT id FROM users WHERE username=?", Long.class, username);
+    long original = original(uid);
+    String conversation = conversation(owner, original);
+    long proposal = proposal(owner, conversation, "complete", true);
+    var quality = (ObjectNode) json.readTree(history.owned(uid, proposal).get("quality_json").toString());
+    var expires = Instant.now().plusSeconds(6);
+    quality.putObject("planning_dependencies").putArray("facts").addObject()
+        .put("expires_at", expires.toString());
+    jdbc.update("UPDATE trip_records SET quality_json=? WHERE id=?",
+        json.writeValueAsString(quality), proposal);
+    var before = confirmationState(uid, original, proposal);
+    try (var blocker = java.util.Objects.requireNonNull(jdbc.getDataSource()).getConnection();
+         var pool = Executors.newSingleThreadExecutor()) {
+      blocker.setAutoCommit(false);
+      int blockerPid;
+      try (var statement = blocker.createStatement(); var result = statement.executeQuery("SELECT pg_backend_pid()")) {
+        assertTrue(result.next());
+        blockerPid = result.getInt(1);
+      }
+      try (var lock = blocker.prepareStatement("SELECT id FROM trip_records WHERE id=? FOR UPDATE")) {
+        lock.setLong(1, original);
+        lock.executeQuery().close();
+      }
+      var response = pool.submit(() -> request("POST", "/api/assistant/conversations/" + conversation
+          + "/proposals/" + proposal + "/confirm", owner, "{}", "1"));
+      try {
+        boolean blocked = false;
+        while (Instant.now().isBefore(expires)) {
+          blocked = Boolean.TRUE.equals(jdbc.queryForObject(
+              "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE ?=ANY(pg_blocking_pids(pid)))",
+              Boolean.class, blockerPid));
+          if (blocked) break;
+          Thread.sleep(20);
+        }
+        assertTrue(blocked && Instant.now().isBefore(expires), "Confirmation must wait while the fact is still valid");
+        Thread.sleep(Math.max(0, java.time.Duration.between(Instant.now(), expires).toMillis())+100);
+      } finally {
+        blocker.rollback();
+      }
+      var rejected = response.get(15, TimeUnit.SECONDS);
+      assertEquals(409, rejected.statusCode(), rejected.body());
+      assertEquals("FACTS_EXPIRED", json.readTree(rejected.body()).path("code").asText(), rejected.body());
+    }
+    assertEquals(before, confirmationState(uid, original, proposal));
+  }
+
+  @Test
   void simultaneousConfirmAndDiscardHaveExactlyOneWinner() throws Exception {
     String username = "proposal_race_" + UUID.randomUUID().toString().substring(0, 12);
     String owner = token(username);

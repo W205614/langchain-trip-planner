@@ -213,7 +213,6 @@ public class AssistantController {
         .put("applied_to",target);
     resolvedQuality.remove("revision_parent");
     tx.executeWithoutResult(s->{
-      planning.validateProposalValidity(plan,quality);
       if(parent.has("planning_revision"))planning.checkRevision(uid,target,parent.path("planning_revision").asInt());
       var scope=quality.path("revision_scope");
       if(scope.isObject())planning.protect(uid,target,plan,scope,true);
@@ -224,6 +223,8 @@ public class AssistantController {
       if(history.update(Map.of("id",target,"user_id",uid,"version",targetVersion,
           "plan_json",json.writeValueAsString(plan),"quality_json",json.writeValueAsString(appliedQuality)))!=1)
         throw new ApiException(409,"原行程已变更，请重新生成助手方案","VERSION_CONFLICT");
+      // A fact can expire while either update waits for a row lock.
+      planning.validateProposalValidity(plan,quality);
       history.outbox(target,uid,"draft".equals(validated)?"delete":"upsert");
       ledger.capture(uid,target,"assistant_confirm",req.getHeader("X-Request-ID"));
       ledger.capture(uid,recordId,"assistant_proposal_confirm",req.getHeader("X-Request-ID"));
