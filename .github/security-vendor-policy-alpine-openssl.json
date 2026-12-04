@@ -3,7 +3,7 @@
   "review_policy": "source_and_artifact_bound",
   "scope": "Exact Alpine 3.24.4 amd64 OpenSSL 3.5.10 APK revisions and installed ELF review for six upstream fixes and the remaining DTLS backport. Grype raw findings are retained.",
   "source_bindings": {
-    ".github/workflows/security.yml": "fc80f12a4c7b9c880a3ea0c51eb329c05e2bddfb0798e3d721728f1537c687e4",
+    ".github/workflows/security.yml": "4634175a7dc8e76e8b03859ead6790547f54929244e5b447dcd33d176d093150",
     "business-backend/Dockerfile": "ae83955ab2826ebef867f27cd01b55b8c72e907cd7209454f43d54047a314ada",
     "business-backend/security/openssl-backport/build.sh": "7aac4b2530d8bf8da6f09a3bd714c221785ee01d1fc835981eafd26b0518e6fc",
     "business-backend/security/openssl-backport/cli.sha256": "9ca8a7a22af6ffa2a350004ff95c906155c157b2a055000c4286324be1001640",

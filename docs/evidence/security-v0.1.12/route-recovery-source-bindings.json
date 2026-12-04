@@ -75,5 +75,19 @@
       },
       "unchanged_assessments_sha256": "e5ddb09e189a6c548cf312004d40dd053dc20cceb0d938533cd06bbcc8caf9e4"
     }
+  },
+  "audit_transport_source_binding": {
+    "reviewed_commit": "7c7d5ca996fc00c12c9fe51a445e39c85c5762b6",
+    "path": ".github/workflows/security.yml",
+    "before": "fc80f12a4c7b9c880a3ea0c51eb329c05e2bddfb0798e3d721728f1537c687e4",
+    "after": "4634175a7dc8e76e8b03859ead6790547f54929244e5b447dcd33d176d093150",
+    "affected_policy_files": [
+      ".github/security-vex-remediated.json",
+      ".github/security-vendor-remediated.json",
+      ".github/security-vendor-policy-alpine-openssl.json",
+      ".github/security-vendor-policy-receiver.json"
+    ],
+    "unchanged_gate_command_and_assessments": true,
+    "reason": "The Java setup step now uses the existing repository Maven cache key. The scanner command, all-severity mode, installed package verification and previous assessments are unchanged."
   }
 }
