@@ -136,3 +136,5 @@ docs/evidence/security-20261121/codeql/*.sarif -text -whitespace
 
 # Keep the v0.1.11 CodeQL review receipts byte-identical across checkouts.
 docs/evidence/security-v0.1.11/codeql/** -text whitespace=trailing-space,space-before-tab,cr-at-eol
+# Preserve the v0.1.12 review digest on Windows and Linux.
+docs/evidence/security-v0.1.12/codeql-route-recovery-review.json -text
