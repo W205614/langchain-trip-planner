@@ -1,0 +1,79 @@
+{
+  "source": "73ae6388576570844d7fc246d1e61ff67a25ece1",
+  "previous_release": "v0.1.11",
+  "review": {
+    "agent_api": "Only the route recovery object is added within the authenticated execute flow. No route registrations, RAG endpoints or access rules change.",
+    "map_clients": "Only the route dispatch receipt and source label are added. Existing REST and MCP reservation gates remain upstream of transport.",
+    "planner": "The journal carries bounded route summaries, measured facts and expiry checks. No index store, dependency lock, native packaging or Chroma call surface changes."
+  },
+  "existing_assessments_unchanged": true,
+  "new_assessments": 0,
+  "source_binding_changes": {
+    ".github/security-vex-remediated.json": {
+      "files": {
+        "backend/app/agent_api/main.py": {
+          "before": "490b2fd43f7a5d3d8cc27cdeadd5c755100b8c887d004cdce5c7d084868f75b0",
+          "after": "ade7ba3d97c70bb2deed968dfecfac2b9a8841aac6b6935da80f227bb5eab283"
+        },
+        "backend/app/services/amap_mcp_client.py": {
+          "before": "e6023f97ff2fad0f5ccf5e183fd5788a3cf45c55a128fb66cb6526ced98c0a94",
+          "after": "203894cdf16049d084553ee023fbd9e5b8d91afdce19c524a414b8e7bbfe3e97"
+        },
+        "backend/app/services/amap_service.py": {
+          "before": "abd45369ebe655c436521f3df0b6fc949f3088b6657259fae640b57a662acb72",
+          "after": "c7977b2988de342cd57eda8ac4a84173d893e4bb30ea65d2b05d411013087a07"
+        },
+        "backend/app/services/durable_execution.py": {
+          "before": "a0acf9d701786a6e9c1be29abcc79520db0a32220d0db61d9975a3025610c34c",
+          "after": "62ecb3f566ab63db40a80d6125085e4318d5ca39428fd25824a4e71b5d4f0704"
+        },
+        "backend/app/services/planning_constraints.py": {
+          "before": "00890dd2c1a08047bf55308d6f4d0a091dcd5ee1e72c65fa067a54addc28a83d",
+          "after": "8662a1cccf7e8f5795434de7474b68ff015e0318b77d0f3433a77ee687e21c96"
+        },
+        "backend/app/services/route_facts.py": {
+          "before": "0fd3e3b1af875bfa707732f293255670172c59b80872a6e35bcbc4c012c9e1a1",
+          "after": "c280971f1c7e91e7ca8c63b5c11cfc025cf9b65e27e671fd61fe6e3e6509a473"
+        },
+        "backend/app/services/time_planner.py": {
+          "before": "118a506e4bf5ee426ec551788a582827cb9964cedad92a59791640449a52429f",
+          "after": "d2f1a3610c98282a340b5e241476c122d5e5f07e5c6b6d9a7b1225637ada4f04"
+        }
+      },
+      "unchanged_assessments_sha256": "efca01dbc54320e6def2aa6e1f0aaee2ad10d20d613adb31868f2375cf8a3ec0"
+    },
+    ".github/security-vendor-remediated.json": {
+      "files": {
+        "backend/app/agent_api/main.py": {
+          "before": "490b2fd43f7a5d3d8cc27cdeadd5c755100b8c887d004cdce5c7d084868f75b0",
+          "after": "ade7ba3d97c70bb2deed968dfecfac2b9a8841aac6b6935da80f227bb5eab283"
+        },
+        "backend/app/services/amap_mcp_client.py": {
+          "before": "e6023f97ff2fad0f5ccf5e183fd5788a3cf45c55a128fb66cb6526ced98c0a94",
+          "after": "203894cdf16049d084553ee023fbd9e5b8d91afdce19c524a414b8e7bbfe3e97"
+        },
+        "backend/app/services/amap_service.py": {
+          "before": "abd45369ebe655c436521f3df0b6fc949f3088b6657259fae640b57a662acb72",
+          "after": "c7977b2988de342cd57eda8ac4a84173d893e4bb30ea65d2b05d411013087a07"
+        },
+        "backend/app/services/durable_execution.py": {
+          "before": "a0acf9d701786a6e9c1be29abcc79520db0a32220d0db61d9975a3025610c34c",
+          "after": "62ecb3f566ab63db40a80d6125085e4318d5ca39428fd25824a4e71b5d4f0704"
+        },
+        "backend/app/services/planning_constraints.py": {
+          "before": "00890dd2c1a08047bf55308d6f4d0a091dcd5ee1e72c65fa067a54addc28a83d",
+          "after": "8662a1cccf7e8f5795434de7474b68ff015e0318b77d0f3433a77ee687e21c96"
+        },
+        "backend/app/services/route_facts.py": {
+          "before": "0fd3e3b1af875bfa707732f293255670172c59b80872a6e35bcbc4c012c9e1a1",
+          "after": "c280971f1c7e91e7ca8c63b5c11cfc025cf9b65e27e671fd61fe6e3e6509a473"
+        },
+        "backend/app/services/time_planner.py": {
+          "before": "118a506e4bf5ee426ec551788a582827cb9964cedad92a59791640449a52429f",
+          "after": "d2f1a3610c98282a340b5e241476c122d5e5f07e5c6b6d9a7b1225637ada4f04"
+        }
+      },
+      "unchanged_assessments_sha256": "e5ddb09e189a6c548cf312004d40dd053dc20cceb0d938533cd06bbcc8caf9e4"
+    }
+  }
+}
