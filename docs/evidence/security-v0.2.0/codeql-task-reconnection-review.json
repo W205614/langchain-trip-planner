@@ -2,10 +2,10 @@
   "schema_version": 3,
   "review_policy": "source_and_trace_bound",
   "reviewer": "Codex differential source and SARIF review",
-  "sarif_source_revision": "bbb36702cdf6a61f08efdc5fef23b7f5f1db0865",
-  "workflow_run": 47286927657,
+  "sarif_source_revision": "7790e93486c6d672795a909b93e1df63e8b08984",
+  "workflow_run": 47290263542,
   "business_tree_bindings": {
-    "backend": "0399a827398b06b992cf3fd2f776f492fa0f4784",
+    "backend": "6b1b5bfd2ade30da062ba95a1dcc0f8a699bb7de",
     "business-backend": "f6815a92df8e4e81a188155ad2b102fc03dfd3c5",
     "frontend": "22b37a4995dd00e0fb58efa258bd185a352948d3",
     "deploy": "42d51828a5adc02615f9733cf8ce18f3ec6ba068",
@@ -16,7 +16,7 @@
   "complete_flows_reviewed": 44,
   "supporting_source_bindings_lf": {
     "backend/.dockerignore": "a61a1e2cb56d16622390344dad7f3633396d8ea7ce74cae51aa9d0ce09342251",
-    "backend/Dockerfile": "d11f6d5cbd84e8531a3db5df34da2d69dbba3ec309f004f7b2af399f506606e5",
+    "backend/Dockerfile": "5bab993fbf724dd484a67d264860c676f3d899ee1585d9c64a6370497277ac99",
     "backend/app/agent_api/extraction.py": "f62ff5d35ffa546b5a0ad4eac120756041c75274521d1dffe11b69414480c61d",
     "backend/app/agent_api/main.py": "ade7ba3d97c70bb2deed968dfecfac2b9a8841aac6b6935da80f227bb5eab283",
     "backend/app/agents/candidates.py": "2e8b3e62cd4f68c6cd3cd43ff4b4dae15406c915b148d5d7f2cc98c6882d21e3",
@@ -182,19 +182,19 @@
   },
   "analyses": {
     "java.sarif": {
-      "sha256": "c13374575833eb4e2bd01ab333f9e9785b7a37e2e06df5f2c05699ce75a28d51",
+      "sha256": "ab04c12d4d8c7f9a29765cdcda292153b956ca7ff242770ce541ad3f0141da73",
       "raw_findings": 11
     },
     "javascript.sarif": {
-      "sha256": "bf46408ff47e2caa6710b678c1ea1583154aad65caf314b1661f1bf659562d76",
+      "sha256": "59ad9958307a566521fc390563d0d63caf520de1c20de1ef6254ee22cfaf261e",
       "raw_findings": 0
     },
     "python.sarif": {
-      "sha256": "a75ef2302bf4aafddedb04290d49373614791aac9f1d644de634fcdda32d0d2b",
+      "sha256": "b1e281c51fec16a07bd2ad005d949e35d04ed55f3ebfb82405d24754d73876ba",
       "raw_findings": 0
     },
     "actions.sarif": {
-      "sha256": "1d47f1cb1d8aeb4f13980208c104b56a0cd0bec3120e202dfab1d3d8e299f27a",
+      "sha256": "86f012b0f8d229602e7883d238b2fddd313ab6da051a7ec30d2e0b1c6f9ebb71",
       "raw_findings": 0
     }
   },
@@ -396,5 +396,18 @@
       "predecessor_raw_trace_sha256": "11efad2859dc4a306c4a37e40b525b1ace28cb0080a9f940da98ec72d1753bcc",
       "source_sha256_current_worktree_lf": "43694f4886de5f046ad3ae917ecb64a7af8acdc994cac517e8c8dc8b6c19fdde"
     }
-  ]
+  ],
+  "agent_package_order_review": {
+    "previous_review_revision": "bbb36702cdf6a61f08efdc5fef23b7f5f1db0865",
+    "previous_source_sha256": "d11f6d5cbd84e8531a3db5df34da2d69dbba3ec309f004f7b2af399f506606e5",
+    "current_source_sha256": "5bab993fbf724dd484a67d264860c676f3d899ee1585d9c64a6370497277ac99",
+    "scope": "Install the same verified OpenSSL package set before the general APT upgrade, holding those three packages for that step only.",
+    "debian_security_advisory": "https://security-tracker.debian.org/tracker/DSA-6682-1",
+    "retained_backports_not_in_that_advisory": [
+      "CVE-2026-95690",
+      "CVE-2026-121481"
+    ],
+    "application_source_changes": [],
+    "new_contextual_exceptions": 0
+  }
 }
