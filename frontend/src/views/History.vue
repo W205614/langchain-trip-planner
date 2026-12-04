@@ -112,6 +112,7 @@
                 <a-list-item-meta :title="item.city">
                   <template #description>
                     <div>{{ `${item.message || ''} ${item.error_code || ''}`.trim() }}</div>
+                    <div v-if="item.payload_expired && ['failed', 'cancelled', 'needs_attention'].includes(item.status)">恢复资料已超过保留期，请重新规划。</div>
                     <div v-if="item.recovery?.route_lookup_limit" data-testid="task-recovery">
                       <div v-if="item.recovery.draft_reused">已复用有效草稿</div>
                       <div v-if="item.recovery.schedule_days_reused?.length">
@@ -208,6 +209,7 @@ const taskTotal = ref(0)
 const taskPage = ref(1)
 const taskPageSize = 20
 const taskLoading = ref(false)
+let taskLoadRequest = 0
 const taskError = ref('')
 const taskBusy = ref('')
 const taskKeys = new Map<string, string>()
@@ -215,8 +217,8 @@ const taskFilter = ref<'actionable' | 'all'>('actionable')
 const taskLabels: Record<string, string> = { queued: '排队中', running: '生成中', failed: '失败', cancelled: '已取消', succeeded: '已完成', needs_attention: '未完成草稿' }
 const taskColors: Record<string, string> = { queued: 'blue', running: 'processing', failed: 'red', cancelled: 'default', succeeded: 'green', needs_attention: 'orange' }
 const isAssistantTask = (item: any) => Boolean(item.result?.quality?.assistant_confirmation_required || item.result?.quality?.assistant_proposal_status)
-const canRestartTask = (item: any) => ['failed', 'cancelled'].includes(item.status) && item.error_code !== 'RESULT_DELETED' && !isAssistantTask(item)
-const canResumeTask = (item: any) => canRestartTask(item) || (item.status === 'needs_attention' && item.result?.quality?.outcome === 'draft' && !!item.result?.id && !isAssistantTask(item))
+const canRestartTask = (item: any) => !item.payload_expired && ['failed', 'cancelled'].includes(item.status) && item.error_code !== 'RESULT_DELETED' && !isAssistantTask(item)
+const canResumeTask = (item: any) => canRestartTask(item) || (!item.payload_expired && item.status === 'needs_attention' && item.result?.quality?.outcome === 'draft' && !!item.result?.id && !isAssistantTask(item))
 const quickPrompts = ['这份行程有哪些预约事项？', '怎样减少排队和步行？', '有哪些容易忽略的注意事项？']
 let taskTimer: ReturnType<typeof setInterval> | undefined
 
@@ -224,7 +226,7 @@ onMounted(() => {
   loadRecords()
   if (activeTab.value === 'tasks') loadTasks()
   taskTimer = setInterval(() => {
-    if (activeTab.value === 'tasks' && tasks.value.some(item => ['queued', 'running'].includes(item.status))) loadTasks()
+    if (activeTab.value === 'tasks' && !taskLoading.value && tasks.value.some(item => ['queued', 'running'].includes(item.status))) loadTasks()
   }, 5000)
 })
 
@@ -239,21 +241,24 @@ const handleTabChange = (key: string | number) => {
 }
 
 const loadTasks = async () => {
-  if (taskLoading.value) return
+  const request = ++taskLoadRequest
   taskLoading.value = true
   taskError.value = ''
   try {
     const result = await fetchTasks(taskPage.value, taskFilter.value === 'actionable')
-    tasks.value = await Promise.all((result.data || []).map(async (item: any) => {
+    if (request !== taskLoadRequest) return
+    const items = await Promise.all((result.data || []).map(async (item: any) => {
       if (item.status !== 'needs_attention') return item
       try { return { ...item, ...await fetchTask(item.id) } }
       catch { return { ...item, message: '任务详情暂不可用，请刷新后查看；恢复入口暂不开放。', detailsUnavailable: true } }
     }))
+    if (request !== taskLoadRequest) return
+    tasks.value = items
     taskTotal.value = result.total || 0
   } catch (error: any) {
-    taskError.value = error.response?.data?.message || '读取任务状态失败'
+    if (request === taskLoadRequest) taskError.value = error.response?.data?.message || '读取任务状态失败'
   } finally {
-    taskLoading.value = false
+    if (request === taskLoadRequest) taskLoading.value = false
   }
 }
 

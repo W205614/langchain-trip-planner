@@ -119,14 +119,15 @@ export interface TripPlanProgress {
   message: string
 }
 
-/**
- * 通过 POST + SSE 接收后端真实阶段进度。fetch 支持 Authorization Header，
- * 因此不会把 JWT 放入 URL；浏览器不支持流时由调用方回退到普通接口。
- */
+const tripConnectionMessage = '暂时无法确认生成状态。可刷新首页恢复连接，或到「我的行程 → 任务状态」查看。'
+
+/** 提交任务并订阅进度。提交结果未知时保留原幂等键，刷新后继续同一次提交。 */
 export async function generateTripPlanStream(
   formData: TripFormData,
-  onProgress: (progress: TripPlanProgress) => void
+  onProgress: (progress: TripPlanProgress) => void,
+  signal: AbortSignal
 ): Promise<TripPlanResponse> {
+  signal.throwIfAborted()
   const token = getToken()
   const fingerprint = JSON.stringify(formData)
   let pending = JSON.parse(sessionStorage.getItem('pendingTripTask') || 'null')
@@ -135,31 +136,51 @@ export async function generateTripPlanStream(
     sessionStorage.setItem('pendingTripTask', JSON.stringify(pending))
   }
   if (!pending.id) {
-    const created = await apiClient.post('/api/trip/tasks', formData, {
-      headers: { 'Idempotency-Key': pending.key }
-    })
+    let created
+    try {
+      created = await apiClient.post('/api/trip/tasks', formData, {
+        headers: { 'Idempotency-Key': pending.key }, signal
+      })
+    } catch (error) {
+      signal.throwIfAborted()
+      if (!axios.isAxiosError<{ message?: string; detail?: string }>(error)) throw error
+      const status = error.response?.status
+      if (status != null && status >= 400 && status < 500 && status !== 408) {
+        sessionStorage.removeItem('pendingTripTask')
+        const failure = error.response?.data
+        throw new Error(failure?.message || failure?.detail || '规划提交失败，请检查后重试。')
+      }
+      throw new Error(tripConnectionMessage)
+    }
+    signal.throwIfAborted()
     pending.id = created.data.data.id
     sessionStorage.setItem('pendingTripTask', JSON.stringify(pending))
   }
   const response = await fetch(`${API_BASE_URL}/api/trip/tasks/${pending.id}/events`, {
     credentials: 'include',
     headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    signal: AbortSignal.timeout(310000)
-  })
+    signal: AbortSignal.any([signal, AbortSignal.timeout(310000)])
+  }).catch(() => { throw new Error(tripConnectionMessage) })
+  signal.throwIfAborted()
   if (response.status === 401) {
     clearAuth()
     window.location.href = '/login'
     throw new Error('登录已过期')
   }
+  if (response.status === 404) {
+    sessionStorage.removeItem('pendingTripTask')
+    throw new Error('任务不存在，请重新提交规划。')
+  }
   if (!response.ok || !response.body) {
-    throw new Error(`流式请求失败 (${response.status})`)
+    throw new Error(tripConnectionMessage)
   }
 
   const reader = response.body.getReader()
   const decoder = new TextDecoder()
   let buffer = ''
   while (true) {
-    const { value, done } = await reader.read()
+    const { value, done } = await reader.read().catch(() => { throw new Error(tripConnectionMessage) })
+    signal.throwIfAborted()
     buffer += decoder.decode(value || new Uint8Array(), { stream: !done })
     const blocks = buffer.split('\n\n')
     buffer = blocks.pop() || ''
@@ -182,7 +203,7 @@ export async function generateTripPlanStream(
     }
     if (done) break
   }
-  throw new Error('生成连接意外关闭')
+  throw new Error(tripConnectionMessage)
 }
 
 /**

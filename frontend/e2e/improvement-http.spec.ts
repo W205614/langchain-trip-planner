@@ -21,7 +21,11 @@ test('real browser reviews proposals and restores ordinary drafts without mixing
     await page.getByPlaceholder('用户名', { exact: true }).fill(username)
     await page.getByPlaceholder('密码', { exact: true }).fill(password)
     await page.getByPlaceholder('确认密码', { exact: true }).fill(password)
-    await page.getByRole('button', { name: '注册并登录', exact: true }).click()
+    const [registration] = await Promise.all([
+      page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/register' && response.request().method() === 'POST'),
+      page.getByRole('button', { name: '注册并登录', exact: true }).click(),
+    ])
+    expect(registration.status()).toBe(200)
     await expect(page.getByRole('button', { name: /^退\s*出$/ })).toBeVisible()
     await page.getByRole('button', { name: /^退\s*出$/ }).click()
     await expect(page.getByRole('button', { name: /^退\s*出$/ })).toHaveCount(0)
@@ -29,7 +33,11 @@ test('real browser reviews proposals and restores ordinary drafts without mixing
     await page.goto('/login')
     await page.getByPlaceholder('用户名', { exact: true }).fill(username)
     await page.getByPlaceholder('密码', { exact: true }).fill(password)
-    await page.getByRole('button', { name: '登 录', exact: true }).click()
+    const [login] = await Promise.all([
+      page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/login' && response.request().method() === 'POST'),
+      page.getByRole('button', { name: '登 录', exact: true }).click(),
+    ])
+    expect(login.status()).toBe(200)
     await expect(page.getByRole('button', { name: /^退\s*出$/ })).toBeVisible()
   })
 

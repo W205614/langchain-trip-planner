@@ -340,7 +340,7 @@
 <script setup lang="ts">
 import { Alert as AAlert, Button as AButton, Card as ACard, Checkbox as ACheckbox, CheckboxGroup as ACheckboxGroup, Col as ACol, DatePicker as ADatePicker, Form as AForm, FormItem as AFormItem, Input as AInput, InputNumber as AInputNumber, Modal as AModal, Progress as AProgress, Row as ARow, Select as ASelect, SelectOption as ASelectOption, Tag as ATag, Textarea as ATextarea, message } from 'ant-design-vue'
 
-import { computed, ref, reactive, watch, onMounted } from 'vue'
+import { computed, ref, reactive, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { fetchCapabilities, fetchTravelPreferences, generateTripPlanStream, storeTripResult, saveTravelPreferences, logout } from '@/services/api'
 import { isAuthenticated, getUsername, isAdmin } from '@/services/auth'
@@ -354,6 +354,8 @@ const loading = ref(false)
 const loadingProgress = ref(0)
 const loadingStatus = ref('')
 const capabilities = reactive({ agent: 'checking', rag: 'checking', map: 'checking', vision: 'checking' })
+const generationConnection = new AbortController()
+onBeforeUnmount(() => generationConnection.abort())
 
 // 登录态
 const isLoggedIn = ref(isAuthenticated())
@@ -367,6 +369,7 @@ const goLogin = () => {
 
 const handleLogout = async () => {
   try { await logout() } catch { message.error('服务器退出失败，请重试'); return }
+  generationConnection.abort()
   isLoggedIn.value = false
   username.value = ''
   message.success('已退出登录')
@@ -423,7 +426,8 @@ const hotCities = ['北京', '上海', '杭州', '成都', '西安', '桂林', '
 onMounted(async () => {
   try { Object.assign(capabilities, await fetchCapabilities()) }
   catch { capabilities.agent = 'unavailable'; capabilities.rag = 'waiting_for_agent' }
-  if (!isLoggedIn.value) return
+  const signal = generationConnection.signal
+  if (!isLoggedIn.value || signal.aborted) return
   const pending = JSON.parse(sessionStorage.getItem('pendingTripTask') || 'null')
   if (pending) {
     loading.value = true
@@ -431,13 +435,15 @@ onMounted(async () => {
       const response = await generateTripPlanStream(pending.body, progress => {
         loadingProgress.value = progress.percent
         loadingStatus.value = progress.message
-      })
+      }, signal)
+      if (signal.aborted) return
       storeTripResult(response)
       await router.push('/result')
     } catch (error: any) {
-      message.error(error.message || '恢复连接失败，可刷新后重试')
+      if (!signal.aborted) message.error(error.message || '恢复连接失败，可刷新后重试')
     } finally { loading.value = false }
   }
+  if (signal.aborted) return
   try {
     const response = await fetchTravelPreferences()
     const saved = response.data
@@ -544,7 +550,8 @@ const handleSubmit = () => {
 
 async function confirmGeneration() {
   const requestData = reviewRequest.value
-  if (!requestData || countError.value || loading.value) return
+  const signal = generationConnection.signal
+  if (!requestData || countError.value || loading.value || signal.aborted) return
   if (requestData.planning_input && typeof countValue.value === 'number' && countScope.value) {
     requestData.planning_input.attraction_count = { scope: countScope.value, mode: countMode.value, count: countValue.value }
   }
@@ -558,7 +565,8 @@ async function confirmGeneration() {
       // 数据节点已并行，事件到达顺序不固定；进度条不应因较早节点晚到而倒退。
       loadingProgress.value = Math.max(loadingProgress.value, progress.percent)
       loadingStatus.value = progress.message
-    })
+    }, signal)
+    if (signal.aborted) return
 
     loadingProgress.value = 100
     loadingStatus.value = '✅ 完成!'
@@ -572,29 +580,25 @@ async function confirmGeneration() {
             accommodation: formData.accommodation
           })
         } catch {
-          message.warning('行程已生成，但偏好保存失败')
+          if (!signal.aborted) message.warning('行程已生成，但偏好保存失败')
         }
       }
+      if (signal.aborted) return
       // 保存到sessionStorage (并清除历史编辑标识, 新规划不受历史影响)
       storeTripResult(response)
 
       response.quality?.outcome === 'draft' ? message.warning('已保存未完成草稿，请查看缺口') : message.success('旅行计划已生成，请核对降级说明')
 
-      // 短暂延迟后跳转
-      setTimeout(() => {
-        router.push('/result')
-      }, 500)
+      await router.push('/result')
     } else {
       message.error(response.message || '生成失败')
     }
   } catch (error: any) {
-    message.error(error.message || '生成旅行计划失败,请稍后重试')
+    if (!signal.aborted) message.error(error.message || '生成旅行计划失败,请稍后重试')
   } finally {
-    setTimeout(() => {
-      loading.value = false
-      loadingProgress.value = 0
-      loadingStatus.value = ''
-    }, 1000)
+    loading.value = false
+    loadingProgress.value = 0
+    loadingStatus.value = ''
   }
 }
 </script>
