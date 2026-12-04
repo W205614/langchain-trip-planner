@@ -142,7 +142,7 @@ class PublicOperationsIntegrationTest {
     String taskId=UUID.randomUUID().toString();
     db.update("""
         INSERT INTO trip_tasks(id,user_id,idempotency_key,fingerprint,request_json,status,error_code,deadline_at)
-        VALUES(?,?,?,'test','{"constraints":{"daily_minutes":180}}','failed','PROCESS_INTERRUPTED',now())
+        VALUES(?,?,?,'test','{"constraints":{"daily_minutes":180}}','failed','PROCESS_INTERRUPTED',timezone('UTC',now())+interval '5 minutes')
         """,taskId,uid,taskId);
     db.update("""
         INSERT INTO execution_checkpoints(task_id,execution_id,stage,input_hash,payload,compatibility,expires_at)

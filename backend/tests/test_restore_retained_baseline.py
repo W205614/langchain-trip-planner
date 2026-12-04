@@ -26,7 +26,7 @@ def fixture(tmp_path, monkeypatch, failure=None):
     monkeypatch.setattr(restore, "validate_manifest", lambda _: manifest)
     monkeypatch.setattr(restore, "extract_safe", lambda _archive, target: target.mkdir())
     monkeypatch.setattr(restore.time, "sleep", lambda _: None)
-    monkeypatch.setattr(restore,"enroll_clone_dataset",lambda *_:{"dataset_id":"0123456789abcdef0123456789abcdef","production_guard_required":True})
+    monkeypatch.setattr(restore,"enroll_clone_dataset",lambda *_:{"dataset_id":"0123456789abcdef0123456789abcdef","production_guard_required":True,"database_identity_added":False})
     monkeypatch.setattr(restore,"run_clone_identity_guards",lambda *_:{"clone_files_and_markers_unchanged":True})
     def docker(*args, **_kwargs):
         calls.append(tuple(args))
