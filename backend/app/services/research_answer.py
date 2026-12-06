@@ -13,6 +13,7 @@ from ..config import get_settings
 from ..core.trip_metrics import observe_agent_stage, observe_model_call
 
 logger = logging.getLogger(__name__)
+_INSUFFICIENT_EVIDENCE = "资料不足"
 
 
 def _clean_excerpt(value: str, limit: int = 700, *, preserve_lines: bool = False) -> str:
@@ -65,6 +66,7 @@ def _messages(query: str, city: str, evidence: list[dict], trip_context: str):
             "只摘录与问题直接有关的完整原句，不改写、不补充资料中没有的结论。"
             "每个完整原句分别在句末标注[1]、[2]，一行一句。保留否定、数字和限定条件。"
             "不要添加开场白、总结、标题或列表编号，也不要输出检索状态、JSON、思考过程或虚构链接。"
+            f"如果没有原句能直接回答问题，请只输出「{_INSUFFICIENT_EVIDENCE}」四个字，不要留空。"
         )),
         HumanMessage(content=(
             f"城市：{city}\n问题：{query}\n"
@@ -102,13 +104,21 @@ def build_research_answer(query: str, city: str, evidence: list[dict], trip_cont
             _messages(query, city, eligible, trip_context)
         )
         answer = str(reply.content).strip()
-        if not answer:
-            raise ValueError("empty research answer")
-        support = check_answer_support(answer, eligible)
-        status = "supported_excerpt_answer" if support["passed"] else "extractive_fallback"
-        if not support["passed"]:
-            logger.info("攻略回答未通过文本支持校验，使用证据摘录: issues=%s", ",".join(support["issues"]))
+        if answer == _INSUFFICIENT_EVIDENCE:
+            status = "insufficient_evidence"
+            support["issues"] = ["NO_DIRECT_SUPPORT"]
+            answer = _extractive_fallback(city, [])
+        elif not answer:
+            status = "extractive_fallback"
+            support["issues"] = ["EMPTY_MODEL_ANSWER"]
+            logger.warning("攻略模型未返回正文，使用证据摘录降级")
             answer = _extractive_fallback(city, eligible)
+        else:
+            support = check_answer_support(answer, eligible)
+            status = "supported_excerpt_answer" if support["passed"] else "extractive_fallback"
+            if not support["passed"]:
+                logger.info("攻略回答未通过文本支持校验，使用证据摘录: issues=%s", ",".join(support["issues"]))
+                answer = _extractive_fallback(city, eligible)
         elapsed = time.perf_counter() - started_at
         observe_model_call("travel_research", elapsed, getattr(reply, "usage_metadata", None))
         observe_agent_stage("research_answer", elapsed)

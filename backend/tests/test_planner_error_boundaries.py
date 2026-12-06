@@ -83,6 +83,18 @@ def test_untrusted_provider_selection_has_bounded_visible_fallback(daily):
     assert len(calls) == 2
 
 
+def test_day_without_candidates_does_not_call_model(daily):
+    planner, request, state, _, calls = daily
+    state["attraction_pois"] = []
+
+    day = planner._generate_one_day_uncached("测试", 0, request.start_date, request, state)
+
+    assert day.attractions == []
+    assert day.generation_mode == "fallback"
+    assert day.fallback_reason == "no_trusted_pois"
+    assert calls == []
+
+
 def test_expired_day_request_never_calls_provider(daily):
     planner, request, state, _, calls = daily
     with execution_deadline(datetime.now() - timedelta(seconds=1)):

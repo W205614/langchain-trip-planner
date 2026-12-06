@@ -224,7 +224,8 @@ def checkpoint_node(stage, ttl=1800):
             digest = input_hash(state["request"])
             key = stage+":"+digest[:16]
             value = read_checkpoint(key,digest)
-            if value is not None:
+            # An empty attraction checkpoint may represent a provider outage.
+            if value is not None and (stage != "attractions" or value["attraction_pois"]):
                 for name,model in (("attraction_pois",POIInfo),("restaurant_pois",POIInfo),("hotel_pois",POIInfo),("weather_info",WeatherInfo)):
                     if name in value:
                         value[name] = [model.model_validate(row) for row in value[name]]

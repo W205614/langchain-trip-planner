@@ -28,13 +28,17 @@ def journal(monkeypatch):
     return saved
 
 
-def test_v2_resume_preserves_enrichment_notices_and_paid_route_checkpoint_hash(monkeypatch,tmp_path):
+@pytest.mark.parametrize("empty_draft", [False, True])
+def test_v2_resume_preserves_enrichment_notices_and_paid_route_checkpoint_hash(monkeypatch,tmp_path,empty_draft):
     from fastapi.testclient import TestClient
     from app.agent_api import main
     from app.agents import trip_planner_agent
+    from app.models.planning import AttractionCount
     from app.services.execution import rag_degradation_var
     from test_time_planner import Routes
     request,plan=scenario()
+    if empty_draft:
+        request.planning_input.attraction_count = AttractionCount(scope="daily", mode="exact", count=2)
     plan.enrichment_notices=['existing enrichment notice']
     rows={};generations=[]
     def journal_call(method,path,payload=None):
@@ -60,10 +64,14 @@ def test_v2_resume_preserves_enrichment_notices_and_paid_route_checkpoint_hash(m
         paid_calls=provider.calls
         first_routes=deepcopy(rows['routes'])
         assert rows['draft']['payload']['plan']['enrichment_notices']==['existing enrichment notice','retrieval unavailable notice']
+        if empty_draft:
+            for day in rows['draft']['payload']['plan']['days']:
+                day['attractions'] = []
         body.update(task_id=str(uuid4()),execution_id=str(uuid4()))
         resumed=client.post('/internal/v2/executions',json=body,headers={'X-Service-Key':'0123456789abcdefghijklmnopqrstuv'})
-    assert resumed.status_code==200 and 'resume_draft' in resumed.text and 'event: result' in resumed.text
-    assert generations==[True] and provider.calls==paid_calls
+    assert resumed.status_code==200 and 'event: result' in resumed.text
+    assert ('resume_draft' in resumed.text) is not empty_draft
+    assert generations==([True, True] if empty_draft else [True]) and provider.calls==paid_calls
     assert rows['routes']['input_hash']==first_routes['input_hash']
     assert rows['routes']['payload']==first_routes['payload']
 

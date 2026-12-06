@@ -309,8 +309,12 @@ def _execute(body: Execution | ExecutionV2, request: Request):
             with execution_deadline(deadline, usage) as stats:
                 digest = input_hash(body.request, body.original_plan, body.instruction, body.day_index)
                 cached = read_checkpoint("draft", digest) if body.protocol_version == 2 else None
+                plan = TripPlan.model_validate(cached["plan"]) if cached else None
+                quantity = body.request.planning_input.attraction_count
+                if (plan and body.original_plan is None and quantity and quantity.mode == "exact"
+                        and not any(day.attractions for day in plan.days)):
+                    cached = None
                 if cached:
-                    plan = TripPlan.model_validate(cached["plan"])
                     evidence.update(cached.get("trusted_candidates", {}))
                     emit("progress", {"stage":"resume_draft", "percent":85, "message":"已恢复仍有效的规划草稿，重新核验约束"})
                 elif body.original_plan is None:

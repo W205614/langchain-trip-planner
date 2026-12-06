@@ -1,5 +1,7 @@
 from types import SimpleNamespace
 
+import pytest
+
 from app.services import research_answer
 
 
@@ -47,6 +49,26 @@ def test_research_answer_degrades_to_readable_evidence_when_model_fails(monkeypa
 
     assert "建议预留半天参观" in result["answer"]
     assert result["answer_status"] == "extractive_fallback"
+
+
+@pytest.mark.parametrize(("content", "status", "issue"), [
+    ("资料不足", "insufficient_evidence", "NO_DIRECT_SUPPORT"),
+    ("", "extractive_fallback", "EMPTY_MODEL_ANSWER"),
+])
+def test_research_answer_distinguishes_no_direct_support_from_empty_output(monkeypatch, content, status, issue):
+    class Llm:
+        def invoke(self, messages):
+            assert "资料不足" in messages[0].content
+            return SimpleNamespace(content=content)
+
+    monkeypatch.setattr(research_answer, "get_llm", lambda timeout: Llm())
+    result = research_answer.build_research_answer(
+        "是否需要预约？", "杭州", [{"content": "景区靠近码头。", "source": "旅行资料"}])
+
+    assert result["answer_status"] == status
+    assert result["support_check"]["issues"] == [issue]
+    assert result["support_check"]["passed"] is False
+    assert result["sources"][0]["source"] == "旅行资料"
 
 
 def test_stream_research_answer_never_exposes_unchecked_provider_tokens(monkeypatch):

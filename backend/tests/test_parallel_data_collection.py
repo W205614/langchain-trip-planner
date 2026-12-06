@@ -82,3 +82,45 @@ def test_attraction_fallback_queries_run_in_parallel_and_do_not_rebuild_city_ind
     assert set(calls) == {"历史文化", "景点", "博物馆", "公园"}
     # 首次查询约 0.10s，三个补充查询并行约 0.10s；串行约 0.40s。
     assert elapsed < 0.32
+
+
+def test_first_attraction_lookup_timeout_keeps_existing_candidate_searches(monkeypatch):
+    from app.models.schemas import Location, POIInfo
+
+    planner = object.__new__(MultiAgentTripPlanner)
+    trusted = POIInfo(id="recovered", name="北海公园", type="公园", address="北京",
+                      location=Location(longitude=116.39, latitude=39.93))
+
+    def search(keyword, city):
+        assert city == "北京"
+        if keyword == "城市观光":
+            raise TimeoutError("provider timed out")
+        return [trusted] if keyword == "公园" else []
+
+    planner.amap_service = SimpleNamespace(search_poi=search)
+    monkeypatch.setattr("app.services.rag_service.get_rag_service",
+                        lambda: SimpleNamespace(get_knowledge_attractions=lambda city, ensure_city: []))
+    request = TripRequest(city="北京", start_date="2026-12-06", end_date="2026-12-06",
+                          travel_days=1, transportation="步行", accommodation="不需要住宿",
+                          preferences=["城市观光"])
+
+    result = planner._search_attractions({"request": request})
+
+    assert result == {"attraction_pois": [trusted]}
+
+
+def test_resume_refreshes_empty_attraction_checkpoint(monkeypatch):
+    from app.models.schemas import Location, POIInfo
+
+    planner = object.__new__(MultiAgentTripPlanner)
+    trusted = POIInfo(id="recovered", name="北海公园", type="公园", address="北京",
+                      location=Location(longitude=116.39, latitude=39.93))
+    planner.amap_service = SimpleNamespace(search_poi=lambda keyword, city: [trusted])
+    monkeypatch.setattr("app.services.rag_service.get_rag_service",
+                        lambda: SimpleNamespace(get_knowledge_attractions=lambda city, ensure_city: []))
+    monkeypatch.setattr("app.services.durable_execution.read_checkpoint",
+                        lambda stage, digest: {"attraction_pois": []})
+    request = TripRequest(city="北京", start_date="2026-12-06", end_date="2026-12-06",
+                          travel_days=1, transportation="步行", accommodation="不需要住宿")
+
+    assert planner._search_attractions({"request": request}) == {"attraction_pois": [trusted]}

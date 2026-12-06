@@ -9,11 +9,16 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextvars import copy_context
 from datetime import datetime, timedelta
 from typing import List
+
+import httpx
+
 from ..models.schemas import TripRequest, WeatherInfo
 from .state import GraphState
+from ..services.amap_mcp_client import AmapMCPError
 from ..services.attraction_names import valid_attraction
 from ..services.durable_execution import checkpoint_node
 from ..services.call_budget import CallBudgetExceeded
+from ..services.execution import remaining
 from .candidates import day_candidate_limit, independent_candidate_count
 
 logger = logging.getLogger(__name__)
@@ -39,7 +44,12 @@ class TravelDataNodes:
             avoided = {name_key(name) for name in request.constraints.avoid}
             if any(k in keywords for k in ("美食", "小吃", "餐厅", "购物")):
                 keywords = "必去景点"
-            pois = self.amap_service.search_poi(keywords, request.city)
+            try:
+                pois = self.amap_service.search_poi(keywords, request.city)
+            except (AmapMCPError, httpx.HTTPError, TimeoutError) as exc:
+                remaining()
+                logger.warning("首选景点查询失败，继续查询其他景点候选: %s", type(exc).__name__)
+                pois = []
             # 过滤明显非景点的 POI (餐饮/酒店/购物/银行等), 避免把餐馆当景点
             _NON_ATTRACTION_TYPES = ("餐饮", "中餐厅", "餐厅", "酒店", "宾馆", "住宿", "购物", "超市", "银行", "KTV", "酒吧", "足疗", "洗浴", "火锅", "烤肉", "快餐")
             def attraction_candidates(items):

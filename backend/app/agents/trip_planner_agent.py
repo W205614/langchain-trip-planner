@@ -211,7 +211,9 @@ class MultiAgentTripPlanner(TravelDataNodes):
                     completed += 1
                     percent = 60 + int(completed / request.travel_days * 22)
                     message = f"第{day_index + 1}天行程已生成（{completed}/{request.travel_days}）"
-                    if days[day_index].generation_mode == "fallback":
+                    if days[day_index].fallback_reason == "no_trusted_pois":
+                        message = f"第{day_index + 1}天缺少可信地点（{completed}/{request.travel_days}）"
+                    elif days[day_index].generation_mode == "fallback":
                         message = (
                             f"第{day_index + 1}天已降级为真实 POI 兜底"
                             f"（{days[day_index].fallback_reason or 'llm_error'}，{completed}/{request.travel_days}）"
@@ -266,6 +268,12 @@ class MultiAgentTripPlanner(TravelDataNodes):
 
         每一天只让模型生成选择与文案，真实 POI 事实字段由候选集回填。
         """
+        remaining()
+        candidates = state or {}
+        if not (candidates.get("attraction_pois") or candidates.get("restaurant_pois")):
+            return self._fallback_day(
+                request, day_index, current_date, state, fallback_reason="no_trusted_pois"
+            )
         day_started_at = time.perf_counter()
         # 每个线程独立构建 (独立 LLM 实例 + bind max_tokens)
         prompt_template = ChatPromptTemplate.from_messages([
