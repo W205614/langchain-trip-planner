@@ -23,7 +23,7 @@ docker compose @imageCompose pull backend agent frontend
 docker compose @imageCompose up -d --no-build --wait
 ```
 
-这组命令面向全新四服务安装：首次必须执行 `build postgres`，仅拉取三个应用不足以准备新机器的数据库镜像。`up --no-build` 保证应用使用已发布制品；不要改成 `up --build` 后声称仍是公开候选。已有七服务环境沿用原 Compose、挂载和私有配置，仅将三个应用服务绑定到验收后的 registry 摘要，并为前端传入浏览器 Key；不要用首次配置脚本重置既有密钥，不使用 `down -v`。
+这组命令用于全新四服务安装。先执行 `build postgres` 准备数据库镜像，再用 `up --no-build` 启动已发布的应用镜像。已有七服务环境继续使用原 Compose、挂载和私有配置，按[对应版本的升级说明](#v022-升级)选择需要替换的组件。
 
 ## 许可、来源和替换
 
@@ -51,7 +51,7 @@ Packages 列表读取、指定版本读取、推送及公开可见性分别验�
 
 ## v0.2.2 升级
 
-本版业务改动位于 Agent，沿用 Flyway V23。已使用 v0.2.1 后端和前端的单机部署可以保留这两个服务和原持久数据，仅在原 Compose 中切换 Agent 的镜像摘要。完整安装可从 Release 获取三个应用的镜像清单，按[单机运行手册](single-host.md#现有七服务部署操作)操作。
+本版业务改动位于 Agent，沿用 Flyway V23。已使用 v0.2.1 后端和前端的单机部署可以保留这两个服务和原持久数据，仅在原 Compose 中切换 Agent 的镜像摘要。七服务环境按[单机运行手册](single-host.md#现有七服务部署操作)启动。完整新装按[首次使用镜像](#首次使用镜像)操作，三个应用摘要见 [v0.2.2 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.2)。
 
 ## v0.2.1 升级
 

@@ -14,9 +14,9 @@
 
 七服务配置位于 `.codex-optimization/daily-window/daily-release.compose.json`，私有环境文件位于同目录的 `runtime/`。这些本机文件不进入 Git。仓库根目录 `docker-compose.yml` 仍提供四个核心服务的首次部署模板；已有七服务环境继续使用原 Compose 文件，不能用首次部署命令替换它。
 
-本机日常环境的三个应用已升级至 [v0.1.11](container-distribution.md#v0111-的不可变身份) 并按发布摘要固定。四个配套服务按实际验收的本地镜像 ID 固定。私有 Compose 的 `services.*.image` 定义有效引用，`x-daily-release` 记录发布版本、源提交与验收回执。下方 `ps -a` 可查看现有容器。应用升级核对了 Flyway V21、两项监控目标和四份原始上传文件。
+当前已验收的日常组合使用 [v0.2.2 Agent](container-distribution.md#v022-升级) 和 v0.2.1 Java 后端、前端。三个应用按各自公开镜像摘要固定，四个配套服务按已验收的本地镜像 ID 固定。实际镜像来自私有 Compose 的 `services.*.image` 字段，扩展字段 `x-daily-release` 保留早期验收记录。验收核对了 Flyway V23、两个监控目标和原上传文件摘要，随后停止七个容器。下方 `ps -a` 可查看实时状态。
 
-本机保留 v0.1.11 应用升级前的业务恢复点，定时备份保持停用。升级前应按变更边界准备并隔离验证最新备份。详见[备份与恢复](java-migration.md#备份和恢复)。
+本机定时备份保持停用。v0.2.2 切换记录保留了切换前的 Compose 配置。需要恢复业务数据时，应使用经过隔离恢复验证的成套备份。详见[备份与恢复](java-migration.md#备份和恢复)。
 
 本机维护管理员已完成正常注册、Bootstrap、MFA 确认及密码＋TOTP 重新登录。私有凭据保存在 `.codex-optimization/daily-window/runtime/maintenance-admin.private.json`，仅在本机读取。服务启动后通过正常登录进入 `/admin/operations`、`/knowledge/admin` 等管理页面；管理员权限继续受 MFA、账号状态和审计约束。
 
