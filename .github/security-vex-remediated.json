@@ -68,7 +68,7 @@
     "backend/Dockerfile": "5bab993fbf724dd484a67d264860c676f3d899ee1585d9c64a6370497277ac99",
     "backend/scripts/restrict_runtime_tools.py": "81a7c044062c51dafe3bf5862df253d395f54a39692c8d43387e91f340290858",
     "backend/runtime-security-packages.json": "efabd087454f8a68e3ffdfa6dd7d73617b57cebcae66bdee52fab076c83778f8",
-    "backend/requirements.lock": "e331997377364d08efdf176f2c91c6ff157fbfd1ab5ecb580ee2e469a7216a7b",
+    "backend/requirements.lock": "455787e6321280ed722ab57e43e02a2d0872628e7f6e8a9c10fe99cab0adb864",
     "docker-compose.yml": "01d11ab050ad3ceba8ac1d45d51a0e38465eb82c069d80ba15ac1718b5c061e4",
     "docker-compose.production.yml": "ea35fb4cf8c54a86bb7f24519955f1c30ae2dbd3b07897b11bcb1ebefbbaa8cf",
     "business-backend/src/main/java/com/tripplanner/domain/KnowledgeService.java": "adef1c4dcabf75c49bf079bef80c4e22286379b4cae3425242450c5f9e03c38c",
@@ -522,5 +522,12 @@
     },
     "updated_execution_source_predicates": 0,
     "scope": "Reviewed the five application modules against fixed-path embedded Chroma and the existing native library execution predicates. Supplier clients, package versions, runtime artifact predicates and advisory classifications retain their existing bounds."
+  },
+  "release_v022_filelock_review": {
+    "package": "filelock",
+    "previous_version": "4.2.4",
+    "version": "4.3.0",
+    "source": "https://pypi.org/project/filelock/4.3.0/",
+    "change": "The only lockfile change upgrades filelock. The verified pure-Python wheel adds no runtime dependency. Embedded Chroma and native execution predicates retain the same scope."
   }
 }
