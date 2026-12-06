@@ -195,12 +195,13 @@ regexTarget = "secret"
 regexes = ['''^d827e824697b03debdc6ff5571e459a04d13f3a9946dc5734e7ac1c790c36378$''']
 
 [[allowlists]]
-description = "Recomputed public api.ts and auth.ts SHA-256 values in the v0.2.0 and v0.2.1 CodeQL evidence"
+description = "Recomputed public api.ts and auth.ts SHA-256 values in the v0.2.0 through v0.2.2 CodeQL evidence"
 condition = "AND"
 targetRules = ["generic-api-key"]
 paths = [
   '''(^|/)docs/evidence/security-v0\.2\.0/codeql-task-reconnection-review\.json$''',
   '''(^|/)docs/evidence/security-v0\.2\.1/codeql-shutdown-review\.json$''',
+  '''(^|/)docs/evidence/security-v0\.2\.2/codeql-trip-recovery-review\.json$''',
 ]
 regexTarget = "secret"
 regexes = ['''^(d827e824697b03debdc6ff5571e459a04d13f3a9946dc5734e7ac1c790c36378|f0fda988393a3704b49ad25638e48aa6212bb0b053b4a0f7bf9e6add95b1c95a)$''']

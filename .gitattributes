@@ -140,3 +140,4 @@ docs/evidence/security-v0.1.11/codeql/** -text whitespace=trailing-space,space-b
 docs/evidence/security-v0.1.12/codeql-route-recovery-review.json -text
 docs/evidence/security-v0.2.0/codeql-task-reconnection-review.json -text
 docs/evidence/security-v0.2.1/codeql-shutdown-review.json -text
+docs/evidence/security-v0.2.2/codeql-trip-recovery-review.json -text
