@@ -1,11 +1,11 @@
 {
   "schema_version": 3,
   "review_policy": "source_and_trace_bound",
-  "sarif_source_revision": "462b3dacb473451a35e6447b49e2fc11e4e87fe6",
-  "workflow_run": 47608499331,
+  "sarif_source_revision": "7482b957d60f008df77b136debd71fc65799c113",
+  "workflow_run": 47610460594,
   "predecessor_review": "docs/evidence/security-v0.2.1/codeql-shutdown-review.json",
   "business_tree_bindings": {
-    "backend": "c230a076d0b42b07ec3b6c9a2907be1186495628",
+    "backend": "e7dd0b41ac8b7e92eb274b21edb779a3607c88c5",
     "business-backend": "b98ad566c6e63ac9a7b50e92dd72fc86bf74f91d",
     "frontend": "22b37a4995dd00e0fb58efa258bd185a352948d3",
     "deploy": "42d51828a5adc02615f9733cf8ce18f3ec6ba068",
@@ -40,8 +40,8 @@
     "backend/app/services/time_planner.py": "d2f1a3610c98282a340b5e241476c122d5e5f07e5c6b6d9a7b1225637ada4f04",
     "backend/app/services/travel_facts.py": "3737af75556438efd900dac9d859f794adb58fd0b66ccea1a6f6e76ca5678b4f",
     "backend/requirements-security-constraints.txt": "91994d97f03f563662e42683a300abd0d647fd350350fe73f634b84c25c86203",
-    "backend/requirements.in": "45e83b07d0912e65870b9097fc6aa97f5a6b9af8516da50848ac12426f0b8d83",
-    "backend/requirements.lock": "e331997377364d08efdf176f2c91c6ff157fbfd1ab5ecb580ee2e469a7216a7b",
+    "backend/requirements.in": "a020bb7b5e8bdd5b5a9274fab7c4f78863b5630c351623b5d280957b19eb10ae",
+    "backend/requirements.lock": "455787e6321280ed722ab57e43e02a2d0872628e7f6e8a9c10fe99cab0adb864",
     "backend/runtime-security-packages.json": "efabd087454f8a68e3ffdfa6dd7d73617b57cebcae66bdee52fab076c83778f8",
     "backend/scripts/install_runtime_security_patches.py": "526b7addac6af9c2a20ae765b0656986143ded3537932f7759a13d422e479519",
     "backend/scripts/operational_alert_receiver.py": "823d6f65f52de27737cd1f8e8331dd4b7c3924575970fec2f03ce0c4446accfd",
@@ -179,19 +179,19 @@
   },
   "analyses": {
     "actions": {
-      "sarif_sha256": "caaa8d6bf15902bfe25e5129b3c5e1f3b1d2314de62d7ea1b856a45844e420fa",
-      "raw_findings": 0
-    },
-    "javascript-typescript": {
-      "sarif_sha256": "0805cc2cada546f3bb92f7ff1581e20a18ac7ca52ee2f929f21de37dea3f04ce",
+      "sarif_sha256": "97abed10aca7ed20b0dd1e4fca88cbb3f85befddf5d03d840f77eb71ae1d5938",
       "raw_findings": 0
     },
     "java-kotlin": {
-      "sarif_sha256": "fab5d75f1ed046068e444831ad0afb04af7d2240c9e7f47fae6691c1e724b87f",
+      "sarif_sha256": "34cb4213498978daf000c442743f7d6186ed5936c4bb5de69c908c4159b4ce1b",
       "raw_findings": 11
     },
+    "javascript-typescript": {
+      "sarif_sha256": "af8e55e1275d4f6c3460e16bd58d4e10f4806a4523868c5855ecc9d82bc76b6a",
+      "raw_findings": 0
+    },
     "python": {
-      "sarif_sha256": "f00162c53ff6997dc047f9dac7fe576a7389ea5884387ad8650b3d7bd22a62f4",
+      "sarif_sha256": "8761711391e099dd4263ed4fd4e61122056f83d3ea727078925f43e76b0aa2cb",
       "raw_findings": 0
     }
   },
@@ -202,7 +202,9 @@
     "backend/app/services/durable_execution.py": "An empty attraction checkpoint causes a new lookup through the existing adapter.",
     "backend/app/services/research_answer.py": "A fixed plain-text model response selects the evidence gap status; existing citation and evidence validation remain active.",
     "backend/tests/test_default_schedule_resume.py": "Regression for restarting an empty exact-count draft.",
-    "backend/tests/test_research_answer.py": "Regression for explicit evidence gaps and empty model responses."
+    "backend/tests/test_research_answer.py": "Regression for explicit evidence gaps and empty model responses.",
+    "backend/requirements.lock": "Only the verified filelock dependency changes from 4.2.4 to 4.3.0.",
+    "backend/requirements.in": "Only the verified filelock dependency changes from 4.2.4 to 4.3.0."
   },
   "complete_flows_reviewed": 44,
   "findings": [
@@ -382,5 +384,6 @@
       "raw_trace_sha256": "c9978e4829a574112f4fe0cf9943385dd33282a2f1e81cf3a6f9f9760cb8165b",
       "flows_reviewed": 4
     }
-  ]
+  ],
+  "dependency_revision_predecessor": "462b3dacb473451a35e6447b49e2fc11e4e87fe6"
 }
