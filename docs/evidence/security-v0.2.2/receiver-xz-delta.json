@@ -1,0 +1,42 @@
+{
+  "reviewed_source": "39ddc83dfef5c836f5aaacbff81d4a7a89190da8",
+  "workflow_run": 47611308220,
+  "workflow_job": 145961475547,
+  "github_artifact": 15971009313,
+  "github_artifact_sha256": "b1bcedb69c583e39f903be3c371fdfc2f5f109a721658e65fd23b8e7916ad3b8",
+  "image_id": "sha256:e38b57fc92f950b69c4a232259632036267df31f0708bd7dbb93ec13bfba82ce",
+  "inventory_sha256": "e9e56b7c6871bec4ff94708655bb2666b3a822bad9d1c21b9ece96e3a44e822d",
+  "raw_scan_sha256": "c6d4c1f8fdfe8d903cadf9748133d77bac4b08aacefa1471b969779b3a9b08bc",
+  "apk_version_delta": {
+    "xz-libs": [
+      "5.8.4-r0",
+      "5.8.5-r0"
+    ]
+  },
+  "alpine_apk_index": {
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/APKINDEX.tar.gz",
+    "aports_commit": "5504df8c8b316d71b6c1aa4eae2d6f9665326536",
+    "architecture": "x86_64"
+  },
+  "upstream_release": "https://tukaani.org/xz/",
+  "cpython_findings": [
+    "CVE-2025-15367",
+    "CVE-2026-103995",
+    "CVE-2026-107784",
+    "CVE-2026-115559",
+    "CVE-2026-115791",
+    "CVE-2026-116566",
+    "CVE-2026-124249",
+    "CVE-2026-16052",
+    "CVE-2026-19552"
+  ],
+  "unchanged_exact_predicates": [
+    "CPython patched and carrier file SHA-256",
+    "Receiver command, entrypoint and user",
+    "Remaining APK names and exact versions",
+    "Per-package architecture, runtime ELF paths and scanner artifact paths"
+  ],
+  "behavior_proof": "The reviewed job built the receiver and passed the installed backport checks and five runtime and shutdown tests.",
+  "scope": "Rebind four exact assessments for the current libffi 3.8.2-r0 assembly to xz-libs 5.8.5-r0, preserving the separate libffi 3.5.2-r1 assembly and all nine CPython finding classifications. The xz package remains subject to the existing scan policy.",
+  "new_risk_acceptance": 0
+}

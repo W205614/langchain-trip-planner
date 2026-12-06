@@ -64,7 +64,8 @@
     "docs/evidence/security-20261122/receiver-openssl-rebind.json": "0c5b2808325005d68c2d9bba8dd10db62fdccb9d7d7f577c84b2449c2f5d25be",
     "docs/evidence/security-20261128/receiver-libffi-delta.json": "98fdb097227e8ef39b78938ee610cd013604e1cace143b180526695cffe0e8fa",
     "backend/security/cpython-backports/CVE-2026-107784.patch": "6398e10d10f712b22622f55f7d6cdf68d2fdfca522332e1a7745f7631d0309e0",
-    "docs/evidence/security-v0.1.11/receiver-cpython-tarfile.json": "ea225b58cc105a3bcde3c2565847f62916befccecc8166cf02274b0c14b2b9b6"
+    "docs/evidence/security-v0.1.11/receiver-cpython-tarfile.json": "ea225b58cc105a3bcde3c2565847f62916befccecc8166cf02274b0c14b2b9b6",
+    "docs/evidence/security-v0.2.2/receiver-xz-delta.json": "9745fc1ce7aba4c3a73e05f83d2bdfdbed5d707862b5aa1882172e3102828be8"
   },
   "assessments": [
     {
@@ -723,7 +724,7 @@
         "scanelf": "1.3.9-r1",
         "ssl_client": "1.37.0_p20261110-r0",
         "tzdata": "2026f-r0",
-        "xz-libs": "5.8.4-r0",
+        "xz-libs": "5.8.5-r0",
         "zlib": "1.4-r0"
       },
       "classification": "fixed_by_pinned_security_upgrade",
@@ -802,7 +803,7 @@
         "https://github.com/python/cpython/commit/2eb2af805c156ca52b316bb4ced5e0ab3971d0ae",
         "https://github.com/python/cpython/commit/9f52b443c002cccfb54bda0706a9276b6b4a109d"
       ],
-      "artifact_delta_review": "docs/evidence/security-20261128/receiver-libffi-delta.json"
+      "artifact_delta_review": "docs/evidence/security-v0.2.2/receiver-xz-delta.json"
     },
     {
       "distribution": "alpine",
@@ -837,7 +838,7 @@
         "scanelf": "1.3.9-r1",
         "ssl_client": "1.37.0_p20261110-r0",
         "tzdata": "2026f-r0",
-        "xz-libs": "5.8.4-r0",
+        "xz-libs": "5.8.5-r0",
         "zlib": "1.4-r0"
       },
       "classification": "fixed_by_pinned_security_upgrade",
@@ -915,7 +916,7 @@
       "references": [
         "https://github.com/python/cpython/commit/131a3a66c5f400b588f9fd2732a5ed4e89623ee3"
       ],
-      "artifact_delta_review": "docs/evidence/security-20261128/receiver-libffi-delta.json"
+      "artifact_delta_review": "docs/evidence/security-v0.2.2/receiver-xz-delta.json"
     },
     {
       "distribution": "alpine",
@@ -950,7 +951,7 @@
         "scanelf": "1.3.9-r1",
         "ssl_client": "1.37.0_p20261110-r0",
         "tzdata": "2026f-r0",
-        "xz-libs": "5.8.4-r0",
+        "xz-libs": "5.8.5-r0",
         "zlib": "1.4-r0"
       },
       "classification": "fixed_by_pinned_security_upgrade",
@@ -1028,7 +1029,7 @@
       "references": [
         "https://github.com/python/cpython/commit/b234a2b67539f787e191d2ef19a7cbdce32874e7"
       ],
-      "artifact_delta_review": "docs/evidence/security-20261128/receiver-libffi-delta.json"
+      "artifact_delta_review": "docs/evidence/security-v0.2.2/receiver-xz-delta.json"
     },
     {
       "distribution": "alpine",
@@ -1063,7 +1064,7 @@
         "scanelf": "1.3.9-r1",
         "ssl_client": "1.37.0_p20261110-r0",
         "tzdata": "2026f-r0",
-        "xz-libs": "5.8.4-r0",
+        "xz-libs": "5.8.5-r0",
         "zlib": "1.4-r0"
       },
       "classification": "fixed_by_pinned_security_upgrade",
@@ -1157,7 +1158,7 @@
         "https://github.com/python/cpython/commit/8aa5d657e4d3f1a4cca5ff6c976e2e868e0a9056",
         "https://github.com/python/cpython/pull/161357"
       ],
-      "artifact_delta_review": "docs/evidence/security-v0.1.11/receiver-cpython-tarfile.json"
+      "artifact_delta_review": "docs/evidence/security-v0.2.2/receiver-xz-delta.json"
     }
   ]
 }
