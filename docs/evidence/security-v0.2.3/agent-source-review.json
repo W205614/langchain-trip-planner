@@ -1,0 +1,39 @@
+{
+  "source_revision": "74356b0245e45c1f422c225029b83baf0615046f",
+  "prior_release_revision": "551c39a54045dc312eb6e6e7baf1b119a92e99ca",
+  "reviewed_at": "2026-12-10",
+  "reviewed_source_sha256": {
+    "backend/app/agent_api/main.py": "be9a5d327bb20e4d4b2f3f03e53d1eead9178fdc11f7caf9c40e9cfa5a284845",
+    "backend/app/agents/candidates.py": "3730ded5d40d9a9719c53373021a561e6c28525fddd181828318531d55bc3e53",
+    "backend/app/agents/data_nodes.py": "d7e3b4c6364f00f63d7564e1c92f840e0597e551b16641044042c5eda391e777",
+    "backend/app/agents/state.py": "d34a20ccae6e34c1a55de77190be00eb1f294dda37128cde800481df0ace2e1a",
+    "backend/app/agents/trip_planner_agent.py": "f8f081ed99f06bc16c88ee8e44b87c0903c0474906b5ac736a580687870b428e",
+    "backend/app/evals/agent_benchmark.py": "a9ffca232f4f76e2e3fca9c7a2aa9642bdcce125b6e2ee0672a60a43d8f4e54b",
+    "backend/app/evals/agent_replay.py": "2fa6cd62f0dedf690fa25121ecb02c80d566b311d2e4984f1d9c98cc84a07f8b",
+    "backend/app/evals/provider_stream.py": "bce07e94314777ef0e60b4633398de7046abfa406a65b5b0eafe7b1e56706af8",
+    "backend/app/evals/provider_usage.py": "a76685142d45c6f7272589729c7d9ce68001ee2d72453173056527d7342791b2",
+    "backend/app/services/amap_mcp_client.py": "073b49e569b30baf5d84bf8f89b31f52693a18c9370cd5c3f915715701f5a49b",
+    "backend/app/services/amap_service.py": "fd9cc1d11cec0922183cc9f2074d4e2c538c5c5c093f6423e12953d78add5115",
+    "backend/app/services/assistant_intent.py": "baa4641d386db04fdf524c7c43938019963ffd6ef755ad026f442deea0f036b9",
+    "backend/app/services/call_budget.py": "83fa01ec8e57b00ab052a602b6737d57858484365da13fa05999ae94435a6e55",
+    "backend/app/services/durable_execution.py": "3755e48cc7a719d946e8f967bf95e5b7008497524cae2167dedde08787dfd9d7",
+    "backend/app/services/llm_service.py": "a0ca2ef241a596b56b89c8d42b2be857eabe73f132d6bf020f101154f666f4f4",
+    "backend/app/services/planning_constraints.py": "028014b75cfa48e1d3b8c73d992bad94e32f9a7d009b3099bab0ba7fcd8ec70b",
+    "backend/app/services/rag_service.py": "7f23c29188f72d890abc7604b228541d38467ba33d51cd2b387d49e94f252ef9",
+    "backend/app/services/time_planner.py": "df256e3eb0e9b1a44ff36f6276fcc88436738f58dce20eede002f75cd680c0c8",
+    "backend/evals/agent_cases_v1.json": "ea7a10fbe00e3fd204019f494173a012e3a33155c28eb6d0ad96e677aaae056b",
+    "backend/tests/test_agent_benchmark.py": "1b43e26522db2cf5e0c3bb1118b30b0289cd588f7ae99c60d790c733baf07fa4",
+    "backend/tests/test_campaign_token_budget.py": "03574df88523099b77a57000718572b7511b8e2d90d8660fec22ff2029294471",
+    "backend/tests/test_evaluation_provider_usage.py": "1f74b1b38534ac2c66384dcd95a4f1b2838e2018431dd4120d1224a16ec8dc40",
+    "backend/tests/test_named_poi_preference.py": "9ca2b2779f5f7e629377d6dff94b6ded1ab59a18be0bbabc2ec1c1d6d1637a1f"
+  },
+  "reviewed_changes": [
+    "Named soft preferences reuse city-scoped POI authorization, capped candidate lookup, and the existing itinerary feasibility and exclusion rules.",
+    "Recovery keeps the original timestamp type and separately uses persisted route expiration. Checkpoint compatibility still validates scoped input, policy, provider and expiry.",
+    "Provider request statistics are enabled only by operator-supplied paths. Rate data and cost caps are required, persistent reservations precede sends, and absent supplier usage stays unknown.",
+    "The stream observer forwards response bytes and records numeric usage and request metadata. Map and embedding calls retain existing destinations, key handling, attempt accounting and main production validation.",
+    "The replay command uses explicit synthetic requests and local provider fixtures. Paid comparison admits only the documented OpenAI text endpoint; ordinary service startup never imports or invokes the replay command.",
+    "No package, runtime image recipe, Java authorization code, Chroma server/trust policy, or native assessment changed. Keep exact native configuration and file predicates and require fresh scans."
+  ],
+  "new_exemptions": 0
+}
