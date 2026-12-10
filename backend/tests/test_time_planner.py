@@ -54,7 +54,7 @@ def test_enhanced_summary_uses_final_schedule_even_when_pois_do_not_change():
     untouched.description = "第二天的历史摘要。"
     untouched_before = untouched.model_dump(mode="json", exclude_unset=True)
 
-    quality = finalize_plan(plan, request, Routes(), enhanced=True, allowed_days={0})
+    quality = finalize_plan(plan, request, Routes(), enhanced=True, allowed_days={0}, summarize_timeline=True)
 
     attraction = next(row for row in edited.timeline if row["kind"] == "attraction")
     assert [visit.name for visit in edited.attractions] == ["A"]

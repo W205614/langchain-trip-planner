@@ -111,7 +111,8 @@ def refresh_saved_quality(plan, request, previous):
     return report
 
 
-def finalize_plan(plan: TripPlan, request: TripRequest, route_planner=None, *, repair=True, allowed_days=None, enhanced=False, recovery=None):
+def finalize_plan(plan: TripPlan, request: TripRequest, route_planner=None, *, repair=True, allowed_days=None,
+                  enhanced=False, recovery=None, summarize_timeline=False):
     initial_generation = repair and allowed_days is None
     plan.departure_city = request.departure_city
     plan.traveler_count = request.traveler_count
@@ -391,11 +392,11 @@ def finalize_plan(plan: TripPlan, request: TripRequest, route_planner=None, *, r
             before = original_attractions[day.day_index]
             after = [(a.poi_id, a.name) for a in day.attractions]
             changed = before != after
-            if not enhanced and not changed:
+            if not summarize_timeline and not changed:
                 continue
-            _sync_day_summary(day, day.city or plan.city, from_timeline=enhanced, attractions_changed=changed)
+            _sync_day_summary(day, day.city or plan.city, from_timeline=summarize_timeline, attractions_changed=changed)
             report["repairs"].append({"day_index": day.day_index,
-                "reason": "summary_synced_to_final_timeline" if enhanced else "summary_synced_to_final_attractions"})
+                "reason": "summary_synced_to_final_timeline" if summarize_timeline else "summary_synced_to_final_attractions"})
             if len(after) < len(before):
                 selected = {identity for identity, _ in after}
                 adjustments.append({"day_index": day.day_index, "before_count": len(before),

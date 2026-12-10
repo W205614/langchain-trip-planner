@@ -347,7 +347,7 @@ def _execute(body: Execution | ExecutionV2, request: Request):
                     revision_repairs = enforce_revision_reduction(plan, body.original_plan, body.request, body.instruction, allowed_days)
                 quality = finalize_plan(plan, body.request, planner.amap_service, repair=True,
                     allowed_days=allowed_days, enhanced=body.protocol_version == 2,
-                    recovery={"draft_reused": cached is not None})
+                    recovery={"draft_reused": cached is not None}, summarize_timeline=body.protocol_version == 2)
                 quality["repairs"] = revision_repairs + quality["repairs"]
                 if body.protocol_version == 2:
                     save_checkpoint("schedule", digest, {"plan":plan.model_dump(mode="json"), "quality":quality, "trusted_candidates":evidence})
