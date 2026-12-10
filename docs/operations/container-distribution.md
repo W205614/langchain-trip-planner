@@ -25,6 +25,20 @@ docker compose @imageCompose up -d --no-build --wait
 
 这组命令用于全新四服务安装。先执行 `build postgres` 准备数据库镜像，再用 `up --no-build` 启动已发布的应用镜像。已有七服务环境继续使用原 Compose、挂载和私有配置，按[对应版本的升级说明](#v023-升级)选择需要替换的组件。
 
+### 从发布归档导入镜像
+
+GHCR 拉取遇到镜像层传输错误时，可从 Release 下载 `application-images-v0.2.3.tar.gz` 和 `SHA256SUMS`。在下载目录运行以下命令，确认输出的 SHA-256 与校验文件中同名附件的值一致。
+
+```powershell
+Get-FileHash ./application-images-v0.2.3.tar.gz -Algorithm SHA256
+```
+
+校验通过后导入归档，再回到项目根目录继续启动。全新四服务安装仍需先构建 PostgreSQL。使用上文的 `$imageCompose` 参数，并执行 `docker compose @imageCompose up -d --no-build --pull never --wait`。
+
+```powershell
+docker image load --input ./application-images-v0.2.3.tar.gz
+```
+
 ## 许可、来源和替换
 
 项目原创代码采用 MIT。每个应用镜像附带 `/licenses/`：项目许可、第三方通知、Python 包安装时提供的许可材料、Java JAR 内的 LICENSE/NOTICE，以及前端生产依赖的原始通知。原有系统版权文件及 Python 安装目录中的许可不删除。镜像标签中的 `org.opencontainers.image.revision` 记录发布来源，`io.tripplanner.application.revision` 记录被推广的应用层原来源；业务源码未变的组件可以复用已验收层，不能把复用解释成重新编译。
@@ -51,7 +65,19 @@ Packages 列表读取、指定版本读取、推送及公开可见性分别验�
 
 ## v0.2.3 升级
 
-本版更新 Agent 的应用代码和原生运行库，数据库沿用 Flyway V23。已有七服务环境先验证恢复点，再从 [v0.2.3 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.3) 获取 Agent 的 Registry 摘要，切换原 Compose 中的 Agent 引用。现有后端、前端和配套服务继续使用原摘要，保留用户数据、挂载和配置。按[单机运行手册](single-host.md#现有七服务部署操作)启动并验证。全新安装按上文取得三个应用镜像。
+本版更新 Agent 的应用代码和原生运行库，数据库沿用 Flyway V23。已使用 v0.2.1 Java 后端与前端的七服务环境可以按下表的 Registry 摘要仅切换 Agent。先验证恢复点，保留现有数据、挂载和配置，再按[单机运行手册](single-host.md#现有七服务部署操作)启动与验收。更早版本先核对对应升级和迁移说明。全新安装按[首次使用镜像](#首次使用镜像)获取三个应用镜像。
+
+## v0.2.3 的不可变身份
+
+[v0.2.3 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.3)及 Tag 绑定 `97f0672a8e79b30cbc23b7b5e4fbc77faf6c027a`。三个公开镜像均为 `linux/amd64`，标签为 `:v0.2.3`。固定镜像时，在对应仓库名后使用 `@<Registry 摘要>`。
+
+| 组件 | Registry 摘要 | 配置摘要 |
+| --- | --- | --- |
+| Agent | `sha256:c3f110d23d738bbeb4b80471253043031d8dde198dbd617bf6edd151b7d65869` | `sha256:58063caaf2f5effb3bc3aba60e9b097317684ce972b32e01606b3d839055ba85` |
+| Java 业务服务 | `sha256:ed5b707cad8afa6e5fa8c51e90ab388e341d98029c6508be5e30b0c4beb0d1ec` | `sha256:94f3a1db8a898ea2cb8f89b073a90b90953f284311398cbe5cc3b7c2d31d1c2a` |
+| Web 前端 | `sha256:09dfc2009162871078f05baf6606b48ac66ff9202eb438fec2c5137a6b461f14` | `sha256:70fe4427fe7d40e8024983abf5f8f1d635738fe4b217fffaf7cfdc4a532af149` |
+
+Agent 应用层从发布提交构建。Java 和前端复用已验收的应用层，构建来源分别为 `464b1b9a90f1b919daca745bb4b9b798f2fd9bd9` 和 `bbb36702cdf6a61f08efdc5fef23b7f5f1db0865`。同源 CI 4/4、安全门禁 14/14、封装镜像复扫和隔离整栈均通过。匿名消费者核对了四个附件的完整 SHA-256、Tag 源码、三个镜像的配置和有序层，并运行了镜像入口。[同源 CI](https://github.com/W205614/langchain-trip-planner/actions/runs/48549906232) · [安全门禁](https://github.com/W205614/langchain-trip-planner/actions/runs/48549906516) · [封装复扫及整栈验收](https://github.com/W205614/langchain-trip-planner/actions/runs/48558107609) · [推广及匿名验收](https://github.com/W205614/langchain-trip-planner/actions/runs/48563813292)
 
 ## v0.2.2 升级
 

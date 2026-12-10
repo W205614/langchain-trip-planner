@@ -19,9 +19,16 @@
 ## v0.2.3 更新
 
 - 行程生成会优先考虑用户明确点名且可行的景点。停业、时间冲突与明确避开约束继续参与核验。
-- [Agent 评测](docs/operations/agent-evaluation.md)覆盖行程、改排、恢复与攻略问答，可在固定地图与检索数据下对照不同模型，并按供应商用量核算估计费用。
-- 数据库继续使用 Flyway V23。
-- 更新 Agent 的 Debian 安全基线，以固定归档校验并安装所需运行库。参见[评测与发布记录](docs/evidence/agent-evaluation-v0.2.3/report.md#发布状态)。
+- 修复路线中断恢复时的有效期类型错误。生成和局部改排的日摘要从最终时间轴生成，只显示实际排入的活动、餐次和预约时段。
+- 新增行程、改排、恢复和攻略问答评测，支持固定地图与检索数据、同条件模型对照及逐请求 Token 和费用估算。断网业务回归 20/20，两款模型的可用样本均为 24/24，默认继续使用 `gpt-6.1-sol`。[评测方法](docs/operations/agent-evaluation.md) · [逐题结果](docs/evidence/agent-evaluation-v0.2.3/report.md)
+- 更新 Agent 的 Debian 安全基线。现有七服务环境按镜像摘要升级 Agent，数据库沿用 Flyway V23。[制品身份与升级](docs/operations/container-distribution.md#v023-升级)
+
+本机用正式镜像和真实供应商服务完成了杭州单日行程生成。行程选中首选的虎跑公园，保存后重新登录读回一致。四天高德天气、攻略地址引用及资料不足提示通过。营业、预约和部分接驳信息仍待核实，行程质量为 `degraded`。[真实容器验收](docs/evidence/agent-evaluation-v0.2.3/report.md#真实容器验收)
+
+- [选择启动方式](#选择启动方式) · [首次使用](#4-首次使用) · [镜像与发布记录](docs/operations/container-distribution.md#v023-的不可变身份)
+
+<details>
+<summary>v0.2.2 及更早版本的更新与实拍</summary>
 
 ## v0.2.2 更新
 
@@ -65,7 +72,7 @@
 - 所有者可以查看分享有效期并撤销。匿名行程和社区副本仅公开必要的行程信息，省略私人备注和实付明细。
 - 生成前说明规划需求、攻略片段和检索词在相应配置下会发送给哪些外部模型。
 
-本版用一次真实文本模型调用生成一日行程，保存后重新登录可读到同一条记录。地图使用隔离夹具。备份恢复演练核对了 46 张表、原行程、预约、实付和 4 个上传文件。[本版制品与验证范围](docs/operations/container-distribution.md#v019-的不可变身份)
+v0.1.9 用一次真实文本模型调用生成一日行程，保存后重新登录可读到同一条记录。地图使用隔离夹具。备份恢复演练核对了 46 张表、原行程、预约、实付和 4 个上传文件。[v0.1.9 制品与验证范围](docs/operations/container-distribution.md#v019-的不可变身份)
 
 ## v0.1.7 历史实拍
 
@@ -83,6 +90,8 @@ v0.1.7 当时的针对性联调用量为2次文本模型、34次高德MCP和6次
 ![v0.1.6 南京行程历史实拍](https://raw.githubusercontent.com/W205614/langchain-trip-planner/ea0f37be5e6b384dfa75859eb2d1f8c75a47e138/docs/screenshots/release-v0.1.6/01-normal-plan.png)
 
 [历史截图来源及调用边界](https://github.com/W205614/langchain-trip-planner/blob/ea0f37be5e6b384dfa75859eb2d1f8c75a47e138/docs/screenshots/release-v0.1.6/README.md)。
+
+</details>
 
 </details>
 
@@ -226,6 +235,7 @@ docker compose @imageCompose stop
 
 - **端口占用**。在根目录 `.env` 把 `APP_PORT` 改为未使用的端口，例如 `8381`，并用同一端口访问。并行运行多个安装目录时，每套还需要独立的 Compose 项目名和数据目录。
 - **数据库构建下载失败**。两条 Docker 路线都需要 Alpine 软件源。看到 APK 索引 I/O 错误时，确认 Docker Desktop 的网络或代理能访问报错的仓库，重新执行启动路线的构建步骤。
+- **GHCR 镜像层拉取失败**。可从 Release 下载同版本应用镜像归档，校验 SHA-256 后导入。[归档导入步骤](docs/operations/container-distribution.md#从发布归档导入镜像)
 - **模型报错或地图空白**。生成任务依赖服务端模型和高德 MCP 配置，可从任务详情查看失败原因。仅浏览器地图空白时，检查浏览器 JS Key 与浏览器控制台。
 
 ## 验证、开发与运维
@@ -237,9 +247,9 @@ docker compose @imageCompose stop
 - [贡献与按改动选择测试](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [安全复核规则](docs/operations/security-review-policy.md)
 - [时间规划与恢复](docs/operations/final-planning.md) · [事实与费用工作台](docs/operations/trip-operations.md) · [高德 MCP](docs/amap-mcp.md)
 - [账号与邮件](docs/operations/email-accounts.md) · [运营及个人数据](docs/operations/public-operations.md) · [对象存储](docs/operations/object-storage.md)
-- [公开部署模板](docs/operations/public-deployment.md) · [运行治理](docs/operations/optimization-governance.md) · [历史验收索引](docs/evidence/README.md)
+- [公开部署模板](docs/operations/public-deployment.md) · [运行治理](docs/operations/optimization-governance.md) · [发布与历史验收索引](docs/evidence/README.md)
 
-SMTP、S3、公网 TLS、异地恢复和完整七服务克隆恢复需独立联调；本轮没有新增这些结论。项目没有承诺多实例高可用、生产容量或真实预订支付。
+SMTP、S3、公网 TLS、异地恢复和完整七服务克隆恢复仍需在目标环境独立联调。
 
 ## 许可证
 

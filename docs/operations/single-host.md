@@ -14,9 +14,9 @@
 
 七服务配置位于 `.codex-optimization/daily-window/daily-release.compose.json`，私有环境文件位于同目录的 `runtime/`。这些本机文件不进入 Git。仓库根目录 `docker-compose.yml` 仍提供四个核心服务的首次部署模板；已有七服务环境继续使用原 Compose 文件，不能用首次部署命令替换它。
 
-当前已验收的日常组合使用 [v0.2.2 Agent](container-distribution.md#v022-升级) 和 v0.2.1 Java 后端、前端。三个应用按各自公开镜像摘要固定，四个配套服务按已验收的本地镜像 ID 固定。实际镜像来自私有 Compose 的 `services.*.image` 字段，扩展字段 `x-daily-release` 保留早期验收记录。验收核对了 Flyway V23、两个监控目标和原上传文件摘要，随后停止七个容器。下方 `ps -a` 可查看实时状态。
+当前已验收的日常组合使用 v0.2.3 Agent 和 v0.2.1 Java 后端、前端。三个应用按各自公开镜像摘要固定，四个配套服务按已验收的本地镜像 ID 固定。实际配置以私有 Compose 中的 `services.*.image` 为准。2026-12-10 验收核对了 Flyway V23、两个监控目标和原上传文件摘要，随后停止七个容器。下方 `ps -a` 可查看实时状态。[v0.2.3 升级](container-distribution.md#v023-升级) · [真实容器验收](../evidence/agent-evaluation-v0.2.3/report.md#真实容器验收)
 
-本机定时备份保持停用。v0.2.2 切换记录保留了切换前的 Compose 配置。需要恢复业务数据时，应使用经过隔离恢复验证的成套备份。详见[备份与恢复](java-migration.md#备份和恢复)。
+本机定时备份保持停用。v0.2.3 升级前保存了原 Compose 配置，并验证了私有恢复点。需要恢复业务数据时，应使用经过隔离恢复验证的成套备份。[备份与恢复](java-migration.md#备份和恢复)
 
 本机维护管理员已完成正常注册、Bootstrap、MFA 确认及密码＋TOTP 重新登录。私有凭据保存在 `.codex-optimization/daily-window/runtime/maintenance-admin.private.json`，仅在本机读取。服务启动后通过正常登录进入 `/admin/operations`、`/knowledge/admin` 等管理页面；管理员权限继续受 MFA、账号状态和审计约束。
 
@@ -56,7 +56,7 @@ docker compose -p langchain-trip-planner -f $dailyCompose start --wait agent fro
 docker compose -p langchain-trip-planner -f $dailyCompose stop
 ```
 
-修改运行环境文件后，`start` / `restart` 不会重新载入新配置；确认需要更新时，在同一项目和 Compose 文件下仅重建受影响服务，例如 `docker compose -p langchain-trip-planner -f $dailyCompose up -d --no-build --force-recreate agent`。应用升级须先准备并验证新镜像，再更新原配置中的相应镜像引用；保留现有环境文件、挂载、端口与运行限制。不要运行首次配置生成脚本、改用根目录 Compose，或使用 `down -v` 排查问题。
+修改运行环境文件后，需要重建容器才能载入新配置。以 Agent 为例，先按上方命令启动并等候 PostgreSQL 和 Java 就绪，再执行 `docker compose -p langchain-trip-planner -f $dailyCompose up -d --no-deps --no-build --pull never --force-recreate --wait agent`。应用升级先准备并验证新镜像，再更新原配置中的镜像引用，保留现有环境文件、挂载、端口与运行限制。
 
 Agent 启动时向 Java 核对 `DATASET_ID`，因此先等待数据库和 Java 就绪，再启动其余服务。首次安装与公开部署的 Compose 已声明 `agent → backend(service_healthy)`；维护既有停止的容器时仍按上面的两阶段命令启动，避免在 Java 尚未就绪时触发 Agent 的连接失败退出。
 
@@ -78,7 +78,7 @@ Java 重启中的运行任务标为 `PROCESS_INTERRUPTED`，用户显式重试�
 
 ### 常用操作与配置更新
 
-以下命令用于根目录 `docker-compose.yml` 的四核心服务环境，仍在项目根目录执行。本机现有七服务环境使用[显式指定私有 Compose 文件的命令](single-host.md#现有七服务部署操作)，配置修改位置也沿用其 `runtime/` 目录。
+以下命令用于根目录 `docker-compose.yml` 的四核心服务环境。用预构建镜像安装的读者继续为每条 Compose 命令传入 `-f docker-compose.yml -f docker-compose.images.yml`，启动或重建时使用 `--no-build`。本机现有七服务环境使用[私有 Compose 文件](#现有七服务部署操作)及对应 `runtime/` 目录。
 
 ```powershell
 # 查看启动问题与最近日志
@@ -98,7 +98,8 @@ docker compose up -d --wait
 | 文本模型、RAG、视觉配置 | `deploy/runtime/agent.env` | `docker compose up -d --force-recreate agent` |
 | Java 服务端高德 Key | `deploy/runtime/business.env` 的 `AMAP_REST_API_KEY` | `docker compose up -d --force-recreate backend` |
 | Agent 高德 Key | `deploy/runtime/agent.env` 的 `AMAP_API_KEY`（脚本从 `AMAP_MCP_API_KEY` 转入） | `docker compose up -d --force-recreate agent` |
-| 前端地图 Key | `frontend/.env` 的 `VITE_AMAP_WEB_JS_KEY` | `docker compose up -d --build frontend`，完成后刷新浏览器 |
+| 前端地图 Key（源码构建） | `frontend/.env` 的 `VITE_AMAP_WEB_JS_KEY` | `docker compose up -d --build frontend`，完成后刷新浏览器 |
+| 前端地图 Key（预构建镜像） | 项目根 `.env` 的 `AMAP_WEB_JS_KEY` | `docker compose -f docker-compose.yml -f docker-compose.images.yml up -d --no-deps --no-build --force-recreate frontend`，完成后刷新浏览器 |
 
 `docker compose restart` 不会重新载入修改后的环境文件，应使用表中的重建容器命令。不要使用 `down -v` 或删除 `backend/data` 来排查问题；数据库卷、上传文件、索引及私有配置需要成套备份，详见[备份与恢复前提](java-migration.md#备份和恢复)。
 
@@ -106,7 +107,7 @@ docker compose up -d --wait
 
 - **页面打不开或启动失败？** 先确认 Docker Desktop、所选部署的私有配置和容器状态；本机七服务目前按维护要求停止，需要使用时按[运行手册](single-host.md#现有七服务部署操作)启动已有容器。根目录首次部署使用 `deploy/runtime`，查看 `docker compose ps` 和日志；端口冲突可修改 `APP_PORT`，首次构建失败时检查镜像和依赖下载网络。
 - **能登录，但无法生成行程？** 检查 Agent 的运行配置中模型名称、API 地址、Key 是否匹配，以及高德 MCP 是否可访问。`AGENT_UNAVAILABLE` 表示 Agent 不可用；登录和历史查看仍可使用。
-- **地图不显示或景点没图片？** 核对前端 JS API Key 的类型与高德控制台的安全配置、域名限制，修改 Key 后重新构建前端。某些景点没有可信图片时会显示占位提示。
+- **地图不显示或景点没图片？** 核对前端 JS API Key 的类型与高德控制台的安全配置、域名限制，再按上表让变更生效。某些景点没有可信图片时会显示占位提示。
 - **为什么有资料缺口或降级结果？** 可能是路线、餐饮、天气或知识资料不足；未启用 RAG 时也可能缺少攻略上下文。请查看具体提示，调整或补充核验，不要把草稿当作完整方案。
 - **中断后恢复是否重新扣费？** 兼容且未过期的阶段可以复用；已发送但尚未持久化响应的调用按不确定处理。新调用仍先预留预算，失败不退计数，实际费用以供应商账单为准。重复点击恢复使用同一幂等键不会创建多份执行。
 - **30 天是否都能算出最优结果？** 输入仍支持 1–30 日，但求解器有候选、路线查询及总时间上限。达到上限会保留有效阶段并说明原因；返回的是有界搜索结果，长行程性能需按实际输入检查。

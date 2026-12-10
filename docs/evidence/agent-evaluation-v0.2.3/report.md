@@ -23,6 +23,22 @@
 
 ## 发布状态
 
+正式 Release 和 Tag 绑定 `97f0672a8e79b30cbc23b7b5e4fbc77faf6c027a`。同源 CI 4/4、安全门禁 14/14。封装镜像通过断网评测 20/20、隔离故障 HTTP 21/21 和三镜像复扫，复扫均为 0 阻断、0 未修风险接受。四个发布附件和三个 GHCR 镜像通过匿名验收。[v0.2.3 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.3) · [镜像摘要与各项验证](../../operations/container-distribution.md#v023-的不可变身份)
+
+### 早期候选与修复
+
 早期封装候选 `8470fbd` 通过 20 个离线案例，镜像复扫有 10 条阻断。修复后的 `f78e1a6` 通过普通 CI 4/4 和安全门禁 14/14，Agent 的 224 条原始匹配及告警接收器的 9 条原始匹配均为 0 阻断、0 未修风险接受。 [早期封装复扫](https://github.com/W205614/langchain-trip-planner/actions/runs/48518384118) · [修复 CI](https://github.com/W205614/langchain-trip-planner/actions/runs/48536294489) · [修复安全门禁](https://github.com/W205614/langchain-trip-planner/actions/runs/48536294511)
 
-Agent 使用 Debian Trixie `2.41-12+deb13u6` 加项目补丁和硬化，继续保留 SQLite `3.54.1-2` 的精确归档。POSIX regex 的 `CVE-2026-145112` 判定仅覆盖默认 Agent 执行路径，Debian 仍将 glibc 包标记为受影响。 [镜像评估](../security-v0.2.3/agent-glibc-runtime-review.json) · [SQLite 归属复核](../security-v0.2.3/sqlite-package-review.json) · [v0.2.3 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.3)
+Agent 使用 Debian Trixie `2.41-12+deb13u6` 加项目补丁和硬化，继续保留 SQLite `3.54.1-2` 的精确归档。POSIX regex 的 `CVE-2026-145112` 判定仅覆盖默认 Agent 执行路径，Debian 仍将 glibc 包标记为受影响。 [镜像评估](../security-v0.2.3/agent-glibc-runtime-review.json) · [SQLite 归属复核](../security-v0.2.3/sqlite-package-review.json)
+
+## 真实容器验收
+
+2026-12-10 在本机七服务环境使用正式 v0.2.3 Agent 镜像，以合成账号通过 Web 入口提交杭州一日单景点行程。真实 OpenAI `gpt-6.1-sol` 与高德 MCP 返回后，时间轴安排了首选的虎跑公园。任务自动保存，退出后重新登录读回的方案一致。另通过高德 Web 服务读取四天预报，攻略地址回答通过引文支持检查，西湖开放与预约的问题返回 `insufficient_evidence`。行程质量为 `degraded`，保留开放、预约、接驳和餐饮资料缺口。
+
+| 供应商调用 | 出站预留 | 供应商回填 Token | 已知估算费用 |
+| --- | ---: | --- | ---: |
+| OpenAI 文本 | 3 | 输入 4,432 · 输出 388 | USD 0.01404750 |
+| OpenAI Embedding | 7 | 输入 1,609 · 输出 0 | USD 0.00020917 |
+| 高德 | 71 | 不适用 | 未计价 |
+
+高德共 69 次 Agent 调用和 2 次 Java 天气链路预留，本次无视觉调用。已计价的 OpenAI 费用小计 USD 0.01425667，按同批次冻结价目估算。上述用量覆盖生成、天气和两次攻略问答的整段验收。验收账号已注销，测试行程已清除，Flyway V23 和两个监控目标通过核对。[本机部署组合](../../operations/single-host.md)
