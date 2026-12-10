@@ -65,7 +65,8 @@
     "docs/evidence/security-20261128/receiver-libffi-delta.json": "98fdb097227e8ef39b78938ee610cd013604e1cace143b180526695cffe0e8fa",
     "backend/security/cpython-backports/CVE-2026-107784.patch": "6398e10d10f712b22622f55f7d6cdf68d2fdfca522332e1a7745f7631d0309e0",
     "docs/evidence/security-v0.1.11/receiver-cpython-tarfile.json": "ea225b58cc105a3bcde3c2565847f62916befccecc8166cf02274b0c14b2b9b6",
-    "docs/evidence/security-v0.2.2/receiver-xz-delta.json": "9745fc1ce7aba4c3a73e05f83d2bdfdbed5d707862b5aa1882172e3102828be8"
+    "docs/evidence/security-v0.2.2/receiver-xz-delta.json": "9745fc1ce7aba4c3a73e05f83d2bdfdbed5d707862b5aa1882172e3102828be8",
+    "docs/evidence/security-v0.2.3/receiver-apk-delta.json": "b429fc5737a98c30fbf29efef2fb17256bf2bbd1fc58ca9fb370dfe1940435ee"
   },
   "assessments": [
     {
@@ -712,7 +713,7 @@
         "libapk": "3.0.11-r0",
         "libbz2": "1.0.8-r6",
         "libcrypto3": "3.5.10_p20261202-r0",
-        "libffi": "3.8.2-r0",
+        "libffi": "3.8.3-r0",
         "libncursesw": "6.6_p20260516-r0",
         "libpanelw": "6.6_p20260516-r0",
         "libssl3": "3.5.10_p20261202-r0",
@@ -803,7 +804,7 @@
         "https://github.com/python/cpython/commit/2eb2af805c156ca52b316bb4ced5e0ab3971d0ae",
         "https://github.com/python/cpython/commit/9f52b443c002cccfb54bda0706a9276b6b4a109d"
       ],
-      "artifact_delta_review": "docs/evidence/security-v0.2.2/receiver-xz-delta.json"
+      "artifact_delta_review": "docs/evidence/security-v0.2.3/receiver-apk-delta.json"
     },
     {
       "distribution": "alpine",
@@ -826,7 +827,7 @@
         "libapk": "3.0.11-r0",
         "libbz2": "1.0.8-r6",
         "libcrypto3": "3.5.10_p20261202-r0",
-        "libffi": "3.8.2-r0",
+        "libffi": "3.8.3-r0",
         "libncursesw": "6.6_p20260516-r0",
         "libpanelw": "6.6_p20260516-r0",
         "libssl3": "3.5.10_p20261202-r0",
@@ -916,7 +917,7 @@
       "references": [
         "https://github.com/python/cpython/commit/131a3a66c5f400b588f9fd2732a5ed4e89623ee3"
       ],
-      "artifact_delta_review": "docs/evidence/security-v0.2.2/receiver-xz-delta.json"
+      "artifact_delta_review": "docs/evidence/security-v0.2.3/receiver-apk-delta.json"
     },
     {
       "distribution": "alpine",
@@ -939,7 +940,7 @@
         "libapk": "3.0.11-r0",
         "libbz2": "1.0.8-r6",
         "libcrypto3": "3.5.10_p20261202-r0",
-        "libffi": "3.8.2-r0",
+        "libffi": "3.8.3-r0",
         "libncursesw": "6.6_p20260516-r0",
         "libpanelw": "6.6_p20260516-r0",
         "libssl3": "3.5.10_p20261202-r0",
@@ -1029,7 +1030,7 @@
       "references": [
         "https://github.com/python/cpython/commit/b234a2b67539f787e191d2ef19a7cbdce32874e7"
       ],
-      "artifact_delta_review": "docs/evidence/security-v0.2.2/receiver-xz-delta.json"
+      "artifact_delta_review": "docs/evidence/security-v0.2.3/receiver-apk-delta.json"
     },
     {
       "distribution": "alpine",
@@ -1052,7 +1053,7 @@
         "libapk": "3.0.11-r0",
         "libbz2": "1.0.8-r6",
         "libcrypto3": "3.5.10_p20261202-r0",
-        "libffi": "3.8.2-r0",
+        "libffi": "3.8.3-r0",
         "libncursesw": "6.6_p20260516-r0",
         "libpanelw": "6.6_p20260516-r0",
         "libssl3": "3.5.10_p20261202-r0",
@@ -1158,7 +1159,7 @@
         "https://github.com/python/cpython/commit/8aa5d657e4d3f1a4cca5ff6c976e2e868e0a9056",
         "https://github.com/python/cpython/pull/161357"
       ],
-      "artifact_delta_review": "docs/evidence/security-v0.2.2/receiver-xz-delta.json"
+      "artifact_delta_review": "docs/evidence/security-v0.2.3/receiver-apk-delta.json"
     }
   ]
 }

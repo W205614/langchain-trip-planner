@@ -1,0 +1,65 @@
+{
+  "reviewed_source": "6d1d4b392c1683e9bf029b5ef3514e108f9a230e",
+  "workflow_run": 48520672936,
+  "workflow_job": 149062439778,
+  "github_artifact": 16393597695,
+  "github_artifact_sha256": "e84efa92a68fd94f5deba29127d73c2abb6b28b3d8a5d5da1a2a4b2702851121",
+  "image_id": "sha256:f178db66e6703dc7fd2663ed32165646211ed5018f688f35a3f225f984449b50",
+  "inventory_sha256": "8855a418401e1ac477fd72a391c1099f49d667827516762839491647c5901b78",
+  "raw_scan_sha256": "af16245bb738de7778e9deaa62f05d1010f6c9112a52c6ea6b4eebff3b41bcea",
+  "apk_version_delta": {
+    "libffi": [
+      "3.8.2-r0",
+      "3.8.3-r0"
+    ]
+  },
+  "apk_archive_checks": {
+    "apk-tools": {
+      "version": "3.0.11-r0",
+      "architecture": "x86_64",
+      "aports_commit": "8d3917b6fd3d6cce31fa0e6a90669ff8b6890103",
+      "archive_url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/apk-tools-3.0.11-r0.apk",
+      "archive_sha256": "31061a375b27d6434d04ecf044ca43cce75d401c77dd937eecb664336836ca85",
+      "installed_elf": "/sbin/apk",
+      "installed_elf_sha256": "977676cb7ca86dac0e062eaf68c0a19a0fedb5e90d727216f9e407cc6272decc"
+    },
+    "libapk": {
+      "version": "3.0.11-r0",
+      "architecture": "x86_64",
+      "aports_commit": "8d3917b6fd3d6cce31fa0e6a90669ff8b6890103",
+      "archive_url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libapk-3.0.11-r0.apk",
+      "archive_sha256": "2160c9d3aff793f45713b1175a7fd98aab2414b6595cca54e60d8f7af9154ca8",
+      "installed_elf": "/usr/lib/libapk.so.3.0.0",
+      "installed_elf_sha256": "9340df010bb588e32101f49a23dbf8667c458466337f9a7b77d8ac32d04057ee"
+    },
+    "libffi": {
+      "version": "3.8.3-r0",
+      "architecture": "x86_64",
+      "aports_commit": "45a0d26f95d0df04a333893536665219275ad52f",
+      "archive_url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libffi-3.8.3-r0.apk",
+      "archive_sha256": "b20cb6ad84888133688e3b90e3bf10dcb11d2264e74465bcda9b728f2ffacbe4",
+      "installed_elf": "/usr/lib/libffi.so.8.5.3",
+      "installed_elf_sha256": "14f6479ed6cba0dc1f1902f3876cd0380e5ece5c121cb919667b073f90e54eac"
+    }
+  },
+  "apk_verification": "apk verify accepted all three Alpine archives in the pinned Alpine 3.24 amd64 image with its official keyring. The package ELF payloads match the candidate rootfs tar.",
+  "cpython_findings": [
+    "CVE-2025-15367",
+    "CVE-2026-103995",
+    "CVE-2026-107784",
+    "CVE-2026-115559",
+    "CVE-2026-115791",
+    "CVE-2026-116566",
+    "CVE-2026-124249",
+    "CVE-2026-16052",
+    "CVE-2026-19552"
+  ],
+  "unchanged_exact_predicates": [
+    "All remaining APK identities, full per-package architecture map, receiver entrypoint, command and user",
+    "CPython executable, rebuilt shared library, patched modules, socket extension and installed backport manifest bytes",
+    "Scanner primary and supporting ELF locations and classification for each finding"
+  ],
+  "behavior_proof": "The same job built this image and passed all five installed backport, receiver runtime and shutdown tests before the all-severity scan.",
+  "scope": "Rebind the existing four CPython entries to this specific Alpine runtime assembly. The Alpine packages are assessed individually by the scanner.",
+  "new_risk_acceptance": 0
+}
