@@ -20,3 +20,11 @@
 保留 `gpt-6.1-sol`。候选在本次可用样本里输出 Token 较少、时延较低，两者质量判分相同，未达到预先约定的重复质量收益门槛。
 
 诊断、原始配对、传输补测和摘要重测合计预留 82 次文本发送，其中 66 次取得可计价用量，已知费用小计 USD 0.2419134，保守预留 USD 3.098265。另 16 次费用未知，保留在批次账本。对照期间地图、Embedding 和视觉均未真实发送。费用按 2026-12-10 的 Standard 单价估算，付费额度与供应商用量独立记录。 [评测操作方法](../../operations/agent-evaluation.md) · [OpenAI 定价](https://developers.openai.com/api/docs/pricing)
+
+## 发布状态
+
+发布候选源码为 `8470fbdcd57144bdc09730b5df6b05e2df301518`。封装 Agent 复跑 20 个业务案例全过。封装复扫匹配 240 条，其中 10 条阻断，涉及 `glibc` 的 4 个公告（分别命中 `libc6` 和 `libc-bin`）与 `libsqlite3-0` 的 2 个版本归属差异。保持 v0.2.2 为正式版本和本机日常版本。 [封装及复扫](https://github.com/W205614/langchain-trip-planner/actions/runs/48518384118)
+
+`CVE-2026-136270` 已进入 Debian Trixie 的 glibc `2.41-12+deb13u6`。`CVE-2026-146837`、`CVE-2026-146838`、`CVE-2026-145112` 在该版本仍列为易受影响。镜像使用带项目回补的 `2.41-12+deb13u5+trip6`，原生包升级需保持既有回补与运行验证。 [Debian glibc 安全更新](https://security-tracker.debian.org/tracker/CVE-2026-136270) · [146837](https://security-tracker.debian.org/tracker/CVE-2026-146837) · [146838](https://security-tracker.debian.org/tracker/CVE-2026-146838) · [145112](https://security-tracker.debian.org/tracker/CVE-2026-145112)
+
+SQLite 实际安装 `3.54.1-2`。Debian 将此版本在 Forky 标为已修复，但 Grype 的 Trixie 数据仍命中 `CVE-2026-145576` 与 `CVE-2026-145577`。保留扫描原始结果。 [145576](https://security-tracker.debian.org/tracker/CVE-2026-145576) · [145577](https://security-tracker.debian.org/tracker/CVE-2026-145577)
