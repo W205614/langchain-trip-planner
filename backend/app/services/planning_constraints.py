@@ -3,6 +3,7 @@
 Only inter-attraction routes are measured. Meals and buffer are allowances,
 not verified appointments. Missing upstream facts never become zero distances.
 """
+from datetime import datetime
 from itertools import permutations
 from math import isfinite
 import httpx
@@ -21,10 +22,21 @@ def name_key(value):
     return value.strip().casefold()
 
 
-def _sync_day_summary(day, city):
-    names = [attraction.name for attraction in day.attractions]
-    day.theme = f"{city}景点游览" if names else f"{city}行程待调整"
-    day.description = f"本日最终安排：{'、'.join(names)}。" if names else "当前约束下未安排景点，请调整要求后重新核验。"
+def _sync_day_summary(day, city, *, from_timeline=False, attractions_changed=True):
+    if attractions_changed:
+        day.theme = f"{city}景点游览" if day.attractions else f"{city}行程待调整"
+    if from_timeline:
+        items = []
+        for row in day.timeline:
+            if row["kind"] in {"attraction", "meal", "commitment"}:
+                start = datetime.fromisoformat(row["start_at"]).strftime("%H:%M")
+                end = datetime.fromisoformat(row["end_at"]).strftime("%H:%M")
+                items.append(f"{start}–{end} {row['title']}")
+        day.description = (f"时间轴安排：{'，'.join(items)}。" if items
+                           else "当前没有已排入时间轴的游览、用餐或预约活动，请查看行程核验结果。")
+    else:
+        names = [attraction.name for attraction in day.attractions]
+        day.description = f"本日最终安排：{'、'.join(names)}。" if names else "当前约束下未安排景点，请调整要求后重新核验。"
     # Free-form activity suggestions may still refer to removed or moved POIs.
     day.activities = []
 
@@ -302,7 +314,7 @@ def finalize_plan(plan: TripPlan, request: TripRequest, route_planner=None, *, r
     if enhanced:
         from .time_planner import RULE_VERSION, confirmed
         from .route_facts import instant
-        from datetime import datetime, timezone
+        from datetime import timezone
         # The solver deliberately touches only allowed_days. Whole-trip quality
         # must also retain the evidence of every untouched day without rewriting
         # its persisted JSON. Legacy/stale schedules cannot imply feasibility.
@@ -378,11 +390,12 @@ def finalize_plan(plan: TripPlan, request: TripRequest, route_planner=None, *, r
                 continue
             before = original_attractions[day.day_index]
             after = [(a.poi_id, a.name) for a in day.attractions]
-            if before == after:
+            changed = before != after
+            if not enhanced and not changed:
                 continue
-            _sync_day_summary(day, day.city or plan.city)
+            _sync_day_summary(day, day.city or plan.city, from_timeline=enhanced, attractions_changed=changed)
             report["repairs"].append({"day_index": day.day_index,
-                "reason": "summary_synced_to_final_attractions"})
+                "reason": "summary_synced_to_final_timeline" if enhanced else "summary_synced_to_final_attractions"})
             if len(after) < len(before):
                 selected = {identity for identity, _ in after}
                 adjustments.append({"day_index": day.day_index, "before_count": len(before),

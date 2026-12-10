@@ -8,7 +8,7 @@ from app.evals.constraint_benchmark import fixture
 from app.models.planning import AttractionCount, PlanningInput, RevisionScope
 from app.services.time_planner import (ensure_activity_ids, fact_current, solve_day,
     plan_time_windows, protect_revision)
-from app.services.planning_constraints import finalize_plan
+from app.services.planning_constraints import finalize_plan, refresh_saved_quality
 
 
 class Routes:
@@ -45,6 +45,31 @@ def test_known_time_windows_have_a_verifiable_timeline():
     activities=[r for r in timeline if r["kind"]=="attraction"]
     assert all(datetime.fromisoformat(r["end_at"])-datetime.fromisoformat(r["start_at"])==timedelta(hours=1) for r in activities)
     assert report["route_minutes"]==30
+
+
+def test_enhanced_summary_uses_final_schedule_even_when_pois_do_not_change():
+    request, plan = scenario([["A"], ["B"]])
+    edited, untouched = plan.days
+    edited.description = "18:00 测试描述中的晚餐后游览 A。"
+    untouched.description = "第二天的历史摘要。"
+    untouched_before = untouched.model_dump(mode="json", exclude_unset=True)
+
+    quality = finalize_plan(plan, request, Routes(), enhanced=True, allowed_days={0})
+
+    attraction = next(row for row in edited.timeline if row["kind"] == "attraction")
+    assert [visit.name for visit in edited.attractions] == ["A"]
+    assert edited.description == f"时间轴安排：{attraction['start_at'][11:16]}–{attraction['end_at'][11:16]} A。"
+    assert untouched.model_dump(mode="json", exclude_unset=True) == untouched_before
+    assert {"day_index": 0, "reason": "summary_synced_to_final_timeline"} in quality["repairs"]
+
+
+def test_legacy_saved_summary_is_kept_when_quality_is_refreshed():
+    request, plan = scenario([["A"]])
+    plan.days[0].description = "已保存的历史摘要。"
+
+    refresh_saved_quality(plan, request, {})
+
+    assert plan.days[0].description == "已保存的历史摘要。"
 
 
 @pytest.mark.parametrize(("scope", "mode", "count", "expected"), [
