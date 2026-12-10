@@ -52,7 +52,7 @@
     "backend/app/services/execution.py": "6bd95a79c6e4c3a973f3664d1c857dbb094d4f18b1d60e7f96c74ba8d677e0e9",
     "backend/app/services/knowledge_chunks.py": "23c2ab61b08ec3da0bfc2a123e8081cb8dcb9d9a6073a38304e03e880cc272c0",
     "backend/app/services/llm_service.py": "a0ca2ef241a596b56b89c8d42b2be857eabe73f132d6bf020f101154f666f4f4",
-    "backend/app/services/planning_constraints.py": "028014b75cfa48e1d3b8c73d992bad94e32f9a7d009b3099bab0ba7fcd8ec70b",
+    "backend/app/services/planning_constraints.py": "d2ea6277d00017bd0d70f509462843918c509bd04c56e7e63e5dfa768b9cffdf",
     "backend/app/services/planning_semantics.py": "21b402db60d21b69bd6a5c916faad2010acb58fb08e78b4da8dd71acbcf3752e",
     "backend/app/services/plan_quality.py": "0da5d5f2a0637f00f33266fa532e25755b3368a6cebf53fe15cea756a27fe7c5",
     "backend/app/services/poi_photos.py": "48beac5ba80bd0eeba8b156a4b14213f2e86c58cbc2e7b3f3a12043fd6cb3073",
@@ -205,7 +205,7 @@
     "backend/security/cpython-backports/CVE-2026-115791.patch": "2008437c586077ec7c368a499c418bd95c6955520dcfb02899665ad8f4906c58",
     "backend/security/cpython-backports/test.sh": "8f99bff33c08245787e58a9d52b2964c7fb7aee1ff87e275f732617de82af2df",
     "backend/security/native-backports/patches/gcc-125709.patch": "d10dbb37240c47ef5e6d413d622c216608bc18b233392b431e3a77bec9229a21",
-    "docs/evidence/security-v0.2.3/agent-source-review.json": "5868003ebc8ac52245789862e231c6a92aac34d8273f3f0fcbe851c641a229ea"
+    "docs/evidence/security-v0.2.3/agent-source-review.json": "920c44ced06d5287055988c47089c6958bf9c8fbac87c980ef70b711ee79d310"
   },
   "assumptions_tests": [
     "backend/tests/test_chroma_boundary.py::test_embedded_client_overrides_remote_api_and_authorization_environment",
@@ -532,7 +532,7 @@
     "change": "The only lockfile change upgrades filelock. The verified pure-Python wheel adds no runtime dependency. Embedded Chroma and native execution predicates retain the same scope."
   },
   "release_v023_source_binding_review": {
-    "source_revision": "74356b0245e45c1f422c225029b83baf0615046f",
+    "source_revision": "ed7768dbb0fef46b99426baf2234703b2d0c8b15",
     "review_record": "docs/evidence/security-v0.2.3/agent-source-review.json",
     "updated_execution_source_predicates": 0,
     "new_exemptions": 0

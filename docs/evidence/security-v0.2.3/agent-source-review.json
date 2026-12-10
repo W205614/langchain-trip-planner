@@ -1,5 +1,5 @@
 {
-  "source_revision": "74356b0245e45c1f422c225029b83baf0615046f",
+  "source_revision": "ed7768dbb0fef46b99426baf2234703b2d0c8b15",
   "prior_release_revision": "551c39a54045dc312eb6e6e7baf1b119a92e99ca",
   "reviewed_at": "2026-12-10",
   "reviewed_source_sha256": {
@@ -18,18 +18,20 @@
     "backend/app/services/call_budget.py": "83fa01ec8e57b00ab052a602b6737d57858484365da13fa05999ae94435a6e55",
     "backend/app/services/durable_execution.py": "3755e48cc7a719d946e8f967bf95e5b7008497524cae2167dedde08787dfd9d7",
     "backend/app/services/llm_service.py": "a0ca2ef241a596b56b89c8d42b2be857eabe73f132d6bf020f101154f666f4f4",
-    "backend/app/services/planning_constraints.py": "028014b75cfa48e1d3b8c73d992bad94e32f9a7d009b3099bab0ba7fcd8ec70b",
+    "backend/app/services/planning_constraints.py": "d2ea6277d00017bd0d70f509462843918c509bd04c56e7e63e5dfa768b9cffdf",
     "backend/app/services/rag_service.py": "7f23c29188f72d890abc7604b228541d38467ba33d51cd2b387d49e94f252ef9",
     "backend/app/services/time_planner.py": "df256e3eb0e9b1a44ff36f6276fcc88436738f58dce20eede002f75cd680c0c8",
     "backend/evals/agent_cases_v1.json": "ea7a10fbe00e3fd204019f494173a012e3a33155c28eb6d0ad96e677aaae056b",
     "backend/tests/test_agent_benchmark.py": "1b43e26522db2cf5e0c3bb1118b30b0289cd588f7ae99c60d790c733baf07fa4",
     "backend/tests/test_campaign_token_budget.py": "03574df88523099b77a57000718572b7511b8e2d90d8660fec22ff2029294471",
     "backend/tests/test_evaluation_provider_usage.py": "1f74b1b38534ac2c66384dcd95a4f1b2838e2018431dd4120d1224a16ec8dc40",
-    "backend/tests/test_named_poi_preference.py": "9ca2b2779f5f7e629377d6dff94b6ded1ab59a18be0bbabc2ec1c1d6d1637a1f"
+    "backend/tests/test_named_poi_preference.py": "9ca2b2779f5f7e629377d6dff94b6ded1ab59a18be0bbabc2ec1c1d6d1637a1f",
+    "backend/tests/test_time_planner.py": "6a126585360a23642312bd4063482d723e5d310182443e84c3cd6e415c1ce329"
   },
   "reviewed_changes": [
     "Named soft preferences reuse city-scoped POI authorization, capped candidate lookup, and the existing itinerary feasibility and exclusion rules.",
     "Recovery keeps the original timestamp type and separately uses persisted route expiration. Checkpoint compatibility still validates scoped input, policy, provider and expiry.",
+    "Finalized descriptions are assembled from typed schedule items in the generated or revised days. The change does not parse or introduce a new input, fetch remote data, or rewrite preserved days and saved trips.",
     "Provider request statistics are enabled only by operator-supplied paths. Rate data and cost caps are required, persistent reservations precede sends, and absent supplier usage stays unknown.",
     "The stream observer forwards response bytes and records numeric usage and request metadata. Map and embedding calls retain existing destinations, key handling, attempt accounting and main production validation.",
     "The replay command uses explicit synthetic requests and local provider fixtures. Paid comparison admits only the documented OpenAI text endpoint; ordinary service startup never imports or invokes the replay command.",
