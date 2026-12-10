@@ -245,7 +245,8 @@ def finalize_plan(plan: TripPlan, request: TripRequest, route_planner=None, *, r
             removable = [a for a in day.attractions if not (
                 {name_key(a.name), *(name_key(n) for n in a.requested_names)} & required) and a.activity_id not in protected_ids]
             if day_repair and (over_time or over_walk or over_route) and len(day.attractions) > 1 and removable:
-                remove(day, removable[-1], "daily_time_exceeded" if over_time else (
+                remove(day, min(reversed(removable), key=lambda attraction: attraction.priority),
+                       "daily_time_exceeded" if over_time else (
                     "walking_limit_exceeded" if over_walk else "route_duration_exceeded"))
                 continue
             if over_time:

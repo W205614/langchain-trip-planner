@@ -19,7 +19,11 @@ _LLM_MAX_RETRIES = 0
 
 def build_chat_model(*, model, api_key, base_url, timeout, max_tokens, kind,
                      reasoning_effort, temperature=None) -> ChatOpenAI:
+    from ..evals.provider_usage import enabled as evaluation_accounting_enabled
+
     parameters = {"reasoning_effort": reasoning_effort} if model.startswith("gpt-6") else {"temperature": temperature}
+    if evaluation_accounting_enabled():
+        parameters["service_tier"] = "default"
     return ChatOpenAI(
         model=model,
         api_key=api_key or None,

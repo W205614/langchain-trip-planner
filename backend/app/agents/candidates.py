@@ -2,11 +2,12 @@
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 from ..models.schemas import POIInfo, TripRequest, Location
-from ..services.assistant_intent import daily_attraction_target
+from ..services.assistant_intent import daily_attraction_target, named_attraction_preference
+from ..services.attraction_names import normalized_name, resolve_name, valid_attraction
 from ..services.travel_facts import suspected_same_visit
 
 DAILY_CANDIDATES = 4
-GENERATION_POLICY_VERSION = "day-candidates-v3-single-day-count"
+GENERATION_POLICY_VERSION = "day-candidates-v4-named-preference"
 
 
 def day_candidate_limit(request: TripRequest) -> int:
@@ -44,36 +45,51 @@ def independent_candidate_count(pois: list[POIInfo], request: TripRequest) -> in
     return len(independent_candidate_groups(pois, request))
 
 
+def preferred_attraction(request: TripRequest, pois: list[POIInfo]) -> POIInfo | None:
+    name = named_attraction_preference(request.free_text_input)
+    if not name:
+        return None
+    candidates = [poi for poi in pois if valid_attraction(poi, request.city)]
+    match = resolve_name(name, candidates, request.city)
+    if match and not any(normalized_name(excluded, request.city) == normalized_name(name, request.city)
+                         or resolve_name(excluded, candidates, request.city) is match
+                         for excluded in request.constraints.avoid):
+        return match
+    return None
+
+
 def _required(poi, request, fixed_ids, protected_ids):
     return (poi.id in fixed_ids or poi.id in protected_ids or poi.requested_names
             or poi.name.strip().casefold() in {name.strip().casefold() for name in request.constraints.must_visit})
 
 
 def select_day_candidates(pois: list[POIInfo], request: TripRequest, day_index: int,
-                          protected_ids: set[str] | frozenset[str] = frozenset()) -> list[POIInfo]:
+                          protected_ids: set[str] | frozenset[str] = frozenset(), *,
+                          preferred_id: str | None = None) -> list[POIInfo]:
     fixed_ids = {item.get("poi_id") for item in request.planning_input.commitments
                  if item.get("day_index") == day_index
                  and item.get("status") in {None, "confirmed"}}
     unique = list({poi.id: poi for poi in pois if poi.id}.values())
     required = [poi for poi in unique if _required(poi, request, fixed_ids, protected_ids)]
     required_ids = {poi.id for poi in required}
-    optional = [min(group, key=lambda poi: (len(poi.name), unique.index(poi)))
+    optional = [min(group, key=lambda poi: (poi.id != preferred_id, len(poi.name), unique.index(poi)))
                 for group in independent_candidate_groups(unique, request)
                 if not any(poi.id in required_ids for poi in group)]
-    optional.sort(key=lambda poi: unique.index(poi))
+    optional.sort(key=lambda poi: (poi.id != preferred_id, unique.index(poi)))
     # The cap controls discretionary choices; it must not erase a user's hard
     # requirements. Request validation already bounds commitments/must-visits.
     return required + optional[:max(0, day_candidate_limit(request) - len(required))]
 
 
 def split_pois_for_days(pois: list[POIInfo], days: int, *, request: TripRequest | None = None,
-                        hotel_pois: list[POIInfo] | None = None) -> list[list[POIInfo]]:
+                        hotel_pois: list[POIInfo] | None = None,
+                        preferred_id: str | None = None) -> list[list[POIInfo]]:
     pois = list({poi.id: poi for poi in pois if poi.id}.values())
     subsets: list[list[POIInfo]] = [[] for _ in range(days)]
     if not pois:
         return subsets
     if request is not None:
-        return _allocate_for_windows(pois, days, request, hotel_pois or [])
+        return _allocate_for_windows(pois, days, request, hotel_pois or [], preferred_id)
     lon_span = max(p.location.longitude for p in pois) - min(p.location.longitude for p in pois)
     lat_span = max(p.location.latitude for p in pois) - min(p.location.latitude for p in pois)
     pois.sort(key=lambda p: (p.location.longitude, p.location.latitude, p.id) if lon_span >= lat_span
@@ -111,9 +127,9 @@ def restaurants_for_day(restaurants, attractions, request, day_index, hotels=())
     return sorted(restaurants, key=lambda poi: sum(haversine_km(poi, point) for point in points) / len(points))[:8]
 
 
-def _allocate_for_windows(pois, days, request, hotels):
+def _allocate_for_windows(pois, days, request, hotels, preferred_id):
     from ..services.plan_quality import haversine_km
-    from ..services.time_planner import day_time_bounds
+    from ..services.time_planner import day_time_bounds, fact_current
     subsets = [[] for _ in range(days)]
     dates = [(datetime.fromisoformat(request.start_date) + timedelta(days=index)).date().isoformat() for index in range(days)]
     bounds = [day_time_bounds(request, index, date) for index, date in enumerate(dates)]
@@ -123,7 +139,7 @@ def _allocate_for_windows(pois, days, request, hotels):
              and 0 <= item["day_index"] < days}
     required = [poi for poi in pois if _required(poi, request, fixed, frozenset())]
     required_ids = {poi.id for poi in required}
-    optional = [min(group, key=lambda poi: (len(poi.name), pois.index(poi)))
+    optional = [min(group, key=lambda poi: (poi.id != preferred_id, len(poi.name), pois.index(poi)))
                 for group in independent_candidate_groups(pois, request)
                 if not any(poi.id in required_ids for poi in group)]
     for poi in required:
@@ -136,6 +152,17 @@ def _allocate_for_windows(pois, days, request, hotels):
     if optional:
         center = min(optional, key=lambda left: sum(haversine_km(left, right) for right in optional))
         references = [items or [center] for items in references]
+
+    preferred = next((poi for poi in optional if poi.id == preferred_id), None)
+    if preferred:
+        closed_dates = {fact.get("date") for fact in request.planning_input.opening_windows
+                        if fact.get("poi_id") == preferred.id and fact.get("closed") and fact_current(fact)}
+        cap = day_candidate_limit(request)
+        available_days = [i for i in range(days) if dates[i] not in closed_dates and len(subsets[i]) < cap]
+        index = max(available_days, key=lambda i: bounds[i][1] - bounds[i][0], default=None)
+        if index is not None:
+            optional.remove(preferred)
+            subsets[index].append(preferred)
 
     def take(index):
         near = [*references[index], *subsets[index]]

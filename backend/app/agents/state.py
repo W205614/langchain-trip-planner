@@ -6,6 +6,7 @@ class GraphState(TypedDict, total=False):
     """LangGraph 工作流状态"""
     request: TripRequest               # 用户旅行请求
     attraction_pois: List[POIInfo]     # 景点搜索结果
+    preferred_poi_id: str | None       # 当天可信的点名软偏好
     weather_info: List[WeatherInfo]    # 天气信息
     weather_notice: str                # 天气预报覆盖范围说明
     hotel_pois: List[POIInfo]          # 酒店搜索结果

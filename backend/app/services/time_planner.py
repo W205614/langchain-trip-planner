@@ -1032,8 +1032,8 @@ def plan_time_windows(plan: TripPlan, request: TripRequest, route_planner=None, 
         if cached_day and not cache.get("_expired_route_facts") and (not saved_expiry or route_instant(saved_expiry) > now):
             from ..models.schemas import DayPlan
             restored=DayPlan.model_validate(cached_day["day"])
-            expiry=getattr(restored,"route_fact_expires_at",None)
-            try:route_fresh=bool(expiry and route_current({"observed_at":getattr(restored,"route_fact_observed_at",None),"expires_at":expiry}))
+            route_expiry=getattr(restored,"route_fact_expires_at",None)
+            try:route_fresh=bool(route_expiry and route_current({"observed_at":getattr(restored,"route_fact_observed_at",None),"expires_at":route_expiry}))
             except (ValueError,TypeError):route_fresh=False
             if route_fresh and restored.feasibility.get("status") in {"feasible","unverified"} and restored.timeline and not any(gap.startswith("route_") for gap in restored.feasibility.get("unknown",[])):
                 buffer_gaps=_transport_buffer_gaps(restored.timeline,request.planning_input)

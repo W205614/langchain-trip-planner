@@ -110,17 +110,15 @@ class _OpenAICompatEmbeddings(LangChainEmbeddings):
         import asyncio
         import httpx
         from anyio.from_thread import start_blocking_portal
+        from .call_budget import async_hooks
         seconds = budget(timeout_seconds)
         async def request():
-            async with asyncio.timeout(seconds), httpx.AsyncClient(timeout=seconds, follow_redirects=False) as client:
-                from .call_budget import reserve, text_token_reservation
-                receipt=reserve("embedding",reserved_tokens=text_token_reservation(texts))
+            async with asyncio.timeout(seconds), httpx.AsyncClient(timeout=seconds, follow_redirects=False,
+                    event_hooks=async_hooks("embedding")) as client:
                 response = await client.post(self.base_url + "/embeddings",
                     headers={"Authorization": "Bearer " + self.api_key},
                     json={"model": self.model, "input": texts, "encoding_format": "float", "dimensions": self.dimensions})
                 response.raise_for_status()
-                from .durable_execution import report_outbound_usage
-                report_outbound_usage(receipt,response.json().get("usage"))
                 data = sorted(response.json()["data"], key=lambda row: row["index"])
                 if [row["index"] for row in data] != list(range(len(texts))):
                     raise ValueError("Embedding response does not match inputs")

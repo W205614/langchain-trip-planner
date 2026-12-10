@@ -9,6 +9,7 @@ import threading
 import time
 from contextlib import asynccontextmanager
 from contextlib import contextmanager
+from contextvars import copy_context
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from queue import Queue, Empty
@@ -396,7 +397,7 @@ def _execute(body: Execution | ExecutionV2, request: Request):
                 (time.perf_counter() - work_started) * 1000,
             )
 
-    worker = threading.Thread(target=work, daemon=True, name=f"agent-{identity}")
+    worker = threading.Thread(target=copy_context().run, args=(work,), daemon=True, name=f"agent-{identity}")
     try:
         worker.start()
     except Exception:

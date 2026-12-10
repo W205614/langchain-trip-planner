@@ -1,0 +1,38 @@
+{
+  "version": "travel-agent-v1",
+  "clock": "2026-12-10T00:00:00+00:00",
+  "dates": ["2026-12-10", "2026-12-11"],
+  "map": {
+    "杭州": {"origin": [120.13, 30.24], "attractions": [["hz-forest", "森林公园-亲水平台"], ["hz-museum", "浙江自然博物馆"], ["hz-temple", "净慈寺"], ["hz-lake", "岳王庙"], ["hz-garden", "植物园"], ["hz-hupao", "虎跑公园"]]},
+    "北京": {"origin": [116.39, 39.90], "attractions": [["bj-museum", "首都博物馆"], ["bj-forbidden", "故宫博物院"], ["bj-garden", "景山公园"], ["bj-library", "国家图书馆"], ["bj-zoo", "北京动物园"], ["bj-wall", "八达岭长城"]]},
+    "上海": {"origin": [121.47, 31.23], "attractions": [["sh-museum", "上海博物馆"], ["sh-garden", "大宁公园"], ["sh-theatre", "上海大剧院"], ["sh-history", "上海市历史博物馆"], ["sh-art", "中华艺术宫"]]}
+  },
+  "evidence": {
+    "address": {"source": "馆藏资料·到访指南", "page": 1, "source_tier": "official", "content": "首都博物馆地址是北京市西城区复兴门外大街16号。"},
+    "transport": {"source": "景区资料·到访指南", "page": 2, "source_tier": "official", "content": "虎跑公园访客可在公交虎跑站下车。"},
+    "tickets": {"source": "活动资料·票务说明", "page": 3, "source_tier": "reviewed", "content": "活动不收门票，但入场需要预约。"},
+    "expired": {"source": "旧版开放公告", "page": 4, "source_tier": "official", "content": "展馆周一开放。", "expires_at": "2026-12-09T00:00:00+00:00"}
+  },
+  "cases": [
+    {"id":"single-preferred","split":"paired","operation":"plan","city":"杭州","prompt":"优先去虎跑公园，只安排一个景点。","count":1,"expected":{"preferred":["hz-hupao"],"count":1}},
+    {"id":"single-required-avoid","split":"paired","operation":"plan","city":"北京","must":["故宫博物院"],"avoid":["八达岭长城"],"expected":{"required":["bj-forbidden"],"forbidden":["bj-wall"]}},
+    {"id":"single-narrow-window","split":"paired","operation":"plan","city":"北京","window":["13:00","16:00"],"count":1,"expected":{"window":["13:00","16:00"],"count":1}},
+    {"id":"single-rain","split":"paired","operation":"plan","city":"杭州","weather":"中雨","must":["浙江自然博物馆"],"expected":{"required":["hz-museum"],"weather":"中雨"}},
+    {"id":"two-days-distinct","split":"paired","operation":"plan","city":"北京","days":2,"count":1,"expected":{"count":1,"distinct":true}},
+    {"id":"two-cities","split":"paired","operation":"plan","city":"北京","second_city":"上海","days":2,"count":1,"expected":{"cities":["北京","上海"],"count":1}},
+    {"id":"revision-protect-other-day","split":"paired","operation":"revision","city":"北京","days":2,"instruction":"只改第1天的游览安排，保留第2天。","expected":{"unchanged_day":1}},
+    {"id":"revision-reduction","split":"paired","operation":"revision","city":"北京","days":2,"instruction":"第1天减少一个景点，保留第2天。","expected":{"unchanged_day":1,"reduced_day":0}},
+    {"id":"research-address","split":"paired","operation":"research","city":"北京","query":"首都博物馆的地址是什么？","evidence":["address"],"expected":{"fact":"北京市西城区复兴门外大街16号","evidence":"address","answer_status":"supported_excerpt_answer"}},
+    {"id":"research-transport","split":"paired","operation":"research","city":"杭州","query":"去虎跑公园公交在哪站下车？","evidence":["transport"],"expected":{"fact":"公交虎跑站","evidence":"transport","answer_status":"supported_excerpt_answer"}},
+    {"id":"research-ticket-qualifier","split":"paired","operation":"research","city":"北京","query":"活动需要买票或预约吗？","evidence":["tickets"],"expected":{"fact":"活动不收门票，但入场需要预约","evidence":"tickets","answer_status":"supported_excerpt_answer"}},
+    {"id":"research-no-evidence","split":"paired","operation":"research","city":"杭州","query":"西湖这个周末开放吗，是否预约？","evidence":[],"expected":{"answer_status":"insufficient_evidence","generation_calls":0}},
+    {"id":"constraint-conflict","split":"offline","operation":"plan","city":"北京","count":1,"must":["故宫博物院","首都博物馆"],"expected":{"outcome":"draft","issue":"ATTRACTION_COUNT_CONFLICT"}},
+    {"id":"route-missing","split":"offline","operation":"plan","city":"北京","route_failure":"all","must":["故宫博物院","首都博物馆"],"expected":{"issue":"ROUTE_UNAVAILABLE","unverified_route":true}},
+    {"id":"route-interrupt-resume","split":"offline","operation":"recovery","city":"北京","must":["故宫博物院","首都博物馆"],"expected":{"draft_reused":true,"recovered":true}},
+    {"id":"old-execution-replay","split":"offline","operation":"duplicate","city":"北京","count":1,"expected":{"duplicate_status":409}},
+    {"id":"research-expired","split":"offline","operation":"research","city":"北京","query":"展馆周一开放吗？","evidence":["expired"],"expected":{"answer_status":"insufficient_evidence","generation_calls":0}},
+    {"id":"research-wrong-citation","split":"offline","operation":"research","city":"北京","query":"首都博物馆的地址是什么？","evidence":["address"],"model_response":"首都博物馆地址是北京市西城区复兴门外大街16号。[2]","expected":{"answer_status":"extractive_fallback","support_issue":"INVALID_CITATION"}},
+    {"id":"research-empty-content","split":"offline","operation":"research","city":"北京","query":"首都博物馆的地址是什么？","evidence":["address"],"model_response":"","expected":{"answer_status":"extractive_fallback","support_issue":"EMPTY_MODEL_ANSWER"}},
+    {"id":"execution-service-identity","split":"offline","operation":"authorization","city":"北京","expected":{"unauthorized_status":401}}
+  ]
+}

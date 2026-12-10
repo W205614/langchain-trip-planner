@@ -1,13 +1,13 @@
 # 应用镜像与源码材料
 
-三个应用镜像的命名空间为 `ghcr.io/w205614/langchain-trip-planner-{agent,backend,frontend}`，平台 `linux/amd64`。v0.2.2 的制品、镜像清单和校验值见 [v0.2.2 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.2)。PostgreSQL、Prometheus、Alertmanager、告警接收器和可选 Caddy 作为配套组件单独构建。
+三个应用镜像的命名空间为 `ghcr.io/w205614/langchain-trip-planner-{agent,backend,frontend}`，平台 `linux/amd64`。v0.2.3 的制品、镜像清单和校验值见 [v0.2.3 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.3)。PostgreSQL、Prometheus、Alertmanager、告警接收器和可选 Caddy 作为配套组件单独构建。
 
 ## 首次使用镜像
 
 获取对应 Tag 的源码，按该版本 README 准备模型、高德服务端配置并首次生成 `deploy/runtime/`。应用镜像不包含配置、账号、数据库、上传或向量索引。在项目根目录 `.env` 显式设置对应的 `TRIP_VERSION`，并按需填写浏览器地图 Key：
 
 ```dotenv
-TRIP_VERSION=v0.2.2
+TRIP_VERSION=v0.2.3
 AMAP_WEB_JS_KEY=替换为自己的高德Web端JS_API_Key
 ```
 
@@ -48,6 +48,10 @@ glibc、libstdc++ 和 util-linux 的项目修改见源码包 `project/backend/se
 5. 按公开发布范围设置新建 GHCR 包可见性，匿名拉取并核对 registry 摘要和许可入口；完成实际使用者验收后更新本机日常环境。
 
 Packages 列表读取、指定版本读取、推送及公开可见性分别验收。403 或列表为空不能代替这些结果。发布后的事实和限制写入该批次交付记录，历史失败日志保留。
+
+## v0.2.3 升级
+
+本版沿用 Flyway V23。已有 v0.2.2 单机部署先验证恢复点，再在原 Compose 中按本版摘要替换变化的应用组件，沿用原持久卷与配置。按[单机运行手册](single-host.md#现有七服务部署操作)两阶段启动，检查原行程读回、评测涉及的生成与问答及监控抓取。用量口径和评测命令见 [Agent 评测](agent-evaluation.md)。完整新装按[首次使用镜像](#首次使用镜像)操作。
 
 ## v0.2.2 升级
 

@@ -64,6 +64,25 @@ def attraction_reduction(content: str) -> int | None:
     return _number(raw)
 
 
+def named_attraction_preference(content: str | None) -> str | None:
+    """Recognize one explicitly preferred name; the map provider resolves its identity."""
+    clauses = re.split(r"[，,。；;！？!?\n]", content or "")
+    names = set()
+    for clause in clauses:
+        match = re.fullmatch(r'(?:希望|想|有时间(?:的话)?)?\s*(?:优先|首选)\s*'
+                             r'(?:(?:去|游览|参观|安排)\s*)?[“「《"]?([\w·\-（）() ]{2,64})[”」》"]?',
+                             clause.strip())
+        if match:
+            names.add(match.group(1).strip())
+    if len(names) != 1:
+        return None
+    name = names.pop()
+    if len(name) < 2 or re.search(r"或者|以及|附近|周边|而不是", name):
+        return None
+    exclusion = r'(?:但(?:是)?)?\s*(?:不去|不想|不要|避开|别)\s*(?:去|游览|参观|安排)?\s*[“「《"]?'
+    return None if any(re.fullmatch(exclusion + re.escape(name) + r'[”」》"]?', c.strip()) for c in clauses) else name
+
+
 def _day_index(text: str) -> int | None:
     match = re.search(r"第\s*([0-9]{1,2}|[一二三四五六七八九十]{1,3})\s*天", text)
     if not match:

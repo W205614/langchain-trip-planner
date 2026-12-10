@@ -5,7 +5,9 @@ pre-send reservation may overcount, which is safer than exceeding the limit.
 """
 import os
 import json
+import logging
 import sqlite3
+from contextlib import contextmanager
 from pathlib import Path
 from ..core.exceptions import BizException
 
@@ -42,27 +44,24 @@ def reserve(kind: str, *, reserved_tokens: int | None = None, map_protocol: str 
     return receipt
 
 
-def text_token_reservation(texts) -> int:
-    """UTF-8 bytes overcount ordinary BPE input; reserve message overhead too."""
-    if not isinstance(texts,(str,list,tuple)):
-        raise CallBudgetExceeded("Cannot bound embedding input before sending")
-    return len(json.dumps(texts,ensure_ascii=False,separators=(",", ":")).encode("utf-8")) + 4096
-
-
 def request_token_reservation(request, kind: str) -> int:
     """Reserve actual serialized input plus a declared output bound, never actual billing."""
+    return sum(_request_token_bounds(request, kind))
+
+
+def _request_token_bounds(request, kind):
     if kind=="amap":
-        return 0
+        return 0, 0
     try:
         content=request.content
         body=json.loads(content)
         if not isinstance(body,dict):raise ValueError()
-        if kind=="embedding":return len(content)+4096
+        if kind=="embedding":return len(content)+4096, 0
         maximum=body.get("max_completion_tokens",body.get("max_tokens",body.get("max_output_tokens")))
         count=body.get("n",1)
         if type(maximum) is not int or not 1<=maximum<=200000 or type(count) is not int or not 1<=count<=16:
             raise ValueError()
-        return len(content)+4096+maximum*count
+        return len(content)+4096, maximum*count
     except Exception as exc:
         raise CallBudgetExceeded("Model request has no safe input/output token bound; send stopped") from exc
 
@@ -73,22 +72,80 @@ def hooks(kind: str):
 
 def _report_response(response):
     receipt=response.request.extensions.get("trip.reservation")
-    if receipt and response.is_success and "application/json" in response.headers.get("content-type",""):
-        from .durable_execution import report_outbound_usage
+    audit = response.request.extensions.get("trip.eval_usage")
+    content_type = response.headers.get("content-type", "")
+    if audit and response.is_success and "text/event-stream" in content_type:
+        from ..evals.provider_stream import CompletionEvents, ObservedStream
+        status_code = response.status_code
+        request_id = response.headers.get("x-request-id")
+        response.stream = ObservedStream(response.stream, CompletionEvents(audit.started),
+            lambda events: _record_stream(audit, receipt, status_code, request_id, events))
+    elif (receipt or audit) and response.is_success and "application/json" in content_type:
         response.read()
-        report_outbound_usage(receipt,response.json().get("usage"))
+        _record_json(audit, receipt, response)
+    elif audit:
+        _record_eval(audit, status="response_without_usage" if response.is_success else "http_error",
+                     http_status=response.status_code, provider_request_id=response.headers.get("x-request-id"))
+
+
+def _record_eval(audit, **details):
+    from ..evals.provider_usage import complete
+    try:
+        complete(audit, **details)
+    except sqlite3.Error:
+        # The pre-send row remains unknown. Do not turn an accounting write
+        # failure into a provider retry or a discarded business response.
+        logging.getLogger(__name__).warning("Evaluation usage completion failed; reservation retained")
+
+
+def _record_json(audit, receipt, response):
+    from .durable_execution import report_outbound_usage
+    try:
+        data = response.json()
+    except ValueError:
+        data = None
+    usage = data.get("usage") if isinstance(data, dict) else None
+    if audit:
+        model = data.get("model") if isinstance(data, dict) else None
+        _record_eval(audit, status="completed" if isinstance(usage, dict) else "response_without_usage",
+                     http_status=response.status_code, provider_request_id=response.headers.get("x-request-id"),
+                     model=model if isinstance(model, str) else None, usage=usage)
+    report_outbound_usage(receipt, usage)
+
+
+def _record_stream(audit, receipt, status_code, request_id, events):
+    from .durable_execution import report_outbound_usage
+    status = "completed" if events.usage is not None else "response_without_usage"
+    _record_eval(audit, status=status if events.done else "stream_incomplete", http_status=status_code,
+                 provider_request_id=request_id, model=events.model,
+                 usage=events.usage, ttft=events.ttft)
+    report_outbound_usage(receipt, events.usage)
 
 
 def _reserve_request(request,kind):
+    from ..evals import provider_usage
     try:
-        tokens=request_token_reservation(request,kind)
+        input_bound, output_bound = _request_token_bounds(request,kind)
+        tokens = input_bound + output_bound
     except CallBudgetExceeded:
-        if os.getenv("FINAL_RUN_ID") or os.getenv("FINAL_ACCEPTANCE_RUN_ID") or os.getenv("ACCEPTANCE_BUDGET_FILE"):
+        if provider_usage.enabled() or os.getenv("FINAL_RUN_ID") or os.getenv("FINAL_ACCEPTANCE_RUN_ID") or os.getenv("ACCEPTANCE_BUDGET_FILE"):
             raise
         # Preserve ordinary compatibility. A campaign known only to Java still
         # rejects this missing bound before any provider send.
         tokens=None
-    request.extensions["trip.reservation"]=reserve(kind,reserved_tokens=tokens)
+    receipt = reserve(kind,reserved_tokens=tokens)
+    request.extensions["trip.reservation"] = receipt
+    if provider_usage.enabled():
+        payload = json.loads(request.content)
+        model = payload.get("model")
+        if payload.get("service_tier") not in {None, "default"} or payload.get("prompt_cache_retention") is not None:
+            raise CallBudgetExceeded("Evaluation requires the frozen standard service and cache rates")
+        request.extensions["trip.eval_usage"] = provider_usage.reserve(kind,
+            model=model if isinstance(model, str) else None, input_bound=input_bound, output_bound=output_bound,
+            operation="embeddings" if kind == "embedding" else "chat_completions",
+            java_request_key=receipt.get("request_key") if receipt else None)
+        # Preserve parseable raw SSE at the transport boundary.
+        request.headers["Accept-Encoding"] = "identity"
 
 
 def async_hooks(kind: str):
@@ -96,9 +153,39 @@ def async_hooks(kind: str):
         await request.aread()
         _reserve_request(request,kind)
     async def after_response(response):
-        receipt=response.request.extensions.get("trip.reservation")
-        if receipt and response.is_success and "application/json" in response.headers.get("content-type",""):
-            from .durable_execution import report_outbound_usage
+        import asyncio
+        receipt = response.request.extensions.get("trip.reservation")
+        audit = response.request.extensions.get("trip.eval_usage")
+        content_type = response.headers.get("content-type", "")
+        if audit and response.is_success and "text/event-stream" in content_type:
+            from ..evals.provider_stream import CompletionEvents, ObservedAsyncStream
+            status_code = response.status_code
+            request_id = response.headers.get("x-request-id")
+
+            async def finish(events):
+                await asyncio.to_thread(_record_stream, audit, receipt, status_code, request_id, events)
+
+            response.stream = ObservedAsyncStream(response.stream, CompletionEvents(audit.started), finish)
+        elif (receipt or audit) and response.is_success and "application/json" in content_type:
             await response.aread()
-            report_outbound_usage(receipt,response.json().get("usage"))
+            await asyncio.to_thread(_record_json, audit, receipt, response)
+        elif audit:
+            _report_response(response)
     return {"request": [before_send],"response":[after_response]}
+
+
+@contextmanager
+def amap_request(operation, *, map_protocol="rest"):
+    from ..evals import provider_usage
+    receipt = reserve("amap", map_protocol=map_protocol)
+    audit = provider_usage.reserve("amap", model=None, input_bound=None, output_bound=None,
+        operation=operation, java_request_key=receipt.get("request_key") if receipt else None)
+    try:
+        yield
+    except Exception:
+        if audit:
+            _record_eval(audit, status="map_error")
+        raise
+    else:
+        if audit:
+            _record_eval(audit, status="completed")

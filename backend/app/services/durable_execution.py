@@ -148,6 +148,11 @@ def checkpoint_compatible(stage, saved, current):
         return True
     if not isinstance(saved,dict) or not isinstance(current,dict):
         return False
+    if current.get("generation") == "day-candidates-v4-named-preference":
+        # Named POI discovery changes the attraction snapshot and downstream choices only.
+        raw_facts = stage == "routes" or stage.startswith(("hotels:", "restaurants:", "weather:"))
+        prior = {**current, "generation": "day-candidates-v3-single-day-count"}
+        return raw_facts and checkpoint_compatible(stage, saved, prior)
     if current.get("rules") == "time-windows-v12-fact-recovery":
         if stage.startswith("schedule"):
             return False

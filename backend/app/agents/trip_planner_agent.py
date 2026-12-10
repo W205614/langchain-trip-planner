@@ -35,7 +35,7 @@ logger = logging.getLogger(__name__)
 
 # 单日只需选择 2-3 个景点。候选、酒店和 RAG 上下文均限制在足以
 # 做出选择的范围，避免无意义地放大全部 prompt 与首 Token 等待时间。
-from .candidates import day_candidate_limit, restaurants_for_day, select_day_candidates, split_pois_for_days
+from .candidates import day_candidate_limit, preferred_attraction, restaurants_for_day, select_day_candidates, split_pois_for_days
 _MAX_DAILY_HOTEL_CANDIDATES = 2
 _DAY_RAG_TOP_K = 2
 _DAY_RAG_MAX_CHUNK_CHARS = 600
@@ -123,8 +123,10 @@ class MultiAgentTripPlanner(TravelDataNodes):
 
             # 景点按天均分, 每天只从自己的子集选, 保证并行时不重复
             all_pois = state.get("attraction_pois", [])
+            preferred = preferred_attraction(request, all_pois)
+            preferred_id = preferred.id if preferred else None
             subsets = self._split_pois_for_days(all_pois, request.travel_days, request=request,
-                                               hotel_pois=state.get("hotel_pois", []))
+                                               hotel_pois=state.get("hotel_pois", []), preferred_id=preferred_id)
             # Geographic allocation is subordinate to date-specific reservations.
             for commitment in request.planning_input.commitments:
                 index = commitment.get("day_index")
@@ -136,7 +138,8 @@ class MultiAgentTripPlanner(TravelDataNodes):
                         subset[:] = [p for p in subset if p.id != reserved.id]
                     subsets[index].insert(0, reserved)
 
-            subsets = [select_day_candidates(pois, request, i) for i, pois in enumerate(subsets)]
+            subsets = [select_day_candidates(pois, request, i, preferred_id=preferred_id)
+                       for i, pois in enumerate(subsets)]
             restaurants = [restaurants_for_day(state.get("restaurant_pois", []), pois, request, index,
                                                state.get("hotel_pois", [])) for index, pois in enumerate(subsets)]
 
@@ -156,6 +159,8 @@ class MultiAgentTripPlanner(TravelDataNodes):
                               f"本日明确数量目标为{target}个独立景点。" if target is not None
                               else "从本日候选中选择时间允许的独立景点，不将同一景区内部点重复计数。")
                 sub = subsets[i]
+                preference_text = (f"时间允许时优先选择 poi_id={preferred_id}，并遵守必去、避开与预约要求。"
+                                   if any(p.id == preferred_id for p in sub) else "")
                 sub_text = "\n".join(
                     f"{j + 1}. poi_id={p.id} | {p.name} | {p.address or ''} | "
                     f"{p.location.longitude},{p.location.latitude}"
@@ -171,6 +176,7 @@ class MultiAgentTripPlanner(TravelDataNodes):
                     f"请生成第 {i + 1} 天的行程 (日期 {current_date}, 天序号 day_index={i})。\n"
                     f"{count_text}优先选择候选中靠前的紧凑安排；数量不足或时间不允许时不要编造、强塞或缩短真实交通，应明确说明。"
                     f"必去与已确认预约不得因数量省略；时间冲突交由后续求解明确报告。"
+                    f"{preference_text}"
                     f"仅安排与本日时间有交集的餐次：{','.join(sorted(expected_meal_types(request, i, current_date))) or '无'}；显式用餐窗口必须保留。"
                     f"给出行程概述 description。\n"
                     f"只输出这一天的一个 JSON 对象。"
@@ -199,7 +205,8 @@ class MultiAgentTripPlanner(TravelDataNodes):
                         (start + timedelta(days=i)).strftime("%Y-%m-%d"),
                         request,
                         # 将当天候选集一并传入校验与兜底，避免模型跨天复用 POI。
-                        {**state, "attraction_pois": subsets[i] if i < len(subsets) else [], "restaurant_pois": restaurants[i]},
+                        {**state, "attraction_pois": subsets[i], "restaurant_pois": restaurants[i],
+                         "preferred_poi_id": preferred_id},
                     ): i
                     for i in range(request.travel_days)
                 }
@@ -591,7 +598,15 @@ class MultiAgentTripPlanner(TravelDataNodes):
                     description="按必去要求安排，请结合开放与预约情况确认游览时间。"))
                 selected.add(poi.id)
         by_id = {p.id: p for p in pois}
+        preferred_id = (state or {}).get("preferred_poi_id")
+        preferred = by_id.get(preferred_id)
+        if preferred and preferred.id not in selected:
+            day.attractions.append(Attraction(poi_id=preferred.id, name=preferred.name,
+                address=preferred.address, location=preferred.location, visit_duration=120,
+                description="按你的偏好优先考虑，请结合开放与预约情况确认。"))
         for attraction in day.attractions:
+            if attraction.poi_id == preferred_id:
+                attraction.priority = 100
             poi = by_id.get(attraction.poi_id)
             if poi:
                 attraction.requested_names = poi.requested_names

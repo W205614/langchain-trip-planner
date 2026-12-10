@@ -14,12 +14,13 @@ import httpx
 
 from ..models.schemas import TripRequest, WeatherInfo
 from .state import GraphState
+from ..services.assistant_intent import named_attraction_preference
 from ..services.amap_mcp_client import AmapMCPError
 from ..services.attraction_names import valid_attraction
 from ..services.durable_execution import checkpoint_node
 from ..services.call_budget import CallBudgetExceeded
 from ..services.execution import remaining
-from .candidates import day_candidate_limit, independent_candidate_count
+from .candidates import day_candidate_limit, independent_candidate_count, preferred_attraction
 
 logger = logging.getLogger(__name__)
 
@@ -91,8 +92,11 @@ class TravelDataNodes:
                 logger.warning(f"   ⚠️ 知识库景点补充失败(不影响主流程): {e}")
 
             must_visit = list(request.constraints.must_visit)
+            preferred_name = named_attraction_preference(request.free_text_input)
             known_names = {p.name for p in pois if p.name}
             lookup_names = list(dict.fromkeys([
+                *([preferred_name] if preferred_name and name_key(preferred_name) not in avoided
+                  and preferred_name != keywords and preferred_attraction(request, pois) is None else []),
                 *[name for name in knowledge_names if not any(name in known for known in known_names)],
                 *must_visit,
             ]))
@@ -110,6 +114,11 @@ class TravelDataNodes:
                             raise
                         except Exception:
                             logger.warning("指定景点查询失败 name=%s", futures[future])
+
+            preferred = preferred_attraction(request, [*pois, *attraction_candidates(lookups.get(preferred_name, []))])
+            if preferred and preferred.id not in {p.id for p in pois}:
+                pois.append(preferred)
+                known_names.add(preferred.name)
 
             for name in knowledge_names:
                 if any(name in known for known in known_names):

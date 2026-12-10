@@ -2,7 +2,7 @@
 
 import logging
 from .execution import remaining
-from .call_budget import reserve
+from .call_budget import amap_request
 from .route_facts import observation
 import time
 from copy import deepcopy
@@ -77,14 +77,14 @@ class AmapService:
                         raise TimeoutError("Task deadline exceeded")
                     time.sleep(wait)
                 self._last_requests[path] = time.monotonic()
-            reserve("amap")
-            timeout = remaining(10)
-            if path.startswith("/v3/direction/"):
-                from .route_facts import note_route_dispatch
-                note_route_dispatch()
-            resp = self.client.get(f"{AMAP_BASE_URL}{path}", params=request_params, timeout=timeout)
-            resp.raise_for_status()
-            data = resp.json()
+            with amap_request(path):
+                timeout = remaining(10)
+                if path.startswith("/v3/direction/"):
+                    from .route_facts import note_route_dispatch
+                    note_route_dispatch()
+                resp = self.client.get(f"{AMAP_BASE_URL}{path}", params=request_params, timeout=timeout)
+                resp.raise_for_status()
+                data = resp.json()
             if data.get("status") == "1":
                 return data
             if attempt == 0 and data.get("info") == "CUQPS_HAS_EXCEEDED_THE_LIMIT":

@@ -8,8 +8,8 @@ from app.services import call_budget, durable_execution
 def test_serialized_model_request_reserves_conservative_input_and_declared_output():
     request=httpx.Request("POST","https://offline.invalid/chat/completions",json={"messages":[{"role":"user","content":"中文旅行资料"}],"max_tokens":100,"n":2})
     assert call_budget.request_token_reservation(request,"text")==len(request.content)+4096+200
-    estimate=call_budget.text_token_reservation(["中文", "资料"])
-    assert estimate>=len("中文资料".encode("utf-8"))+4096
+    embedding=httpx.Request("POST","https://offline.invalid/embeddings",json={"input":["中文", "资料"]})
+    assert call_budget.request_token_reservation(embedding,"embedding")==len(embedding.content)+4096
 
 
 @pytest.mark.parametrize("body",[{"messages":[]},{"max_tokens":-1},{"max_tokens":True},{"max_tokens":10,"n":100}])
