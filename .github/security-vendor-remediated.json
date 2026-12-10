@@ -4,7 +4,7 @@
   "reviewed_on": "2026-11-12",
   "scope": "ACTIVE CI-selected source-and-artifact-bound assessment. Existing197 records retain exact vulnerability identity, classification, native/package/file and execution constraints. The e817 typed-budget source delta and75 precise application LF bindings were reviewed separately; a new actual image must still satisfy every predicate and all-severity scanner. Not risk acceptance or artifact-pass evidence. Exact OpenSSL u3-to-trip1 backport is bound to five upstream fixes, all three installed package revisions and actual ELF/runtime evidence; the original vulnerable releases remain blocking. Normal-use98e32a0 source delta and actual candidate native bytes re-reviewed; two unfixed libc advisories have four exact package/execution-path assessments, never source-fixed labels.",
   "source_bindings": {
-    "backend/scripts/install_runtime_security_patches.py": "c83930f98669256d499a8b21ee29e301bc799567873c7483ab3b99bfebd0dc76",
+    "backend/scripts/install_runtime_security_patches.py": "d9fc448b740caf773d0d53d892676dc6fb01d854a1258a8d907966a49f8d6d86",
     "backend/security/native-backports/glibc-compatibility.sha256": "e2c55bf85d261ae51cf7403eec5d052c9244bae25ad538f33d78761380fa7ed8",
     "backend/security/native-backports/patches/glibc-146837.patch": "f77e52cbe5c2f1834c79df7cf978ad5817114e3423ac24d343810d39ff6a2f8c",
     "backend/security/native-backports/patches/glibc-146838.patch": "31779e6ceb1cb94fc4a142d05bf80e50a970c158f8a2edef200303eb6d881e66",

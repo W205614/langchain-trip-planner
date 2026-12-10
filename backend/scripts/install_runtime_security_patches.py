@@ -75,7 +75,7 @@ def apply(lock_path):
                 if not any(Path(member.name).name == entry['soname'] and member.issym() for member in files):
                     raise RuntimeError('Library does not preserve reviewed SONAME: ' + name)
             archives.append(archive)
-        options = ('--no-download', '--no-install-recommends', '--no-remove', 'install')
+        options = ('--no-install-recommends', '--no-remove', 'install')
         simulation = run('apt-get', '--simulate', *options, *archives)
         print(simulation, flush=True)
         validate_simulation(simulation, set(packages))
