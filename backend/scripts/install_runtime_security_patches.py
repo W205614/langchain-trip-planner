@@ -11,6 +11,7 @@ import io
 import json
 import os
 from pathlib import Path
+import pwd
 import re
 import subprocess
 import sys
@@ -55,7 +56,7 @@ def apply(lock_path):
             raise RuntimeError('Base package changed; re-evaluate the patch instead of forcing a downgrade: ' + name)
     packages = lock['packages']
     with tempfile.TemporaryDirectory(prefix='trip-security-libraries-') as folder:
-        os.chmod(folder, 0o755)
+        os.chown(folder, pwd.getpwnam('_apt').pw_uid, -1)
         archives = []
         for name, entry in packages.items():
             # A moving suite index can drop the reviewed version while Debian
