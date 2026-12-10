@@ -23,8 +23,6 @@
 
 ## 发布状态
 
-发布候选源码为 `8470fbdcd57144bdc09730b5df6b05e2df301518`。封装 Agent 复跑 20 个业务案例全过。封装复扫匹配 240 条，其中 10 条阻断，涉及 `glibc` 的 4 个公告（分别命中 `libc6` 和 `libc-bin`）与 `libsqlite3-0` 的 2 个版本归属差异。保持 v0.2.2 为正式版本和本机日常版本。 [封装及复扫](https://github.com/W205614/langchain-trip-planner/actions/runs/48518384118)
+早期封装候选 `8470fbd` 通过 20 个离线案例，镜像复扫有 10 条阻断。修复后的 `f78e1a6` 通过普通 CI 4/4 和安全门禁 14/14，Agent 的 224 条原始匹配及告警接收器的 9 条原始匹配均为 0 阻断、0 未修风险接受。 [早期封装复扫](https://github.com/W205614/langchain-trip-planner/actions/runs/48518384118) · [修复 CI](https://github.com/W205614/langchain-trip-planner/actions/runs/48536294489) · [修复安全门禁](https://github.com/W205614/langchain-trip-planner/actions/runs/48536294511)
 
-`CVE-2026-136270` 已进入 Debian Trixie 的 glibc `2.41-12+deb13u6`。`CVE-2026-146837`、`CVE-2026-146838`、`CVE-2026-145112` 在该版本仍列为易受影响。镜像使用带项目回补的 `2.41-12+deb13u5+trip6`，原生包升级需保持既有回补与运行验证。 [Debian glibc 安全更新](https://security-tracker.debian.org/tracker/CVE-2026-136270) · [146837](https://security-tracker.debian.org/tracker/CVE-2026-146837) · [146838](https://security-tracker.debian.org/tracker/CVE-2026-146838) · [145112](https://security-tracker.debian.org/tracker/CVE-2026-145112)
-
-SQLite 实际安装 `3.54.1-2`。Debian 将此版本在 Forky 标为已修复，但 Grype 的 Trixie 数据仍命中 `CVE-2026-145576` 与 `CVE-2026-145577`。保留扫描原始结果。 [145576](https://security-tracker.debian.org/tracker/CVE-2026-145576) · [145577](https://security-tracker.debian.org/tracker/CVE-2026-145577)
+Agent 使用 Debian Trixie `2.41-12+deb13u6` 加项目补丁和硬化，继续保留 SQLite `3.54.1-2` 的精确归档。POSIX regex 的 `CVE-2026-145112` 判定仅覆盖默认 Agent 执行路径，Debian 仍将 glibc 包标记为受影响。 [镜像评估](../security-v0.2.3/agent-glibc-runtime-review.json) · [SQLite 归属复核](../security-v0.2.3/sqlite-package-review.json) · [v0.2.3 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.3)

@@ -1,13 +1,13 @@
 # 应用镜像与源码材料
 
-三个应用镜像的命名空间为 `ghcr.io/w205614/langchain-trip-planner-{agent,backend,frontend}`，平台 `linux/amd64`。v0.2.2 的制品、镜像清单和校验值见 [v0.2.2 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.2)。PostgreSQL、Prometheus、Alertmanager、告警接收器和可选 Caddy 作为配套组件单独构建。
+三个应用镜像的命名空间为 `ghcr.io/w205614/langchain-trip-planner-{agent,backend,frontend}`，平台 `linux/amd64`。v0.2.3 的制品、镜像清单和校验值见 [v0.2.3 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.3)。PostgreSQL、Prometheus、Alertmanager、告警接收器和可选 Caddy 作为配套组件单独构建。
 
 ## 首次使用镜像
 
 获取对应 Tag 的源码，按该版本 README 准备模型、高德服务端配置并首次生成 `deploy/runtime/`。应用镜像不包含配置、账号、数据库、上传或向量索引。在项目根目录 `.env` 显式设置对应的 `TRIP_VERSION`，并按需填写浏览器地图 Key：
 
 ```dotenv
-TRIP_VERSION=v0.2.2
+TRIP_VERSION=v0.2.3
 AMAP_WEB_JS_KEY=替换为自己的高德Web端JS_API_Key
 ```
 
@@ -23,7 +23,7 @@ docker compose @imageCompose pull backend agent frontend
 docker compose @imageCompose up -d --no-build --wait
 ```
 
-这组命令用于全新四服务安装。先执行 `build postgres` 准备数据库镜像，再用 `up --no-build` 启动已发布的应用镜像。已有七服务环境继续使用原 Compose、挂载和私有配置，按[对应版本的升级说明](#v022-升级)选择需要替换的组件。
+这组命令用于全新四服务安装。先执行 `build postgres` 准备数据库镜像，再用 `up --no-build` 启动已发布的应用镜像。已有七服务环境继续使用原 Compose、挂载和私有配置，按[对应版本的升级说明](#v023-升级)选择需要替换的组件。
 
 ## 许可、来源和替换
 
@@ -49,9 +49,9 @@ glibc、libstdc++ 和 util-linux 的项目修改见源码包 `project/backend/se
 
 Packages 列表读取、指定版本读取、推送及公开可见性分别验收。403 或列表为空不能代替这些结果。发布后的事实和限制写入该批次交付记录，历史失败日志保留。
 
-## v0.2.3 候选
+## v0.2.3 升级
 
-评测和业务变更已在源码分支交付。候选镜像复扫结果见[发布状态](../evidence/agent-evaluation-v0.2.3/report.md#发布状态)，当前安装和升级使用 v0.2.2。
+本版更新 Agent 的应用代码和原生运行库，数据库沿用 Flyway V23。已有七服务环境先验证恢复点，再从 [v0.2.3 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.3) 获取 Agent 的 Registry 摘要，切换原 Compose 中的 Agent 引用。现有后端、前端和配套服务继续使用原摘要，保留用户数据、挂载和配置。按[单机运行手册](single-host.md#现有七服务部署操作)启动并验证。全新安装按上文取得三个应用镜像。
 
 ## v0.2.2 升级
 

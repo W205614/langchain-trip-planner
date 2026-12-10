@@ -4,7 +4,7 @@
 
 模型负责整理草案，本地求解器核对时间窗口；营业、预约、路线端点等事实无法核实时保留“待核验”，不会把估算自动当作已确认安排。项目按个人单机使用维护，不提供真实预订或支付。
 
-当前正式版本：[**v0.2.2 Release**](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.2)、[三个公开容器包](https://github.com/W205614?tab=packages&repo_name=langchain-trip-planner)和[镜像分发手册](docs/operations/container-distribution.md)。
+当前正式版本：[**v0.2.3 Release**](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.3) · [容器包](https://github.com/W205614?tab=packages&repo_name=langchain-trip-planner) · [镜像分发手册](docs/operations/container-distribution.md)。镜像、附件及发布状态以 Release 页面为准。
 
 ## 可以做什么
 
@@ -16,12 +16,12 @@
 | 使用旅行资料 | 上传资料、审核事实、攻略问答和可选 RAG；Chroma/关键词召回在本地，向量与图文解析依赖外部模型 |
 | 管理个人数据 | 账号与权限、配额、反馈、数据导出及注销；邮件、S3、公网 HTTPS 需另配相应外部服务 |
 
-## 待发布的 v0.2.3 变更
+## v0.2.3 更新
 
 - 行程生成会优先考虑用户明确点名且可行的景点。停业、时间冲突与明确避开约束继续参与核验。
 - [Agent 评测](docs/operations/agent-evaluation.md)覆盖行程、改排、恢复与攻略问答，可在固定地图与检索数据下对照不同模型，并按供应商用量核算估计费用。
 - 数据库继续使用 Flyway V23。
-- 当前封装镜像复扫未通过，发布状态见[评测与发布记录](docs/evidence/agent-evaluation-v0.2.3/report.md#发布状态)。
+- 更新 Agent 的 Debian 安全基线，以固定归档校验并安装所需运行库。参见[评测与发布记录](docs/evidence/agent-evaluation-v0.2.3/report.md#发布状态)。
 
 ## v0.2.2 更新
 
@@ -114,7 +114,7 @@ Java 管理账号、行程、任务、权限和持久化；Agent 处理规划、
 
 ## 选择启动方式
 
-以下命令在项目根目录使用 **PowerShell** 执行，面向**全新四服务安装**。已有七服务环境请查看[日常启动方式](docs/operations/single-host.md#现有七服务部署操作)和 [v0.2.2 升级步骤](docs/operations/container-distribution.md#v022-升级)。
+以下命令在项目根目录使用 **PowerShell** 执行，面向**全新四服务安装**。已有七服务环境请查看[日常启动方式](docs/operations/single-host.md#现有七服务部署操作)和 [v0.2.3 升级步骤](docs/operations/container-distribution.md#v023-升级)。
 
 | 路线 | 使用场景 | 实际构建范围 |
 | --- | --- | --- |
@@ -129,7 +129,7 @@ Java 管理账号、行程、任务、权限和持久化；Agent 处理规划、
 预构建镜像请使用同版本的源码和部署配置。基于其他提交构建时，请在该提交的检出目录中执行源码路线，并用该提交的 SHA 设置 `BUILD_REVISION`。
 
 ```powershell
-git clone --branch v0.2.2 https://github.com/W205614/langchain-trip-planner.git
+git clone --branch v0.2.3 https://github.com/W205614/langchain-trip-planner.git
 cd langchain-trip-planner
 Copy-Item backend/.env.example backend/.env
 Copy-Item frontend/.env.example frontend/.env
@@ -171,7 +171,7 @@ sudo install -d -m 0750 -o 1000 -g 1000 backend/data/chroma backend/data/agent-r
 在项目根新建 `.env`；已有文件只补充所需项，不覆盖其他配置：
 
 ```dotenv
-TRIP_VERSION=v0.2.2
+TRIP_VERSION=v0.2.3
 APP_PORT=8380
 AMAP_WEB_JS_KEY=
 ```
@@ -232,7 +232,7 @@ docker compose @imageCompose stop
 
 修改源码后，可按贡献指南启动独立的数据库和离线验证栈，检查创建、调整和刷新行程等流程。真实模型和高德联调需要单独配置。输入、事实或有效期变化后需要重新核验。
 
-当前镜像的源码提交、摘要、许可材料和校验值见 [v0.2.2 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.2)。
+当前镜像的源码提交、摘要、许可材料和校验值见 [v0.2.3 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.3)。
 
 - [贡献与按改动选择测试](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [安全复核规则](docs/operations/security-review-policy.md)
 - [时间规划与恢复](docs/operations/final-planning.md) · [事实与费用工作台](docs/operations/trip-operations.md) · [高德 MCP](docs/amap-mcp.md)
