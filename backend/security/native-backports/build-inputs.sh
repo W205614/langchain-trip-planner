@@ -32,7 +32,9 @@ cd "$source_cache"
 # APT indexes can drop a superseded source version while the pool still has its
 # original files. The checked-in digest remains the source identity.
 while read -r digest name; do
+    pool=https://deb.debian.org/debian/pool/main
     case "$name" in
+        glibc_2.41-12+deb13u6.*) pool=https://deb.debian.org/debian-security/pool/updates/main; component=g/glibc ;;
         glibc_*) component=g/glibc ;;
         gcc-14_*) component=g/gcc-14 ;;
         util-linux_*) component=u/util-linux ;;
@@ -40,7 +42,7 @@ while read -r digest name; do
     esac
     if ! printf '%s  %s\n' "$digest" "$name" | sha256sum -c --status; then
         curl --fail --silent --show-error --retry 3 --connect-timeout 15 \
-            --output "$name" "https://deb.debian.org/debian/pool/main/$component/$name"
+            --output "$name" "$pool/$component/$name"
     fi
 done < /patches/sources.sha256
 sha256sum -c /patches/sources.sha256
@@ -50,7 +52,7 @@ if [ "$source_cache" != /build ]; then
     done < /patches/sources.sha256
 fi
 cd /build
-dpkg-source -x glibc_2.41-12+deb13u5.dsc
+dpkg-source -x glibc_2.41-12+deb13u6.dsc
 dpkg-source -x gcc-14_14.2.0-19.dsc
 dpkg-source -x util-linux_2.41.5-0+deb13u1.dsc
 cd /build/gcc-14-14.2.0

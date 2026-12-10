@@ -33,17 +33,19 @@ regression or ABI comparison fails the build.
 | CVE-2026-3184 | [util-linux 8b29aeb](https://github.com/util-linux/util-linux/commit/8b29aeb081e297e48c4c1ac53d88ae07e1331984); the build requires the compiled `login` to pass its original FQDN to a test-only PAM observer |
 | GCC PR127666 / CVE-2026-115456 | [GCC 14 official announcement](https://gcc.gnu.org/pipermail/libstdc%2B%2B-cvs/2026q4/045443.html), 0a038d4, with the same guard-page program against the original and rebuilt shared library. The CVE-to-PR association is inferred from the identical non-NUL floating-point defect in [the CNA report](https://access.redhat.com/security/cve/CVE-2026-115456), which does not publish that cross-reference. |
 
-The glibc and util-linux patch orders are explicit in `glibc-patches.txt` and
+The glibc and util-linux patch orders are explicit in `build-glibc.sh` and
 `util-linux-patches.txt`. Two util-linux patches
 from the 2.41.6 release are already present in Debian's stable source package and
 are not applied twice. The cgroup-FD closure and correct symlink flag are later
 official stable-branch fixes; 2.41.6 alone is insufficient for this build.
 
-Debian `deb13u5` supplies the ORIGIN normalization fix, the resolver
-assertions, and the leading-guard allocator used by its loader tests. The
+Debian `deb13u6` supplies the ORIGIN normalization fix, the resolver
+assertions, the leading-guard allocator used by its loader tests, and the
+previous gettext, conversion and glob backports. It also fixes
+CVE-2026-136270. The
 build runs those tests directly and verifies the separate boundary fixture
 against `glibc-tests.sha256`. Each native build verifies its corresponding
-patch manifest (`glibc-build.sha256`, `libstdcxx-patches.sha256`, or
+patch manifest (`glibc-compatibility.sha256`, `libstdcxx-patches.sha256`, or
 `util-linux-patches.sha256`).
 
 The ordinary backport build finishes in `glibc-compiled`. The application uses
@@ -72,27 +74,15 @@ for those exact runtime-package findings, rather than an assertion that replacin
 wheels are not rebuilt by this process. An ELF string/symbol inventory is only
 supplementary evidence and cannot prove absence of all inlined template code.
 
-As of 2026-10-31, Debian still reports CVE-2026-84243 as unfixed. This is a local
-source backport of the reviewed upstream submission, not a claim of an official
-Debian security release. The original native library fails four traversal cases;
-the patched build must pass the same upstream test, including ordinary translation
-and valid-entry fallback. Its exact installed ELF bytes and reviewed glibc package
-revision are required by the security assessment; the older unpatched image remains blocked
-for this advisory. The raw High findings remain in scanner output.
+The historical glibc patches record which fixes were formerly applied on
+`deb13u5`. The Debian security source now supplies those repairs for
+CVE-2026-84243, CVE-2026-121758, CVE-2026-124024, CVE-2026-121757 and
+CVE-2026-126765. [Debian security bulletin](https://security-tracker.debian.org/tracker/DSA-6693-1)
 
-The hardened glibc build adds the production hunk from the upstream
-ISO-2022-CN-EXT decoder fix. The source patch is pinned and applied with zero
-fuzz. The runtime check round-trips valid text through the installed
-converter. [CVE-2026-121758 upstream commit](https://sourceware.org/git/?p=glibc.git;a=commit;h=170ee485fa89b95c3bb7d5606c9812c6c100c9be)
-
-The glibc build checks the remaining input length before an IBM1390/IBM1399
-combining-character lookup and advances the CP949 decoder only after a
-successful conversion. A failed glob prefix allocation leaves the array owned
-by its caller so it can free the whole result safely.
-[IBM1390/IBM1399 patch](https://sourceware.org/pipermail/libc-alpha/2026-November/182107.html) ·
-[Pointer arithmetic correction](https://sourceware.org/pipermail/libc-alpha/2026-November/182116.html) ·
-[CP949 advisory](https://security-tracker.debian.org/tracker/CVE-2026-121757) ·
-[Glob patch](https://sourceware.org/pipermail/libc-alpha/2026-November/182067.html)
+The downstream `catopen` patch validates locale components used in the catalog
+search path and retains explicit catalog paths. The upstream charmap patch
+corrects the CP1255 and CP1258 locale source data. The image builds and ships
+C.UTF-8 as its only generated locale. [Upstream charmap fix](https://sourceware.org/pipermail/glibc-cvs/2026q4/091987.html)
 
 The current custom glibc `+trip6`, libstdc++ `+trip3` and util-linux `+trip2`
 revisions preserve package-manager ownership and

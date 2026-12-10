@@ -24,13 +24,13 @@ RUN --mount=type=cache,id=trip-agent-trixie-archives,target=/var/cache/apt/archi
 RUN --mount=type=cache,id=trip-native-sources,target=/native-source-cache \
     bash /patches/build-inputs.sh --sources-only /native-source-cache
 FROM native-build-inputs AS glibc-compiled
-COPY security/native-backports/build-glibc.sh security/native-backports/glibc-patches.txt security/native-backports/glibc-build.sha256 /patches/
-COPY security/native-backports/patches/glibc-*.patch /patches/patches/
+COPY security/native-backports/build-glibc.sh security/native-backports/glibc-compatibility.sha256 /patches/
+COPY security/native-backports/patches/glibc-14683[78].patch /patches/patches/
 RUN bash /patches/build-glibc.sh
 
 FROM native-build-inputs AS glibc-hardened-compiled
-COPY security/native-backports/build-glibc.sh security/native-backports/glibc-patches.txt security/native-backports/glibc-build.sha256 /patches/
-COPY security/native-backports/patches/glibc-*.patch /patches/patches/
+COPY security/native-backports/build-glibc.sh security/native-backports/glibc-compatibility.sha256 /patches/
+COPY security/native-backports/patches/glibc-14683[78].patch /patches/patches/
 COPY security/glibc-hardening/tls-guard.patch security/glibc-hardening/stack-randomization.patch security/glibc-hardening/arena-randomization.patch security/glibc-hardening/hardening-patches.sha256 /hardening/
 RUN bash /patches/build-glibc.sh --hardening
 

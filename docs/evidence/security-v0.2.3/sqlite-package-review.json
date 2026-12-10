@@ -1,0 +1,48 @@
+{
+  "reviewed_on": "2026-12-10",
+  "sealed_scan": {
+    "workflow_run": "https://github.com/W205614/langchain-trip-planner/actions/runs/48518384118",
+    "artifact_id": 16390474082,
+    "image_id": "sha256:7b393a3c83422011fd7510b1926ddb2f9ffe28ff1cf5a9cf568861f39025e644",
+    "scanner": "Grype 0.121.0",
+    "namespace": "debian:distro:debian:13",
+    "findings": {
+      "CVE-2026-145576": {
+        "severity": "Medium",
+        "fix_state": "wont-fix"
+      },
+      "CVE-2026-145577": {
+        "severity": "Low",
+        "fix_state": "wont-fix"
+      }
+    }
+  },
+  "installed_package": {
+    "name": "libsqlite3-0",
+    "source_package": "sqlite3",
+    "version": "3.54.1-2",
+    "architecture": "amd64",
+    "distribution": "Debian 13 Trixie",
+    "lock": "backend/runtime-security-packages.json",
+    "debian_pool_url": "https://deb.debian.org/debian/pool/main/s/sqlite3/libsqlite3-0_3.54.1-2_amd64.deb",
+    "download_sha256": "7789bf0b2338b781de388d83d7c473f9386c9ef638af110b5c1b3d1debb36f00",
+    "installed_elf_path": "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1",
+    "installed_elf_sha256": "225ceb839db2c1dd484cfcaa5ef9fbdd429eb1d5f1e0c39fbd50150bca5fc7bc",
+    "verification": "The downloaded archive matched the existing lock SHA-256 and its control metadata matched the image package. The archive ELF bytes matched the stopped candidate inventory. The build installer authenticates the APT archive and verifies the locked package hash before installation."
+  },
+  "debian_tracker": {
+    "CVE-2026-145576": {
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-145576",
+      "unstable_fixed_version": "3.53.2-1",
+      "forky_3.54.1-2": "fixed",
+      "trixie_3.46.1-7+deb13u2": "vulnerable"
+    },
+    "CVE-2026-145577": {
+      "url": "https://security-tracker.debian.org/tracker/CVE-2026-145577",
+      "unstable_fixed_version": "3.54.1-1",
+      "forky_3.54.1-2": "fixed",
+      "trixie_3.46.1-7+deb13u2": "vulnerable"
+    }
+  },
+  "conclusion": "Grype matched the Trixie advisory namespace for the Debian 13 image. Its runtime contains the exact separately pinned SQLite build that Debian lists as fixed for both CVEs in Forky."
+}

@@ -4,6 +4,10 @@
   "reviewed_on": "2026-11-12",
   "scope": "ACTIVE CI-selected source-and-artifact-bound assessment. Existing197 records retain exact vulnerability identity, classification, native/package/file and execution constraints. The e817 typed-budget source delta and75 precise application LF bindings were reviewed separately; a new actual image must still satisfy every predicate and all-severity scanner. Not risk acceptance or artifact-pass evidence. Exact OpenSSL u3-to-trip1 backport is bound to five upstream fixes, all three installed package revisions and actual ELF/runtime evidence; the original vulnerable releases remain blocking. Normal-use98e32a0 source delta and actual candidate native bytes re-reviewed; two unfixed libc advisories have four exact package/execution-path assessments, never source-fixed labels.",
   "source_bindings": {
+    "backend/security/native-backports/glibc-compatibility.sha256": "e2c55bf85d261ae51cf7403eec5d052c9244bae25ad538f33d78761380fa7ed8",
+    "backend/security/native-backports/patches/glibc-146837.patch": "f77e52cbe5c2f1834c79df7cf978ad5817114e3423ac24d343810d39ff6a2f8c",
+    "backend/security/native-backports/patches/glibc-146838.patch": "31779e6ceb1cb94fc4a142d05bf80e50a970c158f8a2edef200303eb6d881e66",
+    "docs/evidence/security-v0.2.3/sqlite-package-review.json": "e8921894e7167e302002cb81bc33176b9b2e24f798f2349ea28132306ac81f52",
     "backend/app/config.py": "b9b67109a6d153bb618433a2876050ff2adee12df94500b8ca621d6b93ca140e",
     "backend/app/__init__.py": "69609b3057e1fe0a6d4984ad8f2f75236e8fc3195f6f81c03455019743bcf1d8",
     "backend/app/agents/candidates.py": "3730ded5d40d9a9719c53373021a561e6c28525fddd181828318531d55bc3e53",
@@ -63,9 +67,9 @@
     "backend/app/services/time_planner.py": "df256e3eb0e9b1a44ff36f6276fcc88436738f58dce20eede002f75cd680c0c8",
     "backend/app/services/travel_facts.py": "3737af75556438efd900dac9d859f794adb58fd0b66ccea1a6f6e76ca5678b4f",
     "backend/app/services/__init__.py": "94339787272cfe40a2821c9839506698136d95861fc221d9213ff73e96963e3b",
-    "backend/Dockerfile": "5bab993fbf724dd484a67d264860c676f3d899ee1585d9c64a6370497277ac99",
+    "backend/Dockerfile": "7da32da972fb216ce106bae9c82d57a6c9d539eb05a58fcb9d9dfabb16db4ca0",
     "backend/scripts/restrict_runtime_tools.py": "81a7c044062c51dafe3bf5862df253d395f54a39692c8d43387e91f340290858",
-    "backend/runtime-security-packages.json": "efabd087454f8a68e3ffdfa6dd7d73617b57cebcae66bdee52fab076c83778f8",
+    "backend/runtime-security-packages.json": "1aff71f53e7f063c697c9ea2df22ba0f4959f567fa660b6ff7a88ab7da8e54f1",
     "backend/requirements.lock": "455787e6321280ed722ab57e43e02a2d0872628e7f6e8a9c10fe99cab0adb864",
     "docker-compose.yml": "01d11ab050ad3ceba8ac1d45d51a0e38465eb82c069d80ba15ac1718b5c061e4",
     "docker-compose.production.yml": "ea35fb4cf8c54a86bb7f24519955f1c30ae2dbd3b07897b11bcb1ebefbbaa8cf",
@@ -73,8 +77,8 @@
     "business-backend/src/main/java/com/tripplanner/domain/UploadStorage.java": "cb2fd92ae5537d7d6e41250abd79bbe1f3475a9377959b4d518eb515dac355dc",
     "tools/image_policy.py": "df499b62da0d070ca5a80a601bc7c8ba7fc10edb1f16d81b25e78b00f1ac171d",
     "tools/security_gate.py": "f1371df349536ecb32e973556e45197141ccfe2096f9dd8c2a58e710da5253df",
-    "backend/security/native-backports/build-glibc.sh": "4df02e4e43eef6ce215e98a3d5af75a9664f5e7bbf981635acacf4c5f51858fe",
-    "backend/security/native-backports/build-inputs.sh": "a7ca43030e68c824ca948a5a2f70ba2392beaf802229cb29b12f9fa68b07b898",
+    "backend/security/native-backports/build-glibc.sh": "516cee3b15baf7acf848ffbefde606cbf912c1360d38dd89d802a0a7b9a2a4a1",
+    "backend/security/native-backports/build-inputs.sh": "7b3b62cdc3b2e8aa0bfe4ff8367a51d76912d14811948b7e42990d712d184658",
     "backend/security/native-backports/build-libstdcxx.sh": "91a56c9b9c4ec3bf8ecb3d7c10c859f74d3b1aa42c4422753807a07e808fc54d",
     "backend/security/native-backports/build-util-linux.sh": "f5c695b3053b705694121ead80c4b0ad6eb92dc3ba17358ed3cbbfd3068b628a",
     "backend/security/native-backports/check-glibc.sh": "26e0e6f35eb9ad432bb1685477a35d807f05728d26bfc060d9ffec69de480ed3",
@@ -87,8 +91,8 @@
     "backend/security/native-backports/login-pam-rhost-regression.c": "feca29f1a8cdc47b57c6539ee7d8b2228bc82294992187071a44f9d1cfcca603",
     "backend/security/native-backports/openat2-regression.c": "6608bb633528a28231797b6dac171cceaa6df08e3e58f7f4d689bae955a337d7",
     "backend/security/native-backports/patches.sha256": "66b589722d4e97f307999f84e51a21732d6b907aa217c9fd080aa0f5b5a00bfb",
-    "backend/security/native-backports/README.md": "bf02997e0b254d5c51e57fce578d812e9e37ef4e1d7099872ed6c38f48d53fd3",
-    "backend/security/native-backports/sources.sha256": "f5caf636a21c42f9a82a4c24eeef27f549758ffa5917246f794731a2b3296e31",
+    "backend/security/native-backports/README.md": "c437f5e7aaa22b7c8fa8353068b97e0e419dcf8d3398ac18007f1c84dc235912",
+    "backend/security/native-backports/sources.sha256": "4782cf38b014b2ee9549fde5788b0ecc3647e341f52090e435e701f9d75aab6e",
     "backend/security/native-backports/util-linux-patches.sha256": "4b3f70cb42f5495ecdcea144c1ec68d3cb08defac5080c4309bb87bf0bd29da6",
     "backend/security/native-backports/util-linux-patches.txt": "adae2b22b165cac74ae9292d21b0cfc8105d6f7a591da728fc052e0eafe487b6",
     "backend/security/native-backports/patches/gcc-102010.patch": "6bd11207cafce8e595a83726936f5ecc29906fa2e8426076b91a46813997327c",
@@ -232,7 +236,7 @@
     "backend/security/openssl-backport/patches/0014-CVE-2026-121481.patch": "ed0fa7446a2304e5cee5ca7d0ba469d51fc6582f6557c9994ef8c6ffdf544cff",
     "docs/evidence/security-20261121/agent-openssl-trip3-manifest.json": "ad2705fa012e9a4a5a63425b3b6e30fd4d0cd4cfaa0993b13295c436802c054f",
     "backend/security/native-backports/patches/gcc-125709.patch": "d10dbb37240c47ef5e6d413d622c216608bc18b233392b431e3a77bec9229a21",
-    "backend/tests/test_runtime_security_backports.py": "05f206fbe2fc4f15aa12d608916bb6d258148fed82ae81a5d0dfa3ec6d807006",
+    "backend/tests/test_runtime_security_backports.py": "1bc44c3ac5b2d004dfac8cdeb0858666e7ad8fb956a0e6d8d8a7504adbfe18a1",
     "docs/evidence/security-20261121/agent-libstdcxx-trip3.json": "3155962212913806ac22ddb8966af1648963ca1021c77b13fab19871cb54b927",
     "docs/evidence/security-20261122/agent-native-rebuild.json": "efb5b366d80b2c509d697bcfc6ce3d141bcf2da9c9fcecae893ce2acab8606f1",
     "backend/security/openssl-backport/patches/0015-CVE-2026-107494.patch": "a05fc5e9ce9745344c5d39af0e121ee67c627114ca631d5c92e467c13317bd30",
@@ -252,6 +256,32 @@
     "docs/evidence/security-v0.2.3/agent-source-review.json": "ea3853a4f3865deeca734b6fdf7e14a8b9b0027c773c02a0c7a30eee02413afa"
   },
   "assessments": [
+    {
+      "distribution": "debian",
+      "release": "13",
+      "artifact_type": "deb",
+      "artifact_versions": {
+        "libsqlite3-0": "3.54.1-2"
+      },
+      "requires_dpkg": {
+        "libsqlite3-0": "3.54.1-2"
+      },
+      "requires_architecture": "amd64",
+      "ids": [
+        "CVE-2026-145576",
+        "CVE-2026-145577"
+      ],
+      "classification": "fixed_by_pinned_security_upgrade",
+      "reason": "Debian lists SQLite 3.54.1-2 as fixed for both advisories in Forky. The official pinned package and the installed ELF match byte for byte despite the Debian 13 scanner namespace.",
+      "references": [
+        "https://security-tracker.debian.org/tracker/CVE-2026-145576",
+        "https://security-tracker.debian.org/tracker/CVE-2026-145577"
+      ],
+      "review_record": "docs/evidence/security-v0.2.3/sqlite-package-review.json",
+      "file_sha256": {
+        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "225ceb839db2c1dd484cfcaa5ef9fbdd429eb1d5f1e0c39fbd50150bca5fc7bc"
+      }
+    },
     {
       "distribution": "debian",
       "release": "13",

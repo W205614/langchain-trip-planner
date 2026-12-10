@@ -1,0 +1,14 @@
+--- a/catgets/catgets.c
++++ b/catgets/catgets.c
+@@ -44,8 +44,9 @@
+ 	/* Use the LANG environment variable.  */
+ 	env_var = getenv ("LANG");
+ 
+-      if (env_var == NULL || *env_var == '\0'
+-	  || (__libc_enable_secure && strchr (env_var, '/') != NULL))
++      /* Locale substitutions are components of a catalog search path.  */
++      if (env_var == NULL || *env_var == '\0' || env_var[0] == '.'
++	  || strchr (env_var, '/') != NULL || strstr (env_var, "..") != NULL)
+ 	env_var = "C";
+ 
+       nlspath = getenv ("NLSPATH");
