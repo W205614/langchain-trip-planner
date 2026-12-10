@@ -6,6 +6,7 @@
   "assessment_kind": "contextual_not_affected_not_upstream_fixed",
   "application": "ACTIVE explicitly selected embedded-only Chroma assessment. Four original upstream-not-fixed execution-path records remain unchanged; e817 typed-budget source propagation has been re-reviewed. No Chroma HTTP server, tenant API, remote embedding loader or SimpleRBAC path is enabled. New actual image validation remains separate.",
   "source_bindings": {
+    "backend/scripts/install_runtime_security_patches.py": "c83930f98669256d499a8b21ee29e301bc799567873c7483ab3b99bfebd0dc76",
     "backend/security/native-backports/glibc-compatibility.sha256": "e2c55bf85d261ae51cf7403eec5d052c9244bae25ad538f33d78761380fa7ed8",
     "backend/security/native-backports/patches/glibc-146837.patch": "f77e52cbe5c2f1834c79df7cf978ad5817114e3423ac24d343810d39ff6a2f8c",
     "backend/security/native-backports/patches/glibc-146838.patch": "31779e6ceb1cb94fc4a142d05bf80e50a970c158f8a2edef200303eb6d881e66",
@@ -70,7 +71,7 @@
     "backend/app/services/__init__.py": "94339787272cfe40a2821c9839506698136d95861fc221d9213ff73e96963e3b",
     "backend/Dockerfile": "7da32da972fb216ce106bae9c82d57a6c9d539eb05a58fcb9d9dfabb16db4ca0",
     "backend/scripts/restrict_runtime_tools.py": "81a7c044062c51dafe3bf5862df253d395f54a39692c8d43387e91f340290858",
-    "backend/runtime-security-packages.json": "1aff71f53e7f063c697c9ea2df22ba0f4959f567fa660b6ff7a88ab7da8e54f1",
+    "backend/runtime-security-packages.json": "ab5c05631208592ba2d1d61666429c17bad35417abec32c4e2705bcd607cba4d",
     "backend/requirements.lock": "455787e6321280ed722ab57e43e02a2d0872628e7f6e8a9c10fe99cab0adb864",
     "docker-compose.yml": "01d11ab050ad3ceba8ac1d45d51a0e38465eb82c069d80ba15ac1718b5c061e4",
     "docker-compose.production.yml": "ea35fb4cf8c54a86bb7f24519955f1c30ae2dbd3b07897b11bcb1ebefbbaa8cf",
