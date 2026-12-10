@@ -31,4 +31,6 @@ python -m app.evals.agent_benchmark --mode paired --output ../evidence/model-pai
 - 账本发送前记录保守额度，供应商响应后记录实际 Token 与可获得的计费明细。请求数、Token 和估算费用分别列出。部分用量缺失时同时报告覆盖率、已知费用小计和缺失请求，单任务完整费用标为未知。推理 Token 采用供应商输出计量，缓存命中按供应商单价核算。
 - 发布前结合真实配对结果与小样本上限评估质量、费用和延迟。保存机器可读报告及验收摘要。报告使用合成或公开材料，日志和证据按项目既有凭据处理约定留存。
 
+[v0.2.3 实测与逐题用量](../evidence/agent-evaluation-v0.2.3/report.md)
+
 [OpenAI 价格说明](https://developers.openai.com/api/docs/pricing)
