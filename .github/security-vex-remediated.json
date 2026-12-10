@@ -6,7 +6,7 @@
   "assessment_kind": "contextual_not_affected_not_upstream_fixed",
   "application": "ACTIVE explicitly selected embedded-only Chroma assessment. Four original upstream-not-fixed execution-path records remain unchanged; e817 typed-budget source propagation has been re-reviewed. No Chroma HTTP server, tenant API, remote embedding loader or SimpleRBAC path is enabled. New actual image validation remains separate.",
   "source_bindings": {
-    "backend/scripts/install_runtime_security_patches.py": "1e611d72dde816815ca3ab98a5ac356883742a28eea7c373d13dbc9294a1559a",
+    "backend/scripts/install_runtime_security_patches.py": "1678ba540869c1ebb041f51af6f0b93d1b3cbe5e7444b3802260c1ed937a6011",
     "backend/security/native-backports/glibc-compatibility.sha256": "e2c55bf85d261ae51cf7403eec5d052c9244bae25ad538f33d78761380fa7ed8",
     "backend/security/native-backports/patches/glibc-146837.patch": "f77e52cbe5c2f1834c79df7cf978ad5817114e3423ac24d343810d39ff6a2f8c",
     "backend/security/native-backports/patches/glibc-146838.patch": "31779e6ceb1cb94fc4a142d05bf80e50a970c158f8a2edef200303eb6d881e66",
