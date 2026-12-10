@@ -1,0 +1,1384 @@
+{
+  "reviewed_on": "2026-12-10",
+  "reviewed_source_revision": "b089d3538b3706e76e2f8193bc14eee5f0d3eb44",
+  "local_linux_amd64_image_id": "sha256:e08f2713a8b9bc06ff0f5c0adcd1e1084e9edcd24c6a412e3c895c2dd565a0a0",
+  "raw_grype_json_sha256": "1d8e63c4acc6a9168bb48ebf19c2f6237f8c0ec09e1430c1a4d943b2868aa11e",
+  "scanner": {
+    "version": "0.121.0",
+    "database_built": "2026-12-10T06:26:23Z",
+    "database_sha256": "802da4e27959be6148a6a74a39e21c20661cc05d83be2547617027b7164377ac",
+    "raw_matches": 243,
+    "blocking_after_exact_replay": 0,
+    "accepted_unfixed_risk": 0,
+    "classifications": {
+      "embedded_chroma_context": 4,
+      "fixed_by_pinned_security_upgrade": 46,
+      "fixed_by_distribution_backport": 48,
+      "not_affected_component_absent": 118,
+      "not_affected_execution_path": 17,
+      "not_affected_build_configuration": 10
+    }
+  },
+  "debian_security_source": {
+    "revision": "2.41-12+deb13u6",
+    "upstream_release": "https://security-tracker.debian.org/tracker/DSA-6693-1",
+    "security_inrelease_sha256": "1ae86abe6b5f32c593952a12bae0a5079dd625cdc8810a05946f03d0b0b1afc4",
+    "authenticated_sources_xz_sha256": "2d59299407a92d09f124e98a8f59e13aec309948ab6c091893be41fe9c26a69a",
+    "signed_index_keys": [
+      "05AB90340C0C5E797F44A8C8254CF3B5AEC0A8F0",
+      "5E04A1E3223A19A20706E20F9904613D4CCE68C6"
+    ],
+    "installed_packages": {
+      "libc6": "2.41-12+deb13u6+trip6",
+      "libc-bin": "2.41-12+deb13u6+trip6",
+      "libacl1": "2.4.0-1",
+      "zlib1g": "1:1.3.dfsg+really1.3.2-4",
+      "libsqlite3-0": "3.54.1-2"
+    }
+  },
+  "reviewed_image_runtime": {
+    "image_user": "appuser",
+    "image_cmd": [
+      "uvicorn",
+      "app.agent_api.main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "9000",
+      "--workers",
+      "1"
+    ],
+    "elf_files_checked": 968,
+    "api_mapped_elf_files": 67,
+    "unexpected_regex_caller_files": 0,
+    "api_health_and_openapi": {
+      "healthz": 200,
+      "readyz": 200,
+      "metrics": 200,
+      "openapi.json": 200
+    },
+    "offline_agent_cases_passed": 20,
+    "regex_observed_worker_paths_passed": 3,
+    "normal_pdfium_and_embedded_chroma_calls_with_regex_bindings": 0,
+    "installed_locales": [
+      "C",
+      "C.utf8",
+      "POSIX"
+    ],
+    "catalog_lookup_checks": [
+      "LANG",
+      "LC_MESSAGES",
+      "explicit path"
+    ],
+    "restricted_tool_paths_removed": 114,
+    "restricted_tool_paths_remaining": 0,
+    "previous_restriction_manifest_sha256": "9a101c079e4deaf6297fa8838b59f89ca7e6ce12e172957907aa881a5108cb1a",
+    "updated_restriction_manifest_sha256": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce",
+    "native_evidence_sha256": {
+      "/usr/lib/locale/C.utf8/LC_CTYPE": "1257597210f43630e7c8a745ae95127e96b93a43515ac5163cab459ddc1664b3",
+      "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": "2f7a79761b803a09ac594dafa8e82e5b6421ab26c95ecea88184bd94530b5400",
+      "/usr/lib/x86_64-linux-gnu/libc.so.6": "21f1d6aa76eadf1e9767a35be8a0550d9ae4c5fbf3eb43a5359f7e1ef650182d",
+      "/usr/local/bin/python3.13": "73efccb6aa17a74869ef6f11e0a0118b0f27693ea85f36c7a3758c307fd8914f",
+      "/usr/local/bin/uvicorn": "572e83909d9e3927ace9acf3ea08f41e5fbf58221600c185a5ef9103c4d0ece5",
+      "/usr/local/lib/libpython3.13.so.1.0": "7192c3901762b95f2fe25783924575666469dcd851ad92b46588e609dced0d6b",
+      "/usr/local/lib/python3.13/site-packages/chromadb_rust_bindings/chromadb_rust_bindings.abi3.so": "a9794735847c3a78c15931d869cee8368fddbb10048c3d098bc09a14130075ad",
+      "/usr/local/lib/python3.13/site-packages/pypdfium2_raw/libpdfium.so": "1197ece1d0d65b55c7e91b42a1e0be94cfe22a68fe1c456cd9116f02e096f840"
+    }
+  },
+  "raw_rows_removed_by_debian_security_update": [
+    [
+      "libc-bin",
+      "deb",
+      "CVE-2026-100290"
+    ],
+    [
+      "libc-bin",
+      "deb",
+      "CVE-2026-115819"
+    ],
+    [
+      "libc-bin",
+      "deb",
+      "CVE-2026-121757"
+    ],
+    [
+      "libc-bin",
+      "deb",
+      "CVE-2026-121758"
+    ],
+    [
+      "libc-bin",
+      "deb",
+      "CVE-2026-124024"
+    ],
+    [
+      "libc-bin",
+      "deb",
+      "CVE-2026-126765"
+    ],
+    [
+      "libc-bin",
+      "deb",
+      "CVE-2026-136270"
+    ],
+    [
+      "libc-bin",
+      "deb",
+      "CVE-2026-84243"
+    ],
+    [
+      "libc6",
+      "deb",
+      "CVE-2026-100290"
+    ],
+    [
+      "libc6",
+      "deb",
+      "CVE-2026-115819"
+    ],
+    [
+      "libc6",
+      "deb",
+      "CVE-2026-121757"
+    ],
+    [
+      "libc6",
+      "deb",
+      "CVE-2026-121758"
+    ],
+    [
+      "libc6",
+      "deb",
+      "CVE-2026-124024"
+    ],
+    [
+      "libc6",
+      "deb",
+      "CVE-2026-126765"
+    ],
+    [
+      "libc6",
+      "deb",
+      "CVE-2026-136270"
+    ],
+    [
+      "libc6",
+      "deb",
+      "CVE-2026-84243"
+    ]
+  ],
+  "new_scanner_rows_already_covered_by_existing_exact_rules": [
+    [
+      "gcc-14",
+      "deb",
+      "CVE-2026-102010"
+    ],
+    [
+      "gcc-14",
+      "deb",
+      "CVE-2026-114690"
+    ],
+    [
+      "gcc-14",
+      "deb",
+      "CVE-2026-114691"
+    ],
+    [
+      "gcc-14",
+      "deb",
+      "CVE-2026-115455"
+    ],
+    [
+      "gcc-14",
+      "deb",
+      "CVE-2026-115456"
+    ],
+    [
+      "gcc-14",
+      "deb",
+      "CVE-2026-125709"
+    ],
+    [
+      "gcc-14",
+      "deb",
+      "CVE-2026-95619"
+    ],
+    [
+      "systemd",
+      "deb",
+      "CVE-2013-4392"
+    ],
+    [
+      "systemd",
+      "deb",
+      "CVE-2023-31437"
+    ],
+    [
+      "systemd",
+      "deb",
+      "CVE-2023-31438"
+    ],
+    [
+      "systemd",
+      "deb",
+      "CVE-2023-31439"
+    ],
+    [
+      "systemd",
+      "deb",
+      "CVE-2026-15059"
+    ],
+    [
+      "systemd",
+      "deb",
+      "CVE-2026-16742"
+    ]
+  ],
+  "existing_active_rules_rechecked": [
+    {
+      "advisories": [
+        "CVE-2026-107784",
+        "CVE-2026-115559",
+        "CVE-2026-115791",
+        "CVE-2026-124249",
+        "CVE-2026-16052",
+        "CVE-2026-19552"
+      ],
+      "package_matches": [
+        "python"
+      ],
+      "previous_review": "backend/security/cpython-backports/README.md",
+      "changed_files": [],
+      "changed_packages": [
+        "libc6"
+      ]
+    },
+    {
+      "advisories": [
+        "CVE-2025-69720"
+      ],
+      "package_matches": [
+        "libncursesw6"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2025-69720"
+      ],
+      "package_matches": [
+        "libtinfo6"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2025-69720"
+      ],
+      "package_matches": [
+        "ncurses-base"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2025-69720"
+      ],
+      "package_matches": [
+        "ncurses-bin"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-82560"
+      ],
+      "package_matches": [
+        "perl-base"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-9538"
+      ],
+      "package_matches": [
+        "perl-base"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2018-20796"
+      ],
+      "package_matches": [
+        "libc-bin"
+      ],
+      "previous_review": "docs/evidence/security-20261122/agent-native-rebuild.json",
+      "changed_files": [
+        "/usr/lib/x86_64-linux-gnu/libc.so.6"
+      ],
+      "changed_packages": [
+        "libc-bin"
+      ]
+    },
+    {
+      "advisories": [
+        "CVE-2018-20796"
+      ],
+      "package_matches": [
+        "libc6"
+      ],
+      "previous_review": "docs/evidence/security-20261122/agent-native-rebuild.json",
+      "changed_files": [
+        "/usr/lib/x86_64-linux-gnu/libc.so.6"
+      ],
+      "changed_packages": [
+        "libc6"
+      ]
+    },
+    {
+      "advisories": [
+        "CVE-2026-5704"
+      ],
+      "package_matches": [
+        "tar"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-3184"
+      ],
+      "package_matches": [
+        "bsdutils"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-3184"
+      ],
+      "package_matches": [
+        "libblkid1"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-3184"
+      ],
+      "package_matches": [
+        "liblastlog2-2"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-3184"
+      ],
+      "package_matches": [
+        "libmount1"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-3184"
+      ],
+      "package_matches": [
+        "libsmartcols1"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-3184"
+      ],
+      "package_matches": [
+        "libuuid1"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-3184"
+      ],
+      "package_matches": [
+        "login"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-3184"
+      ],
+      "package_matches": [
+        "mount"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-3184"
+      ],
+      "package_matches": [
+        "util-linux"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-40558"
+      ],
+      "package_matches": [
+        "perl-base"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2025-15367"
+      ],
+      "package_matches": [
+        "python"
+      ],
+      "previous_review": "docs/evidence/security-20261121/README.md",
+      "changed_files": [],
+      "changed_packages": [
+        "libc6"
+      ]
+    },
+    {
+      "advisories": [
+        "CVE-2005-2541"
+      ],
+      "package_matches": [
+        "tar"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-78408"
+      ],
+      "package_matches": [
+        "bsdutils"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-78408"
+      ],
+      "package_matches": [
+        "libblkid1"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-78408"
+      ],
+      "package_matches": [
+        "liblastlog2-2"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-78408"
+      ],
+      "package_matches": [
+        "libsmartcols1"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-78408"
+      ],
+      "package_matches": [
+        "libuuid1"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-78408"
+      ],
+      "package_matches": [
+        "login"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-78408"
+      ],
+      "package_matches": [
+        "mount"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-76642"
+      ],
+      "package_matches": [
+        "bsdutils"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-76642"
+      ],
+      "package_matches": [
+        "libblkid1"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-76642"
+      ],
+      "package_matches": [
+        "liblastlog2-2"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-76642"
+      ],
+      "package_matches": [
+        "libsmartcols1"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-76642"
+      ],
+      "package_matches": [
+        "libuuid1"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-76642"
+      ],
+      "package_matches": [
+        "login"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-76642"
+      ],
+      "package_matches": [
+        "mount"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2019-1010022"
+      ],
+      "package_matches": [
+        "libc-bin"
+      ],
+      "previous_review": "docs/evidence/security-20261122/agent-native-rebuild.json",
+      "changed_files": [
+        "/usr/lib/x86_64-linux-gnu/libc.so.6"
+      ],
+      "changed_packages": [
+        "libc-bin"
+      ]
+    },
+    {
+      "advisories": [
+        "CVE-2019-1010022"
+      ],
+      "package_matches": [
+        "libc6"
+      ],
+      "previous_review": "docs/evidence/security-20261122/agent-native-rebuild.json",
+      "changed_files": [
+        "/usr/lib/x86_64-linux-gnu/libc.so.6"
+      ],
+      "changed_packages": [
+        "libc6"
+      ]
+    },
+    {
+      "advisories": [
+        "CVE-2019-1010024"
+      ],
+      "package_matches": [
+        "libc-bin"
+      ],
+      "previous_review": "docs/evidence/security-20261122/agent-native-rebuild.json",
+      "changed_files": [
+        "/usr/lib/x86_64-linux-gnu/libc.so.6"
+      ],
+      "changed_packages": [
+        "libc-bin"
+      ]
+    },
+    {
+      "advisories": [
+        "CVE-2019-1010024"
+      ],
+      "package_matches": [
+        "libc6"
+      ],
+      "previous_review": "docs/evidence/security-20261122/agent-native-rebuild.json",
+      "changed_files": [
+        "/usr/lib/x86_64-linux-gnu/libc.so.6"
+      ],
+      "changed_packages": [
+        "libc6"
+      ]
+    },
+    {
+      "advisories": [
+        "CVE-2019-1010023"
+      ],
+      "package_matches": [
+        "libc-bin"
+      ],
+      "previous_review": "docs/evidence/security-20261122/agent-native-rebuild.json",
+      "changed_files": [
+        "/usr/lib/x86_64-linux-gnu/libc.so.6"
+      ],
+      "changed_packages": [
+        "libc-bin"
+      ]
+    },
+    {
+      "advisories": [
+        "CVE-2019-1010023"
+      ],
+      "package_matches": [
+        "libc6"
+      ],
+      "previous_review": "docs/evidence/security-20261122/agent-native-rebuild.json",
+      "changed_files": [
+        "/usr/lib/x86_64-linux-gnu/libc.so.6"
+      ],
+      "changed_packages": [
+        "libc6"
+      ]
+    },
+    {
+      "advisories": [
+        "CVE-2026-78410"
+      ],
+      "package_matches": [
+        "bsdutils"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-78410"
+      ],
+      "package_matches": [
+        "libblkid1"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-78410"
+      ],
+      "package_matches": [
+        "liblastlog2-2"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-78410"
+      ],
+      "package_matches": [
+        "libsmartcols1"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-78410"
+      ],
+      "package_matches": [
+        "libuuid1"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-78410"
+      ],
+      "package_matches": [
+        "login"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-78410"
+      ],
+      "package_matches": [
+        "mount"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2024-56433"
+      ],
+      "package_matches": [
+        "login.defs"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2024-56433"
+      ],
+      "package_matches": [
+        "passwd"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-116566"
+      ],
+      "package_matches": [
+        "python"
+      ],
+      "previous_review": "docs/evidence/security-20261121/README.md",
+      "changed_files": [],
+      "changed_packages": [
+        "libc6"
+      ]
+    },
+    {
+      "advisories": [
+        "CVE-2010-4756"
+      ],
+      "package_matches": [
+        "libc-bin"
+      ],
+      "previous_review": "docs/evidence/security-20261122/agent-native-rebuild.json",
+      "changed_files": [
+        "/usr/lib/x86_64-linux-gnu/libc.so.6"
+      ],
+      "changed_packages": [
+        "libc-bin"
+      ]
+    },
+    {
+      "advisories": [
+        "CVE-2010-4756"
+      ],
+      "package_matches": [
+        "libc6"
+      ],
+      "previous_review": "docs/evidence/security-20261122/agent-native-rebuild.json",
+      "changed_files": [
+        "/usr/lib/x86_64-linux-gnu/libc.so.6"
+      ],
+      "changed_packages": [
+        "libc6"
+      ]
+    },
+    {
+      "advisories": [
+        "CVE-2019-1010025"
+      ],
+      "package_matches": [
+        "libc-bin"
+      ],
+      "previous_review": "docs/evidence/security-20261122/agent-native-rebuild.json",
+      "changed_files": [
+        "/usr/lib/x86_64-linux-gnu/libc.so.6"
+      ],
+      "changed_packages": [
+        "libc-bin"
+      ]
+    },
+    {
+      "advisories": [
+        "CVE-2019-1010025"
+      ],
+      "package_matches": [
+        "libc6"
+      ],
+      "previous_review": "docs/evidence/security-20261122/agent-native-rebuild.json",
+      "changed_files": [
+        "/usr/lib/x86_64-linux-gnu/libc.so.6"
+      ],
+      "changed_packages": [
+        "libc6"
+      ]
+    },
+    {
+      "advisories": [
+        "CVE-2019-9192"
+      ],
+      "package_matches": [
+        "libc-bin"
+      ],
+      "previous_review": "docs/evidence/security-20261122/agent-native-rebuild.json",
+      "changed_files": [
+        "/usr/lib/x86_64-linux-gnu/libc.so.6"
+      ],
+      "changed_packages": [
+        "libc-bin"
+      ]
+    },
+    {
+      "advisories": [
+        "CVE-2019-9192"
+      ],
+      "package_matches": [
+        "libc6"
+      ],
+      "previous_review": "docs/evidence/security-20261122/agent-native-rebuild.json",
+      "changed_files": [
+        "/usr/lib/x86_64-linux-gnu/libc.so.6"
+      ],
+      "changed_packages": [
+        "libc6"
+      ]
+    },
+    {
+      "advisories": [
+        "CVE-2025-6141"
+      ],
+      "package_matches": [
+        "libncursesw6"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2025-6141"
+      ],
+      "package_matches": [
+        "libtinfo6"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2025-6141"
+      ],
+      "package_matches": [
+        "ncurses-base"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2025-6141"
+      ],
+      "package_matches": [
+        "ncurses-bin"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-103995"
+      ],
+      "package_matches": [
+        "python"
+      ],
+      "previous_review": "docs/evidence/security-20261121/README.md",
+      "changed_files": [],
+      "changed_packages": [
+        "libc6"
+      ]
+    },
+    {
+      "advisories": [
+        "CVE-2026-15534"
+      ],
+      "package_matches": [
+        "perl-base"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-18508"
+      ],
+      "package_matches": [
+        "tar"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2011-3374"
+      ],
+      "package_matches": [
+        "apt"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2011-3374"
+      ],
+      "package_matches": [
+        "libapt-pkg7.0"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-18477"
+      ],
+      "package_matches": [
+        "tar"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2011-4116"
+      ],
+      "package_matches": [
+        "perl-base"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2022-0563"
+      ],
+      "package_matches": [
+        "bsdutils"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2022-0563"
+      ],
+      "package_matches": [
+        "libblkid1"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2022-0563"
+      ],
+      "package_matches": [
+        "liblastlog2-2"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2022-0563"
+      ],
+      "package_matches": [
+        "libmount1"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2022-0563"
+      ],
+      "package_matches": [
+        "libsmartcols1"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2022-0563"
+      ],
+      "package_matches": [
+        "libuuid1"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2022-0563"
+      ],
+      "package_matches": [
+        "login"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2022-0563"
+      ],
+      "package_matches": [
+        "mount"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2022-0563"
+      ],
+      "package_matches": [
+        "util-linux"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2017-18018"
+      ],
+      "package_matches": [
+        "coreutils"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2025-5278"
+      ],
+      "package_matches": [
+        "coreutils"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-53910"
+      ],
+      "package_matches": [
+        "diffutils"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-56392"
+      ],
+      "package_matches": [
+        "coreutils"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    },
+    {
+      "advisories": [
+        "CVE-2026-56391"
+      ],
+      "package_matches": [
+        "coreutils"
+      ],
+      "previous_review": "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json",
+      "changed_files": [
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json"
+      ],
+      "changed_packages": []
+    }
+  ],
+  "new_precise_assessments": [
+    {
+      "ids": [
+        "CVE-2026-146837"
+      ],
+      "classification": "fixed_by_distribution_backport",
+      "references": [
+        "https://security-tracker.debian.org/tracker/CVE-2026-146837"
+      ]
+    },
+    {
+      "ids": [
+        "CVE-2026-146838"
+      ],
+      "classification": "not_affected_build_configuration",
+      "references": [
+        "https://security-tracker.debian.org/tracker/CVE-2026-146838",
+        "https://sourceware.org/pipermail/glibc-cvs/2026q4/091987.html"
+      ]
+    },
+    {
+      "ids": [
+        "CVE-2026-145112"
+      ],
+      "classification": "not_affected_execution_path",
+      "references": [
+        "https://security-tracker.debian.org/tracker/CVE-2026-145112",
+        "https://sourceware.org/pipermail/libc-alpha/2026-December/182837.html"
+      ]
+    }
+  ],
+  "negative_controls_rejected": 26,
+  "scope": "Default Agent service and reviewed Compose configuration. Manual invocation of system CLI tooling and loading outside executables or locales require a separate assessment."
+}
