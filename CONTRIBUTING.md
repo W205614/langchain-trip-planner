@@ -6,10 +6,11 @@
 
 仓库使用 Java 21 和 Node.js 22；Agent 镜像及 CI 使用 Python 3.13.18，宿主开发建议使用同一 Python 3.13 系列。仅运行首次部署配置生成器时支持 Python 3.11+。Docker Compose 用于 PostgreSQL、Mailpit、S3Mock 及完整浏览器集成测试。CI 的准确版本与执行顺序见 [ci.yml](.github/workflows/ci.yml)。
 
-以下命令在仓库根目录使用 PowerShell 执行，Python 指向你自己的虚拟环境。先安装需要修改部分的依赖：
+以下命令在仓库根目录使用 PowerShell 执行。Agent 依赖请安装到新的 Python 3.13 虚拟环境。先安装需要修改部分的依赖：
 
 ```powershell
-python -m pip install -r backend/requirements.txt pytest
+python backend/install_requirements.py
+python -m pip install pytest
 Push-Location frontend
 try { npm ci } finally { Pop-Location }
 ```
