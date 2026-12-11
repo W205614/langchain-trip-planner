@@ -1,0 +1,145 @@
+{
+  "reviewed_on": "2026-12-11",
+  "advisory": "CVE-2026-145112",
+  "vendor_package_status": "Affected and unfixed in Debian 13. The GNU notice identifies two POSIX regex entry points and does not list a fix commit.",
+  "references": [
+    "https://security-tracker.debian.org/tracker/CVE-2026-145112",
+    "https://seclists.org/oss-sec/2026/q4/1033"
+  ],
+  "prior_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json",
+  "github_workflow": "https://github.com/W205614/langchain-trip-planner/actions/runs/48713480218/job/149742246868",
+  "candidate_source_revision": "e487cb27f9a66d974cdb8be4fafe33835cab9e14",
+  "runtime_image_id": "sha256:e42979c73bfb523dcf2ca82ae8cc2d2e01f6d2044135b58ca9fab199274f0fdd",
+  "exact_export_sha256": "82073760bdc7a73f02e86b39b9b361b362de2d11ae5e4280421ffc1c18f3901e",
+  "exact_export_size": 837826560,
+  "architecture": "amd64",
+  "packages": {
+    "libc-bin": "2.41-12+deb13u6+trip6",
+    "libc6": "2.41-12+deb13u6+trip6"
+  },
+  "runtime": {
+    "observed_application_command": [
+      "uvicorn",
+      "app.agent_api.main:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "9000",
+      "--workers",
+      "1"
+    ],
+    "ready_check": "Python urllib against the local /readyz endpoint",
+    "runtime_constraints_verified": {
+      "user": "1000",
+      "cap_eff": "0000000000000000",
+      "cap_bnd": "0000000000000000",
+      "no_new_privileges": true,
+      "readonly_rootfs": true,
+      "privileged": false,
+      "cap_drop_all": true,
+      "restricted_tools_absent": true,
+      "actual_uvicorn": true
+    }
+  },
+  "linkage": {
+    "elf_count": 968,
+    "runtime_roots": 346,
+    "runtime_dependency_closure": 369,
+    "unresolved_needed_sonames": [
+      "libtcl8.6.so",
+      "libtk8.6.so"
+    ],
+    "direct_imports": {
+      "/usr/bin/bash": [
+        "regcomp",
+        "regexec"
+      ],
+      "/usr/bin/csplit": [
+        "re_compile_pattern",
+        "re_search"
+      ],
+      "/usr/bin/diff": [
+        "re_compile_pattern",
+        "re_search",
+        "regcomp",
+        "regexec"
+      ],
+      "/usr/bin/du": [
+        "regcomp",
+        "regexec"
+      ],
+      "/usr/bin/expr": [
+        "re_compile_pattern",
+        "re_match"
+      ],
+      "/usr/bin/find": [
+        "re_compile_pattern",
+        "re_match"
+      ],
+      "/usr/bin/grep": [
+        "re_compile_pattern",
+        "re_match",
+        "re_search",
+        "regcomp",
+        "regexec"
+      ],
+      "/usr/bin/hardlink": [
+        "regcomp",
+        "regexec"
+      ],
+      "/usr/bin/localedef": [
+        "regcomp"
+      ],
+      "/usr/bin/more": [
+        "regcomp",
+        "regexec"
+      ],
+      "/usr/bin/nl": [
+        "re_compile_pattern",
+        "re_search"
+      ],
+      "/usr/bin/ptx": [
+        "re_compile_pattern",
+        "re_match",
+        "re_search"
+      ],
+      "/usr/bin/run-parts": [
+        "regcomp",
+        "regexec"
+      ],
+      "/usr/bin/sed": [
+        "re_compile_pattern",
+        "re_search"
+      ],
+      "/usr/bin/tac": [
+        "re_compile_pattern",
+        "re_search"
+      ],
+      "/usr/lib/x86_64-linux-gnu/libapt-pkg.so.7.0.0": [
+        "regcomp",
+        "regexec"
+      ],
+      "/usr/lib/x86_64-linux-gnu/libapt-private.so.0.0.0": [
+        "regcomp",
+        "regexec"
+      ],
+      "/usr/lib/x86_64-linux-gnu/libformw.so.6.5": [
+        "regcomp",
+        "regexec"
+      ],
+      "/usr/lib/x86_64-linux-gnu/libsemanage.so.2": [
+        "regcomp",
+        "regexec"
+      ],
+      "/usr/lib/x86_64-linux-gnu/libsmartcols.so.1.1.0": [
+        "regcomp",
+        "regexec"
+      ]
+    },
+    "direct_imports_in_runtime_dependency_closure": [],
+    "runtime_dynamic_symbol_string_candidates": {}
+  },
+  "bound_application_python_files": 64,
+  "scope": "The default non-root uvicorn HTTP and Agent entry points, the readiness check and their installed Python/native dependencies.",
+  "conclusion": "The application uses Python's re engine and has no subprocess or dynamic FFI route to POSIX regex. No Agent binary or extension in the runtime dependency closure imports the affected APIs, and none of the Agent ELF roots references the API names for dynamic lookup. The two absent Tcl/Tk dependencies belong only to the unused GUI extension. Remaining command-line and system library consumers are outside this entry point. This conclusion excludes administrator commands, alternative entry points and injected extensions. The raw Debian findings remain visible."
+}

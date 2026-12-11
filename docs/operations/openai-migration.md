@@ -25,10 +25,10 @@ GPT-6 请求使用 reasoning 参数，不发送旧温度参数；输出上限仍
 
 ## 接入检查
 
-主机 Python 需先安装完整后端锁定依赖。以下命令从仓库根目录执行，默认只查询模型访问权限，不生成内容：
+在独立的 Python 3.13 虚拟环境中安装后端锁定依赖。安装器校验官方 Chroma wheel 并调整序列化依赖声明，现有 Chroma 版本和数据格式沿用原实现。从仓库根目录执行以下命令，默认只查询模型访问权限。
 
 ```powershell
-python -m pip install -r backend/requirements.txt
+python backend/install_requirements.py
 python backend/scripts/openai_check.py --report .codex-public/openai-access.json
 ```
 

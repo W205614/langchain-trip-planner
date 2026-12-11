@@ -1,0 +1,2 @@
+# Fail dependency resolution if any package requests the unpatched distribution.
+orjson<0

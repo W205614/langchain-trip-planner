@@ -15,6 +15,8 @@ records=[];generated={};crates={};git_sources={}
 for name,version,repository,commit,blob in (
     ('langchain-text-splitters','1.1.2','langchain-ai/langchain','58c4e5bbdd9d18d7fe7ec83b5a05477d06fe2a8e','3957738673765912ca83a0048f833e095d61e087'),
     ('langsmith','0.11.2','langchain-ai/langsmith-sdk','70933ea19d5fa0a182369930b63552aa36135af9','136a251bf3a98cd47ba4c4cf5d2517d37236eaa1')):
+    if not any(f'python/{slug}-{version}.tar.gz' in metadata['downloads'] for slug in (name,name.replace('-','_'))):
+        continue
     relative=f'licenses/python/{name}-{version}/UPSTREAM-LICENSE.txt'
     path=collector.fetch(f'https://raw.githubusercontent.com/{repository}/{commit}/LICENSE',relative,immutable=True)
     raw=path.read_bytes();assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==blob
@@ -27,7 +29,7 @@ records.append({'package':'tokenizers','version':'0.23.1','source_archive':'pyth
 for source in sorted((folder/'python').glob('*.tar.gz')):
     # NumPy/zstandard source distributions contain unrelated Cargo fixtures;
     # only the installed native Rust wheel sources belong to this review.
-    if source.name.split('-')[0]not in {'bcrypt','chromadb','cryptography','hf_xet','jiter','orjson','ormsgpack','pydantic_core','rpds_py','tokenizers','uuid_utils','watchfiles'}:continue
+    if source.name.split('-')[0]not in {'bcrypt','chromadb','cryptography','hf_xet','jiter','meteorjson','orjson','ormsgpack','pydantic_core','rpds_py','tokenizers','uuid_utils','watchfiles'}:continue
     with tarfile.open(source)as archive:
         locks=[m for m in archive.getmembers()if m.isfile()and Path(m.name).name=='Cargo.lock']
         if not locks:continue
@@ -99,6 +101,15 @@ print('Collecting '+str(len(crates))+' unique locked registry crates',flush=True
 canonical_terms={}
 for identifier in ('MIT','Apache-2.0','BSD-2-Clause','BSD-3-Clause','BSL-1.0','Zlib','ISC','CC0-1.0','Unlicense','MPL-2.0'):
     canonical_terms[identifier]=collector.fetch('https://raw.githubusercontent.com/spdx/license-list-data/31846481de7ea17d92f2f46fad76abe58b2e9bb0/text/'+identifier+'.txt','licenses/native-rust-terms/'+identifier+'.txt',immutable=True)
+shim='python/meteorjson_orjson-0.1.0.tar.gz'
+if shim in metadata['downloads']:
+    relative='licenses/python/meteorjson-orjson-0.1.0/MPL-2.0.txt'
+    destination=folder/relative
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copyfile(canonical_terms['MPL-2.0'],destination)
+    records.append({'package':'meteorjson-orjson','version':'0.1.0','source_archive':shim,
+                    'source_sha256':metadata['downloads'][shim]['sha256'],'material':relative,
+                    'reason':'The wheel declares MPL-2.0 and the verified source archive carries no separate license text'})
 (folder/'wheel-rust/crates').mkdir(parents=True,exist_ok=True)
 crate_records=[];failures=[]
 with ThreadPoolExecutor(max_workers=6)as pool:

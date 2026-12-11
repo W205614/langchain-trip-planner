@@ -285,7 +285,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Copied historical inputs failed verification' 
 | --- | --- | --- |
 | `postgres.Dockerfile` | `deploy/images` | PostgreSQL 17.12；核心Compose已接线，先 `build postgres` |
 | `prometheus.Dockerfile` | `deploy/images` | Prometheus3.16.0，本地监控镜像 |
-| `alertmanager.Dockerfile` | `deploy/images` | Alertmanager0.34.1，本地监控镜像 |
+| `alertmanager.Dockerfile` | `deploy/images` | Alertmanager 0.35.1，本地监控镜像 |
 | `alert-receiver.Dockerfile` | 仓库根目录 `.` | 独立stdlib接收器，UID1000、`/inbox/alerts.jsonl`、9088 |
 
 例如前三者使用 `docker build --platform linux/amd64 --build-arg VCS_REF=<实际源码SHA> -f deploy/images/<配方> -t <本地名称> deploy/images`；receiver的context必须是仓库根。可选Caddy也有本地配方，不是第四个公开应用包，更不代表公网TLS已验收。

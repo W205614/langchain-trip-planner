@@ -14,7 +14,7 @@
     "deploy/images/.dockerignore": "79579feb0b7b34a40a456fa9ee4b129843595eae85a00dc99321ec1579833a56",
     "deploy/images/alert-receiver.Dockerfile": "5730f8763dbc21e5484397cc8b4cf278c9162dce9b01f0bbe38becc2e1a9f86a",
     "deploy/images/alert-receiver.Dockerfile.dockerignore": "d028e11e9df300c026001c51ab88348e006de25de829ec15adb6d5697b073500",
-    "deploy/images/alertmanager.Dockerfile": "5dbaefe676dc8660aa9e81d86b7ff4cfc1f75e0d8a1bac1830ee5b8125303e09",
+    "deploy/images/alertmanager.Dockerfile": "67346b0aca42cce0a35f39aea7f97f9950ec58dbb75e03dfabf9cdbf08c32988",
     "deploy/images/caddy.Dockerfile": "a5df89ff9626653317ee9078c4a42dfa1e724b6b0e47b3370add11a86b021722",
     "deploy/images/openssl-backport/build.sh": "7aac4b2530d8bf8da6f09a3bd714c221785ee01d1fc835981eafd26b0518e6fc",
     "deploy/images/openssl-backport/cli.sha256": "9ca8a7a22af6ffa2a350004ff95c906155c157b2a055000c4286324be1001640",

@@ -43,7 +43,7 @@ docker compose -p trip-validation -f docker-compose.validation.yml run --rm test
 `backend/scripts/check_amap_mcp.py` 是另行授权后使用的真实探针，不属于上述离线回归。先安装完整锁定依赖，在 `backend/.env` 配好 Key，并准备具有私有权限的 `E:\trip-private\acceptance` 目录；从仓库根目录执行：
 
 ```powershell
-python -m pip install -r backend/requirements.txt
+python backend/install_requirements.py
 Push-Location backend
 try {
   $env:ACCEPTANCE_BUDGET_FILE = 'E:\trip-private\acceptance\call-budget.sqlite3'

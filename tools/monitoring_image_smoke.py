@@ -31,7 +31,9 @@ def timestamp(value):
 
 def exercise(image, receiver_image, cleanup_owned_resources=False):
     identity = 'trip-monitor-smoke-' + uuid.uuid4().hex[:12]
-    root = (Path(__file__).resolve().parents[1] / '.cache' / identity)
+    repo = Path(__file__).resolve().parents[1]
+    expected_version = json.loads((repo / 'deploy/images/monitoring-source.lock.json').read_text(encoding='utf-8'))['version']
+    root = repo / '.cache' / identity
     root.mkdir(parents=True)
     receiver, alertmanager = identity + '-receiver', identity + '-alertmanager'
     config = root / 'alertmanager.yml'
@@ -92,13 +94,17 @@ HTTPServer(('0.0.0.0',9080),Handler).serve_forever()
         containers.append(alertmanager)
         evidence['containers'].append({'name': alertmanager, 'id': alertmanager_result.stdout.strip(), 'business_data': False})
         # Call through the internal receiver network; no host port is opened.
-        def http(path, body=None):
+        def http(path, body=None, origin=None):
             encoded = json.dumps(body).encode() if body is not None else None
+            headers = {'Content-Type': 'application/json'}
+            if origin:
+                headers['Origin'] = origin
             code = ("from urllib.request import Request,urlopen; import json; "
                     f"q=Request({'http://alertmanager:9093' + path!r},data={encoded!r},"
-                    "headers={'Content-Type':'application/json'}); "
+                    f"headers={headers!r}); "
                     "r=urlopen(q,timeout=3); "
-                    "print(json.dumps({'status':r.status,'body':r.read().decode()}))")
+                    "print(json.dumps({'status':r.status,'body':r.read().decode(),"
+                    "'allow_origin':r.headers.get('Access-Control-Allow-Origin')}))")
             output = docker('exec', receiver, 'python', '-c', code, check=False)
             return json.loads(output.stdout) if output.returncode == 0 else None
         ready = False
@@ -110,10 +116,13 @@ HTTPServer(('0.0.0.0',9080),Handler).serve_forever()
             time.sleep(.5)
         if not ready:
             raise RuntimeError('Alertmanager never became ready')
-        response = http('/api/v2/status')
+        response = http('/api/v2/status', origin='https://trip-smoke.invalid')
         evidence['reported_version'] = json.loads(response['body'])['versionInfo']
-        if evidence['reported_version'].get('version') != '0.34.1':
+        if evidence['reported_version'].get('version') != expected_version:
             raise RuntimeError('Unexpected Alertmanager application version')
+        if response['allow_origin'] is not None:
+            raise RuntimeError('Unexpected cross-origin access to the Alertmanager API')
+        evidence['cors_disabled_by_default'] = True
         now = datetime.now(timezone.utc)
         alert = {'labels': {'alertname': 'TripSecuritySmoke', 'severity': 'warning', 'job': identity},
                  'annotations': {'summary': 'Isolated security build compatibility fixture'},
