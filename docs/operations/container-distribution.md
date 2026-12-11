@@ -1,13 +1,13 @@
 # 应用镜像与源码材料
 
-三个应用镜像的命名空间为 `ghcr.io/w205614/langchain-trip-planner-{agent,backend,frontend}`，平台 `linux/amd64`。v0.2.3 的制品、镜像清单和校验值见 [v0.2.3 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.3)。PostgreSQL、Prometheus、Alertmanager、告警接收器和可选 Caddy 作为配套组件单独构建。
+三个应用镜像的命名空间为 `ghcr.io/w205614/langchain-trip-planner-{agent,backend,frontend}`，平台 `linux/amd64`。v0.2.4 的制品、镜像清单和校验值见 [v0.2.4 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.4)。PostgreSQL、Prometheus、Alertmanager、告警接收器和可选 Caddy 作为配套组件单独构建。
 
 ## 首次使用镜像
 
 获取对应 Tag 的源码，按该版本 README 准备模型、高德服务端配置并首次生成 `deploy/runtime/`。应用镜像不包含配置、账号、数据库、上传或向量索引。在项目根目录 `.env` 显式设置对应的 `TRIP_VERSION`，并按需填写浏览器地图 Key：
 
 ```dotenv
-TRIP_VERSION=v0.2.3
+TRIP_VERSION=v0.2.4
 AMAP_WEB_JS_KEY=替换为自己的高德Web端JS_API_Key
 ```
 
@@ -23,20 +23,20 @@ docker compose @imageCompose pull backend agent frontend
 docker compose @imageCompose up -d --no-build --wait
 ```
 
-这组命令用于全新四服务安装。先执行 `build postgres` 准备数据库镜像，再用 `up --no-build` 启动已发布的应用镜像。已有七服务环境继续使用原 Compose、挂载和私有配置，按[对应版本的升级说明](#v023-升级)选择需要替换的组件。
+这组命令用于全新四服务安装。先执行 `build postgres` 准备数据库镜像，再用 `up --no-build` 启动已发布的应用镜像。已有七服务环境继续使用原 Compose、挂载和私有配置，按[对应版本的升级说明](#v024-升级)选择需要替换的组件。
 
 ### 从发布归档导入镜像
 
-GHCR 拉取遇到镜像层传输错误时，可从 Release 下载 `application-images-v0.2.3.tar.gz` 和 `SHA256SUMS`。在下载目录运行以下命令，确认输出的 SHA-256 与校验文件中同名附件的值一致。
+GHCR 拉取遇到镜像层传输错误时，可从 Release 下载 `application-images-v0.2.4.tar.gz` 和 `SHA256SUMS`。在下载目录运行以下命令，确认输出的 SHA-256 与校验文件中同名附件的值一致。
 
 ```powershell
-Get-FileHash ./application-images-v0.2.3.tar.gz -Algorithm SHA256
+Get-FileHash ./application-images-v0.2.4.tar.gz -Algorithm SHA256
 ```
 
 校验通过后导入归档，再回到项目根目录继续启动。全新四服务安装仍需先构建 PostgreSQL。使用上文的 `$imageCompose` 参数，并执行 `docker compose @imageCompose up -d --no-build --pull never --wait`。
 
 ```powershell
-docker image load --input ./application-images-v0.2.3.tar.gz
+docker image load --input ./application-images-v0.2.4.tar.gz
 ```
 
 ## 许可、来源和替换
@@ -62,6 +62,14 @@ glibc、libstdc++ 和 util-linux 的项目修改见源码包 `project/backend/se
 5. 按公开发布范围设置新建 GHCR 包可见性，匿名拉取并核对 registry 摘要和许可入口；完成实际使用者验收后更新本机日常环境。
 
 Packages 列表读取、指定版本读取、推送及公开可见性分别验收。403 或列表为空不能代替这些结果。发布后的事实和限制写入该批次交付记录，历史失败日志保留。
+
+## v0.2.4 升级
+
+已有 v0.2.3 七服务环境只需在原 Compose 中将 Agent 切换到 v0.2.4 的不可变摘要。先验证恢复点，再按[单机运行手册](single-host.md#现有七服务部署操作)启动和核对。Java 和前端沿用既有应用层，数据库继续使用 Flyway V23。已升级到 0.35.1 的 Alertmanager 可继续使用现有镜像。
+
+## v0.2.4 的不可变身份
+
+以 [v0.2.4 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.4) 和校验后的 [container-manifest.json](https://github.com/W205614/langchain-trip-planner/releases/download/v0.2.4/container-manifest.json) 为准。三个公开应用镜像均为 Linux/amd64。已有环境固定 Agent 时，在仓库名后使用实际 Registry manifest 摘要，勿使用本机配置摘要。
 
 ## v0.2.3 升级
 

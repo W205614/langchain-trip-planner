@@ -4,7 +4,7 @@
 
 模型负责整理草案，本地求解器核对时间窗口；营业、预约、路线端点等事实无法核实时保留“待核验”，不会把估算自动当作已确认安排。项目按个人单机使用维护，不提供真实预订或支付。
 
-当前正式版本：[**v0.2.3 Release**](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.3) · [容器包](https://github.com/W205614?tab=packages&repo_name=langchain-trip-planner) · [镜像分发手册](docs/operations/container-distribution.md)。镜像、附件及发布状态以 Release 页面为准。
+当前正式版本：[**v0.2.4 Release**](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.4) · [容器包](https://github.com/W205614?tab=packages&repo_name=langchain-trip-planner) · [镜像分发手册](docs/operations/container-distribution.md)。镜像、附件及发布状态以 Release 页面为准。
 
 ## 可以做什么
 
@@ -16,6 +16,16 @@
 | 使用旅行资料 | 上传资料、审核事实、攻略问答和可选 RAG；Chroma/关键词召回在本地，向量与图文解析依赖外部模型 |
 | 管理个人数据 | 账号与权限、配额、反馈、数据导出及注销；邮件、S3、公网 HTTPS 需另配相应外部服务 |
 
+## v0.2.4 安全更新
+
+- Agent 改用 MeteorJSON，移除涉及四项安全公告的原 orjson 发行包。沿用 ChromaDB 1.5.9 和既有索引格式。
+- 配套 Alertmanager 的源码构建版本更新到 0.35.1。已有七服务环境可按摘要升级 Agent，数据库沿用 Flyway V23。[升级与制品核对](docs/operations/container-distribution.md#v024-升级)
+
+- [选择启动方式](#选择启动方式) · [首次使用](#4-首次使用) · [镜像与发布记录](docs/operations/container-distribution.md#v024-的不可变身份)
+
+<details>
+<summary>v0.2.3 及更早版本的更新与实拍</summary>
+
 ## v0.2.3 更新
 
 - 行程生成会优先考虑用户明确点名且可行的景点。停业、时间冲突与明确避开约束继续参与核验。
@@ -24,11 +34,6 @@
 - 更新 Agent 的 Debian 安全基线。现有七服务环境按镜像摘要升级 Agent，数据库沿用 Flyway V23。[制品身份与升级](docs/operations/container-distribution.md#v023-升级)
 
 本机用正式镜像和真实供应商服务完成了杭州单日行程生成。行程选中首选的虎跑公园，保存后重新登录读回一致。四天高德天气、攻略地址引用及资料不足提示通过。营业、预约和部分接驳信息仍待核实，行程质量为 `degraded`。[真实容器验收](docs/evidence/agent-evaluation-v0.2.3/report.md#真实容器验收)
-
-- [选择启动方式](#选择启动方式) · [首次使用](#4-首次使用) · [镜像与发布记录](docs/operations/container-distribution.md#v023-的不可变身份)
-
-<details>
-<summary>v0.2.2 及更早版本的更新与实拍</summary>
 
 ## v0.2.2 更新
 
@@ -123,7 +128,7 @@ Java 管理账号、行程、任务、权限和持久化；Agent 处理规划、
 
 ## 选择启动方式
 
-以下命令在项目根目录使用 **PowerShell** 执行，面向**全新四服务安装**。已有七服务环境请查看[日常启动方式](docs/operations/single-host.md#现有七服务部署操作)和 [v0.2.3 升级步骤](docs/operations/container-distribution.md#v023-升级)。
+以下命令在项目根目录使用 **PowerShell** 执行，面向**全新四服务安装**。已有七服务环境请查看[日常启动方式](docs/operations/single-host.md#现有七服务部署操作)和 [v0.2.4 升级步骤](docs/operations/container-distribution.md#v024-升级)。
 
 | 路线 | 使用场景 | 实际构建范围 |
 | --- | --- | --- |
@@ -138,7 +143,7 @@ Java 管理账号、行程、任务、权限和持久化；Agent 处理规划、
 预构建镜像请使用同版本的源码和部署配置。基于其他提交构建时，请在该提交的检出目录中执行源码路线，并用该提交的 SHA 设置 `BUILD_REVISION`。
 
 ```powershell
-git clone --branch v0.2.3 https://github.com/W205614/langchain-trip-planner.git
+git clone --branch v0.2.4 https://github.com/W205614/langchain-trip-planner.git
 cd langchain-trip-planner
 Copy-Item backend/.env.example backend/.env
 Copy-Item frontend/.env.example frontend/.env
@@ -180,7 +185,7 @@ sudo install -d -m 0750 -o 1000 -g 1000 backend/data/chroma backend/data/agent-r
 在项目根新建 `.env`；已有文件只补充所需项，不覆盖其他配置：
 
 ```dotenv
-TRIP_VERSION=v0.2.3
+TRIP_VERSION=v0.2.4
 APP_PORT=8380
 AMAP_WEB_JS_KEY=
 ```
@@ -242,7 +247,7 @@ docker compose @imageCompose stop
 
 修改源码后，可按贡献指南启动独立的数据库和离线验证栈，检查创建、调整和刷新行程等流程。真实模型和高德联调需要单独配置。输入、事实或有效期变化后需要重新核验。
 
-当前镜像的源码提交、摘要、许可材料和校验值见 [v0.2.3 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.3)。
+当前镜像的源码提交、摘要、许可材料和校验值见 [v0.2.4 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.4)。
 
 - [贡献与按改动选择测试](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [安全复核规则](docs/operations/security-review-policy.md)
 - [时间规划与恢复](docs/operations/final-planning.md) · [事实与费用工作台](docs/operations/trip-operations.md) · [高德 MCP](docs/amap-mcp.md)
