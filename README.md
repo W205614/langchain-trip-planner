@@ -20,6 +20,7 @@
 
 - Agent 改用 MeteorJSON，移除涉及四项安全公告的原 orjson 发行包。沿用 ChromaDB 1.5.9 和既有索引格式。
 - 配套 Alertmanager 的源码构建版本更新到 0.35.1。已有七服务环境可按摘要升级 Agent，数据库沿用 Flyway V23。[升级与制品核对](docs/operations/container-distribution.md#v024-升级)
+- Alpine 回补构建将签名的本地 BusyBox 和 OpenSSL 包安装与上游仓库索引分开，适配更新后的 apk 工具链。
 
 - [选择启动方式](#选择启动方式) · [首次使用](#4-首次使用) · [镜像与发布记录](docs/operations/container-distribution.md#v024-的不可变身份)
 
