@@ -6,6 +6,14 @@
 
 当前正式版本：[**v0.2.4 Release**](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.4) · [容器包](https://github.com/W205614?tab=packages&repo_name=langchain-trip-planner) · [镜像分发手册](docs/operations/container-distribution.md)。镜像、附件及发布状态以 Release 页面为准。
 
+[看行程实拍](#行程实拍) · [本地启动](#选择启动方式) · [首次使用](#4-首次使用)
+
+## 行程实拍
+
+提交行程后，在时间轴上查看实际排入的景点、预约时段和待核验项。下图来自 v0.1.7 的南京单日联调，使用合成账号，接入了真实模型和高德。尚未核实的营业、预约和接驳信息会在页面标明。[实拍来源及验收范围](https://github.com/W205614/langchain-trip-planner/blob/88dbcd717edbf44a1f1e6ff00cfa54eda18b9d71/docs/screenshots/release-v0.1.7/README.md)
+
+![南京单景点行程实拍，显示地图、景点照片和待核验时间轴](https://raw.githubusercontent.com/W205614/langchain-trip-planner/ea0f37be5e6b384dfa75859eb2d1f8c75a47e138/docs/screenshots/release-v0.1.7/01-fixed-plan.png)
+
 ## 可以做什么
 
 | 操作 | 实际能力 |
@@ -24,7 +32,7 @@
 - Alpine 回补构建将签名的本地 BusyBox 和 OpenSSL 包安装与上游仓库索引分开，适配更新后的 apk 工具链。
 - Alertmanager、Prometheus 和可选 Caddy 的构建使用 Go 1.27.5 与 `golang.org/x/net` v0.64.0。[GO-2026-7051](https://go.googlesource.com/vulndb/+/refs/heads/master/data/reports/GO-2026-7051.yaml) · [GO-2026-7052](https://go.googlesource.com/vulndb/+/refs/heads/master/data/reports/GO-2026-7052.yaml)
 
-- [选择启动方式](#选择启动方式) · [首次使用](#4-首次使用) · [镜像与发布记录](docs/operations/container-distribution.md#v024-的不可变身份)
+- [镜像与发布记录](docs/operations/container-distribution.md#v024-的不可变身份)
 
 <details>
 <summary>v0.2.3 及更早版本的更新与实拍</summary>
@@ -85,8 +93,6 @@ v0.1.9 用一次真实文本模型调用生成一日行程，保存后重新登�
 ## v0.1.7 历史实拍
 
 以下使用真实模型和高德、合成账号与隔离数据库。原始单日要求生成 **1 个景点**，保存后刷新保持，地图与照片均实际加载。攻略回答返回 `supported_excerpt_answer`，逐句引用支持检查通过；这不等于独立核验了资料真实性。
-
-![修复后真实单景点行程、地图照片与待核验时间轴](https://raw.githubusercontent.com/W205614/langchain-trip-planner/ea0f37be5e6b384dfa75859eb2d1f8c75a47e138/docs/screenshots/release-v0.1.7/01-fixed-plan.png)
 
 v0.1.7 当时的针对性联调用量为2次文本模型、34次高德MCP和6次Embedding；随后截图加载另产生1次高德MCP调用。这些调用与先前全面功能测试分开计数，不作为固定生成成本。营业、预约和远期天气仍按真实证据保留待核验说明。[实拍来源及边界](https://github.com/W205614/langchain-trip-planner/blob/88dbcd717edbf44a1f1e6ff00cfa54eda18b9d71/docs/screenshots/release-v0.1.7/README.md)。
 
