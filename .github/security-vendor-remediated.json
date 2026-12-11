@@ -258,7 +258,8 @@
     "docs/evidence/security-v0.1.11/agent-openssl-trip6.json": "c2ed758a2400c6020f60cfd22ab81c8bcd519203aefcdf6e2c2d76ed5e506d94",
     "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json": "f6e423f9bc7c3b06fbccb772c47828e38f8b4666533d21a2f408805c2efd65e2",
     "docs/evidence/security-v0.2.3/agent-source-review.json": "ea3853a4f3865deeca734b6fdf7e14a8b9b0027c773c02a0c7a30eee02413afa",
-    "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json": "3a8e0cea6856507159d99b9e415c03dec247d26d1f5953c132a5e33731ed8577"
+    "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json": "3a8e0cea6856507159d99b9e415c03dec247d26d1f5953c132a5e33731ed8577",
+    "docs/evidence/security-v0.2.3/agent-glibc-posix-regex-review.json": "0febeeecee795827a61d917e6a23f128925ddc197bd246699c001f47e18507da"
   },
   "assessments": [
     {
@@ -603,16 +604,24 @@
         "libc-bin": "2.41-12+deb13u6+trip6"
       },
       "ids": [
-        "CVE-2018-20796"
+        "CVE-2018-20796",
+        "CVE-2026-145112"
       ],
       "classification": "not_affected_execution_path",
-      "reason": "glibc POSIX regex remains. Application re/regex and actual Python ELF imports do not route HTTP patterns to libc regex. Remaining system CLI callers are not invoked by the application; arbitrary administrator use is excluded.",
+      "reason": "The default Agent and readiness entry points have no POSIX regex call path. Review of the candidate root filesystem, the full application source and the native dependency closure found POSIX regex only in system tools and libraries outside this execution path.",
       "references": [
-        "https://security-tracker.debian.org/tracker/CVE-2018-20796"
+        "https://security-tracker.debian.org/tracker/CVE-2018-20796",
+        "https://security-tracker.debian.org/tracker/CVE-2026-145112",
+        "https://seclists.org/oss-sec/2026/q4/1033"
       ],
-      "review_record": "docs/evidence/security-20261121/agent-execution-paths.json",
+      "review_record": "docs/evidence/security-v0.2.3/agent-glibc-posix-regex-review.json",
       "file_sha256": {
-        "/usr/lib/x86_64-linux-gnu/libc.so.6": "21f1d6aa76eadf1e9767a35be8a0550d9ae4c5fbf3eb43a5359f7e1ef650182d"
+        "/usr/lib/x86_64-linux-gnu/libc.so.6": "21f1d6aa76eadf1e9767a35be8a0550d9ae4c5fbf3eb43a5359f7e1ef650182d",
+        "/usr/local/bin/python3.13": "73efccb6aa17a74869ef6f11e0a0118b0f27693ea85f36c7a3758c307fd8914f",
+        "/usr/local/lib/libpython3.13.so.1.0": "7192c3901762b95f2fe25783924575666469dcd851ad92b46588e609dced0d6b",
+        "/usr/local/lib/python3.13/site-packages/chromadb_rust_bindings/chromadb_rust_bindings.abi3.so": "a9794735847c3a78c15931d869cee8368fddbb10048c3d098bc09a14130075ad",
+        "/usr/local/lib/python3.13/site-packages/meteorjson/meteorjson.cpython-313-x86_64-linux-gnu.so": "77415c2b381738f2c3924562a738afc05c5f349967bda0e824fab20b5d810e17",
+        "/usr/local/lib/python3.13/site-packages/pypdfium2_raw/libpdfium.so": "1197ece1d0d65b55c7e91b42a1e0be94cfe22a68fe1c456cd9116f02e096f840"
       },
       "requires_source_lf_sha256": {
         "/app/app/__init__.py": "69609b3057e1fe0a6d4984ad8f2f75236e8fc3195f6f81c03455019743bcf1d8",
@@ -687,7 +696,12 @@
         "/usr/local/lib/python3.13/site-packages/langchain_openai/chatgpt_oauth.py": "f7ccbe5fe7ab1070977c81305ee20aff84b024e21fdf3466f0fd93eec94c56da",
         "/usr/local/lib/python3.13/site-packages/pybase64/_fallback.py": "208ff052906c37bc71039fadf63eacfb60402bef677f379c85f37b4728f5144d",
         "/usr/local/lib/python3.13/site-packages/pydantic/types.py": "7e961c1a702770ae108da166de366da98c31258cc1eeb2493df025f3d7a6cf24",
-        "/usr/local/lib/python3.13/site-packages/setuptools/_vendor/wheel/wheelfile.py": "9bf83fed336c129fa3fb19ef4abe720cb1056f59e1c8e6ee7aaf50e7fd7f9410"
+        "/usr/local/lib/python3.13/site-packages/setuptools/_vendor/wheel/wheelfile.py": "9bf83fed336c129fa3fb19ef4abe720cb1056f59e1c8e6ee7aaf50e7fd7f9410",
+        "/app/app/evals/agent_benchmark.py": "a9ffca232f4f76e2e3fca9c7a2aa9642bdcce125b6e2ee0672a60a43d8f4e54b",
+        "/app/app/evals/agent_replay.py": "2fa6cd62f0dedf690fa25121ecb02c80d566b311d2e4984f1d9c98cc84a07f8b",
+        "/app/app/evals/provider_stream.py": "bce07e94314777ef0e60b4633398de7046abfa406a65b5b0eafe7b1e56706af8",
+        "/app/app/evals/provider_usage.py": "a76685142d45c6f7272589729c7d9ce68001ee2d72453173056527d7342791b2",
+        "/app/run.py": "0a201098dabeed66227c6199e6dc654212bd661a6a25609a80968cac8484736f"
       },
       "requires_architecture": "amd64",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
@@ -703,16 +717,24 @@
         "libc6": "2.41-12+deb13u6+trip6"
       },
       "ids": [
-        "CVE-2018-20796"
+        "CVE-2018-20796",
+        "CVE-2026-145112"
       ],
       "classification": "not_affected_execution_path",
-      "reason": "glibc POSIX regex remains. Application re/regex and actual Python ELF imports do not route HTTP patterns to libc regex. Remaining system CLI callers are not invoked by the application; arbitrary administrator use is excluded.",
+      "reason": "The default Agent and readiness entry points have no POSIX regex call path. Review of the candidate root filesystem, the full application source and the native dependency closure found POSIX regex only in system tools and libraries outside this execution path.",
       "references": [
-        "https://security-tracker.debian.org/tracker/CVE-2018-20796"
+        "https://security-tracker.debian.org/tracker/CVE-2018-20796",
+        "https://security-tracker.debian.org/tracker/CVE-2026-145112",
+        "https://seclists.org/oss-sec/2026/q4/1033"
       ],
-      "review_record": "docs/evidence/security-20261121/agent-execution-paths.json",
+      "review_record": "docs/evidence/security-v0.2.3/agent-glibc-posix-regex-review.json",
       "file_sha256": {
-        "/usr/lib/x86_64-linux-gnu/libc.so.6": "21f1d6aa76eadf1e9767a35be8a0550d9ae4c5fbf3eb43a5359f7e1ef650182d"
+        "/usr/lib/x86_64-linux-gnu/libc.so.6": "21f1d6aa76eadf1e9767a35be8a0550d9ae4c5fbf3eb43a5359f7e1ef650182d",
+        "/usr/local/bin/python3.13": "73efccb6aa17a74869ef6f11e0a0118b0f27693ea85f36c7a3758c307fd8914f",
+        "/usr/local/lib/libpython3.13.so.1.0": "7192c3901762b95f2fe25783924575666469dcd851ad92b46588e609dced0d6b",
+        "/usr/local/lib/python3.13/site-packages/chromadb_rust_bindings/chromadb_rust_bindings.abi3.so": "a9794735847c3a78c15931d869cee8368fddbb10048c3d098bc09a14130075ad",
+        "/usr/local/lib/python3.13/site-packages/meteorjson/meteorjson.cpython-313-x86_64-linux-gnu.so": "77415c2b381738f2c3924562a738afc05c5f349967bda0e824fab20b5d810e17",
+        "/usr/local/lib/python3.13/site-packages/pypdfium2_raw/libpdfium.so": "1197ece1d0d65b55c7e91b42a1e0be94cfe22a68fe1c456cd9116f02e096f840"
       },
       "requires_source_lf_sha256": {
         "/app/app/__init__.py": "69609b3057e1fe0a6d4984ad8f2f75236e8fc3195f6f81c03455019743bcf1d8",
@@ -787,7 +809,12 @@
         "/usr/local/lib/python3.13/site-packages/langchain_openai/chatgpt_oauth.py": "f7ccbe5fe7ab1070977c81305ee20aff84b024e21fdf3466f0fd93eec94c56da",
         "/usr/local/lib/python3.13/site-packages/pybase64/_fallback.py": "208ff052906c37bc71039fadf63eacfb60402bef677f379c85f37b4728f5144d",
         "/usr/local/lib/python3.13/site-packages/pydantic/types.py": "7e961c1a702770ae108da166de366da98c31258cc1eeb2493df025f3d7a6cf24",
-        "/usr/local/lib/python3.13/site-packages/setuptools/_vendor/wheel/wheelfile.py": "9bf83fed336c129fa3fb19ef4abe720cb1056f59e1c8e6ee7aaf50e7fd7f9410"
+        "/usr/local/lib/python3.13/site-packages/setuptools/_vendor/wheel/wheelfile.py": "9bf83fed336c129fa3fb19ef4abe720cb1056f59e1c8e6ee7aaf50e7fd7f9410",
+        "/app/app/evals/agent_benchmark.py": "a9ffca232f4f76e2e3fca9c7a2aa9642bdcce125b6e2ee0672a60a43d8f4e54b",
+        "/app/app/evals/agent_replay.py": "2fa6cd62f0dedf690fa25121ecb02c80d566b311d2e4984f1d9c98cc84a07f8b",
+        "/app/app/evals/provider_stream.py": "bce07e94314777ef0e60b4633398de7046abfa406a65b5b0eafe7b1e56706af8",
+        "/app/app/evals/provider_usage.py": "a76685142d45c6f7272589729c7d9ce68001ee2d72453173056527d7342791b2",
+        "/app/run.py": "0a201098dabeed66227c6199e6dc654212bd661a6a25609a80968cac8484736f"
       },
       "requires_architecture": "amd64",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
