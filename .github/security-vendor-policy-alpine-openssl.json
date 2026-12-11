@@ -23,7 +23,7 @@
     "deploy/images/openssl-backport/README.md": "7303f767f631d7a48b4e1ccd2197193c0929df75839ffef05f8fd4521c2303f6",
     "deploy/images/openssl-backport/recipe.tar.gz": "33b117425f4230d91fc532e2c509cca11595cd864589e53e5c9e0fd2d730396e",
     "deploy/images/openssl-backport/source.lock": "9b39a2c94afd611d634a78a2fd22178e13ba316e5df998cc1fc9855fee32665c",
-    "deploy/images/postgres.Dockerfile": "06d3c828e58914c27310a6664b13ef1733e9b7c47b46e4c23f649efb4671f7fe",
+    "deploy/images/postgres.Dockerfile": "8f7463136585f7dce6aef857dbf55a798c60df7726b632efde243cff9c7c9e1e",
     "deploy/images/prometheus.Dockerfile": "40f145671c72238f5c52998ac5d559db683a1af7d6e8e521325c5c8828062e36",
     "frontend/Dockerfile": "5e7e3e1bcfce738af8f4ec6bf0496b0c3c8983e741186c5a2b4393825b950b32",
     "frontend/security/openssl-backport/build.sh": "7aac4b2530d8bf8da6f09a3bd714c221785ee01d1fc835981eafd26b0518e6fc",

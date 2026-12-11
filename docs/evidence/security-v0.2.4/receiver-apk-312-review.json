@@ -1,0 +1,44 @@
+{
+  "reviewed_source": "0acf4b5870ca4d93fa4eaadb8126bf9f45043660",
+  "workflow_run": 48740658751,
+  "workflow_job": 149831979376,
+  "github_artifact": 16499938675,
+  "image_id": "sha256:51077c5eec355da17f16e7ca74857f1df4d1ac123bd931c58f48db47948dbb09",
+  "inventory_sha256": "073bde9883ddb6f974a85f9c22effc0907e1195fea2cefcf2cbfa29961b6f23e",
+  "raw_scan_sha256": "b2cd66f60b81bfe2f21ca22cbb7bd0eb113a5ad39f57b25ba51b5244acce816d",
+  "rootfs_sha256": "6875bcd4889dc01595666b42e724a93aa9488754c895746987629488059704c1",
+  "apk_version_delta": {
+    "apk-tools": [
+      "3.0.11-r0",
+      "3.0.12-r0"
+    ],
+    "libapk": [
+      "3.0.11-r0",
+      "3.0.12-r0"
+    ]
+  },
+  "official_archives": {
+    "apk-tools": {
+      "source": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/apk-tools-3.0.12-r0.apk",
+      "archive_sha256": "98239ea644e80a15919036b316e47cf182aeba291ea27627072ae7a8c87f70f0",
+      "installed_elf": "/sbin/apk",
+      "elf_sha256": "1490f99d43cb0589755d90fdc45d02094542b264448a14c2502f4e627ef17300"
+    },
+    "libapk": {
+      "source": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libapk-3.0.12-r0.apk",
+      "archive_sha256": "f4096e560465609147d075bd6a80f6fe1d1000b173aba83ee2e46c27ce85c7cd",
+      "installed_elf": "/usr/lib/libapk.so.3.0.0",
+      "elf_sha256": "27fa374852c8fb3cab1a3fb73352095faeaeb54ed1c2703a8da7f0164660a5c4"
+    }
+  },
+  "verification": "The pinned Alpine 3.24 keyring accepted both APK signatures. Both archive ELF payloads matched the rootfs exported from the candidate, verified against its CI SHA-256.",
+  "unchanged_exact_predicates": [
+    "All other installed packages and per-package architectures",
+    "Receiver entrypoint, command and user",
+    "CPython, patched modules and runtime build manifest bytes",
+    "All nine raw findings match the previously reviewed binary patch carriers"
+  ],
+  "predecessor_review": "docs/evidence/security-v0.2.3/receiver-apk-delta.json",
+  "scope": "Existing CPython fixes in one exact Alpine runtime assembly.",
+  "new_risk_acceptance": 0
+}
