@@ -16,7 +16,7 @@
 
 当前已验收的日常组合使用 v0.2.3 Agent 和 v0.2.1 Java 后端、前端。三个应用按各自公开镜像摘要固定，四个配套服务按已验收的本地镜像 ID 固定。实际配置以私有 Compose 中的 `services.*.image` 为准。2026-12-10 验收核对了 Flyway V23、两个监控目标和原上传文件摘要，随后停止七个容器。下方 `ps -a` 可查看实时状态。[v0.2.3 升级](container-distribution.md#v023-升级) · [真实容器验收](../evidence/agent-evaluation-v0.2.3/report.md#真实容器验收)
 
-本机定时备份保持停用。v0.2.3 升级前保存了原 Compose 配置，并验证了私有恢复点。需要恢复业务数据时，应使用经过隔离恢复验证的成套备份。[备份与恢复](java-migration.md#备份和恢复)
+本机定时备份保持停用。Prometheus 根据数据库中的备份成功心跳判断新鲜度。本机心跳超过 24 小时、异机心跳缺失或超过 48 小时，各持续 5 分钟后触发相应告警。手工恢复点是否仍可用需核对实际载荷与校验清单。[备份与恢复](java-migration.md#备份和恢复)
 
 本机维护管理员已完成正常注册、Bootstrap、MFA 确认及密码＋TOTP 重新登录。私有凭据保存在 `.codex-optimization/daily-window/runtime/maintenance-admin.private.json`，仅在本机读取。服务启动后通过正常登录进入 `/admin/operations`、`/knowledge/admin` 等管理页面；管理员权限继续受 MFA、账号状态和审计约束。
 
