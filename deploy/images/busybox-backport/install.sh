@@ -12,8 +12,8 @@ if ! apk --no-network info -e 'busybox=1.37.0-r31' > /dev/null \
     printf '%s\n' 'BusyBox backport requires the reviewed Alpine r31 or r32 package' >&2
     exit 1
 fi
-# Trust this build's package key only for this install; it is not a runtime trust anchor.
-apk --keys-dir "$key_dir" add --no-network "$package_dir"/*.apk
+# This transaction uses only signed local packages and the installed package database.
+apk --repositories-file /dev/null --keys-dir "$key_dir" add --no-network --no-cache "$package_dir"/*.apk
 mkdir -p /usr/local/share/tripplanner/busybox-backport
 cp /tmp/trip-busybox/provenance/* /usr/local/share/tripplanner/busybox-backport/
 sha256sum /bin/busybox /usr/bin/ssl_client > /usr/local/share/tripplanner/busybox-backport/runtime-sha256.txt

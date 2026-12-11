@@ -11,7 +11,8 @@ if apk --no-network info -e openssl > /dev/null; then
     set -- "$@" "$root/packages/openssl-$PACKAGE_VERSION.apk"
 fi
 apk --keys-dir "$root/keys" verify "$@"
-apk --keys-dir "$root/keys" add --no-network --no-cache "$@"
+# The temporary build key authenticates the local APKs only.
+apk --repositories-file /dev/null --keys-dir "$root/keys" add --no-network --no-cache "$@"
 for package in "$@"; do
     name=${package##*/}
     apk --no-network info -e "${name%-$PACKAGE_VERSION.apk}=$PACKAGE_VERSION" > /dev/null
