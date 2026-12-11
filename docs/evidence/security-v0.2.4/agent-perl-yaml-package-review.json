@@ -1,0 +1,41 @@
+{
+  "reviewed_on": "2026-12-11",
+  "advisory": "CVE-2026-148636",
+  "references": [
+    "https://security-tracker.debian.org/tracker/CVE-2026-148636",
+    "https://packages.debian.org/trixie/amd64/perl-base/filelist",
+    "https://packages.debian.org/trixie/all/perl-modules-5.40/filelist"
+  ],
+  "raw_scan_workflow": "https://github.com/W205614/langchain-trip-planner/actions/runs/48738822137",
+  "candidate_image_id": "sha256:6d4a361ee55e73e012d58cbecf4feb18970891cbebf8a1f47ac5c1edbdb0459a",
+  "candidate_package": {
+    "name": "perl-base",
+    "version": "5.40.1-6+deb13u1"
+  },
+  "affected_component": "CPAN::Meta::YAML",
+  "debian_component_package": "perl-modules-5.40 or libcpan-meta-yaml-perl",
+  "candidate_package_inventory_verified_absent": [
+    "perl",
+    "perl-modules-5.40",
+    "libcpan-meta-yaml-perl"
+  ],
+  "candidate_existing_executable_absence_verified": [
+    "/usr/bin/perl",
+    "/usr/bin/perl5.40.1"
+  ],
+  "local_prior_release_inventory_cross_check": "The previously deployed exact perl-base version has neither the executable nor the YAML module. A filesystem scan and the package file list found no CPAN/Meta/YAML.pm.",
+  "release_required_missing_paths": [
+    "/usr/bin/perl",
+    "/usr/bin/perl5.40.1",
+    "/usr/lib/x86_64-linux-gnu/perl-base/CPAN/Meta/YAML.pm",
+    "/usr/share/perl/5.40.1/CPAN/Meta/YAML.pm",
+    "/usr/share/perl/5.40/CPAN/Meta/YAML.pm",
+    "/usr/share/perl5/CPAN/Meta/YAML.pm"
+  ],
+  "release_required_file_sha256": {
+    "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce",
+    "/var/lib/dpkg/info/perl-base.list": "4bd6abff4e3c6268ab8541d8f335e7899506dd6522f41db5d549caa6eb7d44de"
+  },
+  "classification": "not_affected_component_absent",
+  "boundary": "A finding against the Debian source package is retained in the raw scan. The release assessment applies only to an image with the exact installed perl-base package, both fingerprinted runtime files, and the specified packages and module paths absent."
+}

@@ -259,9 +259,50 @@
     "docs/evidence/security-v0.1.11/agent-restricted-runtime-tools.json": "f6e423f9bc7c3b06fbccb772c47828e38f8b4666533d21a2f408805c2efd65e2",
     "docs/evidence/security-v0.2.3/agent-source-review.json": "ea3853a4f3865deeca734b6fdf7e14a8b9b0027c773c02a0c7a30eee02413afa",
     "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json": "3a8e0cea6856507159d99b9e415c03dec247d26d1f5953c132a5e33731ed8577",
-    "docs/evidence/security-v0.2.3/agent-glibc-posix-regex-review.json": "0febeeecee795827a61d917e6a23f128925ddc197bd246699c001f47e18507da"
+    "docs/evidence/security-v0.2.3/agent-glibc-posix-regex-review.json": "0febeeecee795827a61d917e6a23f128925ddc197bd246699c001f47e18507da",
+    "docs/evidence/security-v0.2.4/agent-perl-yaml-package-review.json": "3d775e09a27afff7021b7e7ff3dbb9e484fe6fe31e07caf2b9006edc51056a36"
   },
   "assessments": [
+    {
+      "distribution": "debian",
+      "release": "13",
+      "artifact_type": "deb",
+      "artifact_versions": {
+        "perl-base": "5.40.1-6+deb13u1"
+      },
+      "requires_dpkg": {
+        "perl-base": "5.40.1-6+deb13u1"
+      },
+      "requires_packages_absent": [
+        "perl",
+        "perl-modules-5.40",
+        "libcpan-meta-yaml-perl"
+      ],
+      "ids": [
+        "CVE-2026-148636"
+      ],
+      "classification": "not_affected_component_absent",
+      "reason": "The advisory affects CPAN::Meta::YAML. The retained perl-base package lists no YAML module, the distribution packages providing it are absent, and the Perl executables and exact module paths are absent in this image.",
+      "references": [
+        "https://security-tracker.debian.org/tracker/CVE-2026-148636",
+        "https://packages.debian.org/trixie/amd64/perl-base/filelist",
+        "https://packages.debian.org/trixie/all/perl-modules-5.40/filelist"
+      ],
+      "review_record": "docs/evidence/security-v0.2.4/agent-perl-yaml-package-review.json",
+      "file_sha256": {
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce",
+        "/var/lib/dpkg/info/perl-base.list": "4bd6abff4e3c6268ab8541d8f335e7899506dd6522f41db5d549caa6eb7d44de"
+      },
+      "absent_paths": [
+        "/usr/bin/perl",
+        "/usr/bin/perl5.40.1",
+        "/usr/lib/x86_64-linux-gnu/perl-base/CPAN/Meta/YAML.pm",
+        "/usr/share/perl/5.40.1/CPAN/Meta/YAML.pm",
+        "/usr/share/perl/5.40/CPAN/Meta/YAML.pm",
+        "/usr/share/perl5/CPAN/Meta/YAML.pm"
+      ],
+      "requires_architecture": "amd64"
+    },
     {
       "distribution": "debian",
       "release": "13",

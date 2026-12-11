@@ -6,11 +6,11 @@
   "archive_bytes": 916361,
   "go_toolchain": "1.27.5",
   "dependency_patches": {
-    "golang.org/x/net": "v0.62.0"
+    "golang.org/x/net": "v0.64.0"
   },
   "lock_sha256": {
-    "alertmanager.go.mod": "4423e9afee3914bbd481b67cc562f643739df94688bcd998083cb24440d0e06d",
-    "alertmanager.go.sum": "a655d604cb12a056f704a25017eb05040844fc75e6add4ee77fa99f9afa0b4d5"
+    "alertmanager.go.mod": "f6b4b056f13e975f8ecee78240597f4bad410a80c9f5271e0ede60a809dfc2aa",
+    "alertmanager.go.sum": "789fad7a9abf7473190e0dcb0b81721b526a5aa7ce72eaee4763221f520b6c70"
   },
   "prometheus": {
     "version": "3.16.0",
@@ -20,14 +20,15 @@
     "source_archive_sha256": "5691de55569c79ac40b5ddef0336cfd13f8b50ae85e541f401af16be45b9a270",
     "official_web_ui_sha256": "000a45231f6dd22a5703218aad3ee11da125c8a44d1824a27670416c07531001",
     "dependency_patches": {
-      "golang.org/x/net": "v0.62.0"
+      "golang.org/x/net": "v0.64.0"
     },
     "official_compress_version": "v1.20.3",
-    "binary_policy": "Official source and builtinassets UI; only x/net is raised for GO-2026-6860; build-info checks both security dependency versions.",
+    "binary_policy": "Official source and builtinassets UI; Go 1.27.5 and x/net v0.64.0 address GO-2026-7051 and GO-2026-7052; build info also verifies the retained compression dependency.",
     "lock_sha256": {
-      "prometheus.go.mod": "f7e438f3e92cbd4f9644a71c08e18dadcecb1bbfe85b1da5badcabdc56c0aa95",
-      "prometheus.go.sum": "154eefa834955d0b817ba16011c74ef7acb29181c8a06b36b8e0a6b62ed218fa"
-    }
+      "prometheus.go.mod": "abf2bbacf402321bbc6cee46b8fc907f848222584467a8cd253f399ef6a18567",
+      "prometheus.go.sum": "1cd4eb104e67ab8fa5d03e962db18760905781fbc6d994084c5464e400daebd1"
+    },
+    "go_toolchain": "1.27.5"
   },
   "official_web_ui": {
     "url": "https://github.com/prometheus/alertmanager/releases/download/v0.35.1/alertmanager-web-ui-0.35.1.tar.gz",

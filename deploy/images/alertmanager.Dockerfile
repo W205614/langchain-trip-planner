@@ -29,14 +29,14 @@ RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache
       if [ "$attempt" -eq 3 ]; then exit 1; fi; sleep 2; \
     done \
     && go mod verify \
-    && go build -p 2 -mod=readonly -trimpath -ldflags="-s -w -X github.com/prometheus/common/version.Version=0.35.1 -X github.com/prometheus/common/version.Revision=cc2a702d3833dcdb115465827b2820cdef8a0a38-security1" -o /out/alertmanager ./cmd/alertmanager \
-    && go build -p 2 -mod=readonly -trimpath -ldflags="-s -w -X github.com/prometheus/common/version.Version=0.35.1 -X github.com/prometheus/common/version.Revision=cc2a702d3833dcdb115465827b2820cdef8a0a38-security1" -o /out/amtool ./cmd/amtool
+    && go build -p 2 -mod=readonly -trimpath -ldflags="-s -w -X github.com/prometheus/common/version.Version=0.35.1 -X github.com/prometheus/common/version.Revision=cc2a702d3833dcdb115465827b2820cdef8a0a38-security2" -o /out/alertmanager ./cmd/alertmanager \
+    && go build -p 2 -mod=readonly -trimpath -ldflags="-s -w -X github.com/prometheus/common/version.Version=0.35.1 -X github.com/prometheus/common/version.Revision=cc2a702d3833dcdb115465827b2820cdef8a0a38-security2" -o /out/amtool ./cmd/amtool
 RUN for binary in alertmanager amtool; do \
       go version -m /out/$binary > /out/$binary.buildinfo \
       && grep -q 'go.opentelemetry.io/otel/sdk[[:space:]]v1.47.0' /out/$binary.buildinfo \
       && grep -q 'go.opentelemetry.io/otel/trace[[:space:]]v1.47.0' /out/$binary.buildinfo \
       && grep -q 'go.opentelemetry.io/otel/exporters/otlp/otlptrace[[:space:]]v1.47.0' /out/$binary.buildinfo \
-      && grep -q 'golang.org/x/net[[:space:]]v0.62.0' /out/$binary.buildinfo || exit 1; \
+      && grep -q 'golang.org/x/net[[:space:]]v0.64.0' /out/$binary.buildinfo || exit 1; \
     done
 FROM alpine:3.24
 RUN apk upgrade --no-cache && apk add --no-cache ca-certificates tzdata \
@@ -58,6 +58,6 @@ VOLUME ["/alertmanager"]
 ARG VCS_REF=unknown
 LABEL org.opencontainers.image.revision=$VCS_REF \
       org.opencontainers.image.source="https://github.com/W205614/langchain-trip-planner" \
-      io.tripplanner.upstream="alertmanager-v0.35.1-security1"
+      io.tripplanner.upstream="alertmanager-v0.35.1-security2"
 ENTRYPOINT ["/bin/alertmanager"]
 CMD ["--config.file=/etc/alertmanager/alertmanager.yml", "--storage.path=/alertmanager"]
