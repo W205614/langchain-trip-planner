@@ -15,7 +15,7 @@ records=[];generated={};crates={};git_sources={}
 for name,version,repository,commit,blob in (
     ('langchain-text-splitters','1.1.2','langchain-ai/langchain','58c4e5bbdd9d18d7fe7ec83b5a05477d06fe2a8e','3957738673765912ca83a0048f833e095d61e087'),
     ('langsmith','0.11.2','langchain-ai/langsmith-sdk','70933ea19d5fa0a182369930b63552aa36135af9','136a251bf3a98cd47ba4c4cf5d2517d37236eaa1')):
-    if f'python/{name}-{version}.tar.gz' not in metadata['downloads']:
+    if not any(f'python/{slug}-{version}.tar.gz' in metadata['downloads'] for slug in (name,name.replace('-','_'))):
         continue
     relative=f'licenses/python/{name}-{version}/UPSTREAM-LICENSE.txt'
     path=collector.fetch(f'https://raw.githubusercontent.com/{repository}/{commit}/LICENSE',relative,immutable=True)
