@@ -69,7 +69,7 @@ Packages 列表读取、指定版本读取、推送及公开可见性分别验�
 
 ## v0.2.4 的不可变身份
 
-以 [v0.2.4 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.4) 和校验后的 [container-manifest.json](https://github.com/W205614/langchain-trip-planner/releases/download/v0.2.4/container-manifest.json) 为准。三个公开应用镜像均为 Linux/amd64。已有环境固定 Agent 时，在仓库名后使用实际 Registry manifest 摘要，勿使用本机配置摘要。
+以 [v0.2.4 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.4) 和校验后的 [container-manifest.json](https://github.com/W205614/langchain-trip-planner/releases/download/v0.2.4/container-manifest.json) 为准。三个公开应用镜像均为 Linux/amd64。已有环境固定 Agent 和前端时，在相应仓库名后使用公开 Registry manifest 的摘要。
 
 ## v0.2.3 升级
 
