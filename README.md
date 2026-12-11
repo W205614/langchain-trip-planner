@@ -19,7 +19,8 @@
 ## v0.2.4 安全更新
 
 - Agent 改用 MeteorJSON，移除涉及四项安全公告的原 orjson 发行包。沿用 ChromaDB 1.5.9 和既有索引格式。
-- 配套 Alertmanager 的源码构建版本更新到 0.35.1。已有七服务环境可按摘要升级 Agent，数据库沿用 Flyway V23。[升级与制品核对](docs/operations/container-distribution.md#v024-升级)
+- 配套 Alertmanager 的源码构建版本更新到 0.35.1。已有七服务环境可按摘要升级 Agent 和前端，数据库沿用 Flyway V23。[升级与制品核对](docs/operations/container-distribution.md#v024-升级)
+- 前端升级到 NGINX 1.30.9，修复本轮镜像复扫的六项公告。[NGINX 官方安全公告](https://nginx.org/en/security_advisories.html)
 - Alpine 回补构建将签名的本地 BusyBox 和 OpenSSL 包安装与上游仓库索引分开，适配更新后的 apk 工具链。
 - Alertmanager、Prometheus 和可选 Caddy 的构建使用 Go 1.27.5 与 `golang.org/x/net` v0.64.0。[GO-2026-7051](https://go.googlesource.com/vulndb/+/refs/heads/master/data/reports/GO-2026-7051.yaml) · [GO-2026-7052](https://go.googlesource.com/vulndb/+/refs/heads/master/data/reports/GO-2026-7052.yaml)
 

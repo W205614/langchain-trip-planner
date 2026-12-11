@@ -58,6 +58,14 @@ NGINX_RELEASES = {
         'docker_commit': 'd6e8ee84e5fa87b7279a3a25b0b6de7d55c24f3e',
         'key_sha512': 'e09fa32f0a0eab2b879ccbbc4d0e4fb9751486eedda75e35fac65802cc9faa266425edf83e261137a2f4d16281ce2c1a5f4502930fe75154723da014214f0655',
     },
+    '1.30.9': {
+        'version': '1.30.9', 'release': '1', 'njs': '1.0.2', 'acme': '0.4.2',
+        'quickjs': '2025.09.13', 'quickjs_commit': 'fa628f8c523ecac8ce560c081411e91fcaba2d20',
+        'pkg_oss_commit': 'c84a4c9f782dfca525f8129d339ebe3a0be8a39d',
+        'pkg_oss_sha512': '6f7cdf1c4f29b7a13fd3c0a75d74bd65431fb594256a21a04044145cd18e52d08d1a244fd8b3d7120b38c7a82145847ed9a0f9355af71962fe7f1d88a6658646',
+        'docker_commit': '0f97ccfcfb9b2c1947583e741d33ee2535953ffa',
+        'key_sha512': 'e09fa32f0a0eab2b879ccbbc4d0e4fb9751486eedda75e35fac65802cc9faa266425edf83e261137a2f4d16281ce2c1a5f4502930fe75154723da014214f0655',
+    },
 }
 NGINX_PACKAGES = {'nginx', 'nginx-module-acme', 'nginx-module-geoip',
                   'nginx-module-image-filter', 'nginx-module-njs', 'nginx-module-xslt'}
