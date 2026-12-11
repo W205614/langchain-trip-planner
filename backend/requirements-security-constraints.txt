@@ -17,4 +17,6 @@ opentelemetry-semantic-conventions==0.66b2
 urllib3==2.8.0
 # CVE-2026-118667: encode identifiers in the SDK v3 stream request paths.
 langgraph==1.2.14
-langgraph-sdk==0.4.6
+# These SDK releases use the patched serializer for the orjson advisories.
+langgraph-sdk==0.4.16
+langsmith==0.16.12

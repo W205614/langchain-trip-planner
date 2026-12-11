@@ -1,2 +1,3 @@
-# Locked Python 3.13 runtime; original direct dependencies: requirements.in
+# Locked Python 3.13 runtime. Run python install_requirements.py from backend/.
+-c requirements-no-orjson.txt
 -r requirements.lock
