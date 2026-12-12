@@ -118,6 +118,10 @@ def main() -> int:
             if args.stage == "plan":
                 report["passed"] = True
             else:
+                planning_response = client.get(f"/api/trips/{original_id}/planning-input")
+                planning_response.raise_for_status()
+                planning = planning_response.json()["data"]
+                assert planning["trip_version"] == before["version"]
                 if "conversation_id" not in state:
                     created = client.post("/api/assistant/conversations", json={"active_trip_id": original_id})
                     created.raise_for_status()
@@ -143,7 +147,10 @@ def main() -> int:
                 quality = proposal["quality"]
                 assert quality["assistant_proposal_status"] == "pending"
                 assert quality["assistant_confirmation_required"] is True
-                assert quality["revision_parent"] == {"record_id": original_id, "version": before["version"]}
+                assert quality["revision_parent"] == {
+                    "record_id": original_id, "version": before["version"],
+                    "planning_revision": planning["planning_revision"],
+                }
                 assert record(client, original_id)["plan"] == before["plan"]
                 assert record(client, original_id)["version"] == before["version"]
                 report["proposal"] = {"record_id": proposal_id, "validated_outcome": quality["validated_outcome"],
