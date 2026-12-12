@@ -7,6 +7,7 @@ import os
 import json
 import logging
 import sqlite3
+import time
 from contextlib import contextmanager
 from pathlib import Path
 from ..core.exceptions import BizException
@@ -19,7 +20,7 @@ class CallBudgetExceeded(BizException, RuntimeError):
         super().__init__(detail, status_code=429, code=code)
 
 
-def reserve(kind: str, *, reserved_tokens: int | None = None, map_protocol: str = "rest") -> None:
+def reserve(kind: str, *, reserved_tokens: int | None = None, map_protocol: str = "rest") -> dict | None:
     if kind not in LIMITS:
         raise ValueError("Unknown outbound call category")
     if kind=="amap" and map_protocol!="rest" and (os.getenv("FINAL_RUN_ID") or os.getenv("FINAL_ACCEPTANCE_RUN_ID")):
@@ -74,11 +75,11 @@ def _report_response(response):
     receipt=response.request.extensions.get("trip.reservation")
     audit = response.request.extensions.get("trip.eval_usage")
     content_type = response.headers.get("content-type", "")
-    if audit and response.is_success and "text/event-stream" in content_type:
+    if (receipt or audit) and response.is_success and "text/event-stream" in content_type:
         from ..evals.provider_stream import CompletionEvents, ObservedStream
         status_code = response.status_code
         request_id = response.headers.get("x-request-id")
-        response.stream = ObservedStream(response.stream, CompletionEvents(audit.started),
+        response.stream = ObservedStream(response.stream, CompletionEvents(audit.started if audit else time.perf_counter()),
             lambda events: _record_stream(audit, receipt, status_code, request_id, events))
     elif (receipt or audit) and response.is_success and "application/json" in content_type:
         response.read()
@@ -115,10 +116,11 @@ def _record_json(audit, receipt, response):
 
 def _record_stream(audit, receipt, status_code, request_id, events):
     from .durable_execution import report_outbound_usage
-    status = "completed" if events.usage is not None else "response_without_usage"
-    _record_eval(audit, status=status if events.done else "stream_incomplete", http_status=status_code,
-                 provider_request_id=request_id, model=events.model,
-                 usage=events.usage, ttft=events.ttft)
+    if audit:
+        status = "completed" if events.usage is not None else "response_without_usage"
+        _record_eval(audit, status=status if events.done else "stream_incomplete", http_status=status_code,
+                     provider_request_id=request_id, model=events.model,
+                     usage=events.usage, ttft=events.ttft)
     report_outbound_usage(receipt, events.usage)
 
 
@@ -144,6 +146,7 @@ def _reserve_request(request,kind):
             model=model if isinstance(model, str) else None, input_bound=input_bound, output_bound=output_bound,
             operation="embeddings" if kind == "embedding" else "chat_completions",
             java_request_key=receipt.get("request_key") if receipt else None)
+    if receipt or "trip.eval_usage" in request.extensions:
         # Preserve parseable raw SSE at the transport boundary.
         request.headers["Accept-Encoding"] = "identity"
 
@@ -157,7 +160,7 @@ def async_hooks(kind: str):
         receipt = response.request.extensions.get("trip.reservation")
         audit = response.request.extensions.get("trip.eval_usage")
         content_type = response.headers.get("content-type", "")
-        if audit and response.is_success and "text/event-stream" in content_type:
+        if (receipt or audit) and response.is_success and "text/event-stream" in content_type:
             from ..evals.provider_stream import CompletionEvents, ObservedAsyncStream
             status_code = response.status_code
             request_id = response.headers.get("x-request-id")
@@ -165,7 +168,7 @@ def async_hooks(kind: str):
             async def finish(events):
                 await asyncio.to_thread(_record_stream, audit, receipt, status_code, request_id, events)
 
-            response.stream = ObservedAsyncStream(response.stream, CompletionEvents(audit.started), finish)
+            response.stream = ObservedAsyncStream(response.stream, CompletionEvents(audit.started if audit else time.perf_counter()), finish)
         elif (receipt or audit) and response.is_success and "application/json" in content_type:
             await response.aread()
             await asyncio.to_thread(_record_json, audit, receipt, response)

@@ -136,3 +136,47 @@ def test_map_and_embedding_prohibited_in_model_comparison_but_accounted_in_live(
     assert (amap["phase"], amap["kind"], amap["operation"], amap["estimated_usd"]) == ("live", "amap", "maps_weather", None)
     assert embedding["output_tokens"] == 0
     assert embedding["estimated_usd"] == pytest.approx(0.0000013)
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize("usage", [USAGE, None])
+def test_ordinary_stream_reports_only_observed_usage_to_java(monkeypatch, asynchronous, usage):
+    from app.services import durable_execution
+
+    monkeypatch.delenv("TRIP_EVAL_USAGE_LEDGER", raising=False)
+    reports = []
+
+    def journal(method, path, payload, **kwargs):
+        assert method == "POST"
+        if path.endswith("/reserve"):
+            return {"run_id": "test"}
+        assert path.endswith("/report")
+        reports.append(payload)
+        return {}
+
+    monkeypatch.setenv("OUTBOUND_LEDGER_REQUIRED", "true")
+    monkeypatch.setattr(durable_execution, "_call", journal)
+    raw = b"data: " + json.dumps({"usage": usage, "choices": []}).encode() + b"\r\n\r\ndata: [DONE]\n\n"
+
+    def respond(request):
+        assert request.headers["Accept-Encoding"] == "identity"
+        chunks = [raw[:12], raw[12:-10], raw[-10:]]
+        return httpx.Response(200, headers={"content-type": "text/event-stream"},
+                              **({"stream": Chunks(chunks)} if asynchronous else {"content": iter(chunks)}))
+
+    transport = httpx.MockTransport(respond)
+
+    async def run():
+        async with httpx.AsyncClient(transport=transport, event_hooks=async_hooks("text")) as client:
+            async with client.stream("POST", URL, json={**REQUEST, "stream": True}) as response:
+                assert await response.aread() == raw
+                return response.request.extensions["trip.reservation"]
+
+    if asynchronous:
+        receipt = asyncio.run(run())
+    else:
+        with httpx.Client(transport=transport, event_hooks=hooks("text")) as client:
+            with client.stream("POST", URL, json={**REQUEST, "stream": True}) as response:
+                assert response.read() == raw
+                receipt = response.request.extensions["trip.reservation"]
+    assert reports == ([{**receipt, "input_tokens": 100, "output_tokens": 20}] if usage else [])
