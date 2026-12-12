@@ -2,6 +2,7 @@ name: CI
 
 env:
   VALIDATION_ROUTE_PAUSE_SECONDS: "30"
+  VALIDATION_AMAP_WEB_JS_KEY: offline-test-key
   BUILD_REVISION: ${{ github.sha }}
 
 on:
@@ -166,7 +167,6 @@ jobs:
           LLM_MODEL_ID=test-model
           JWT_SECRET_KEY=test-jwt-secret-for-ci-only-0123456789
           EOF
-          echo 'VITE_AMAP_WEB_JS_KEY=offline-test-key' > frontend/.env
           python -m pip install python-dotenv
           python backend/scripts/prepare_java_deployment.py
 

@@ -105,6 +105,8 @@ services:
       timeout: 3s
       retries: 20
   frontend:
+    environment:
+      AMAP_WEB_JS_KEY: ${VALIDATION_AMAP_WEB_JS_KEY:-}
     build:
       context: ./frontend
       args:
