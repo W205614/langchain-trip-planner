@@ -26,9 +26,10 @@ test('real browser reviews proposals and restores ordinary drafts without mixing
       page.getByRole('button', { name: '注册并登录', exact: true }).click(),
     ])
     expect(registration.status()).toBe(200)
-    await expect(page.getByRole('button', { name: /^退\s*出$/ })).toBeVisible()
-    await page.getByRole('button', { name: /^退\s*出$/ }).click()
-    await expect(page.getByRole('button', { name: /^退\s*出$/ })).toHaveCount(0)
+    await page.locator('.top-actions summary').click()
+    await page.getByRole('button', { name: '退出', exact: true }).click()
+    await expect(page.getByRole('button', { name: '登录', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: /我的行程/ })).toHaveCount(0)
     await expect.poll(() => page.evaluate(() => Boolean(sessionStorage.getItem('access_token')))).toBe(false)
     await page.goto('/login')
     await page.getByPlaceholder('用户名', { exact: true }).fill(username)
@@ -38,7 +39,9 @@ test('real browser reviews proposals and restores ordinary drafts without mixing
       page.getByRole('button', { name: '登 录', exact: true }).click(),
     ])
     expect(login.status()).toBe(200)
-    await expect(page.getByRole('button', { name: /^退\s*出$/ })).toBeVisible()
+    await page.locator('.top-actions summary').click()
+    await expect(page.getByRole('button', { name: '退出', exact: true })).toBeVisible()
+    await page.keyboard.press('Escape')
   })
 
   expect(await page.evaluate(() => sessionStorage.getItem('access_token')), 'Cookie login must not expose a JWT in Storage').toBeNull()
