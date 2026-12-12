@@ -19,7 +19,7 @@
           <div class="section-intro"><h2>时间与固定安排</h2><p>修改规划输入会使旧提案需要重新校验；保存不会自动改动当前行程。</p></div>
           <PlanningInputEditor v-if="planningInput" ref="planningEditor" v-model="planningInput" :days="trip.travel_days" :start-date="trip.plan?.start_date" :activities="planningActivities" :commitments-read-only="true" />
           <a-alert v-if="planningError" type="error" :message="planningError" show-icon />
-          <a-space class="toolbar"><a-button data-testid="planning-save" type="primary" :loading="busy" :disabled="!planningInput" @click="savePlanning">保存时间与约束</a-button><a-button :disabled="busy" @click="loadPlanning">重新加载</a-button><a-tag>输入修订 {{ planningRevision }}</a-tag></a-space>
+          <a-space class="toolbar"><a-button data-testid="planning-save" type="primary" :loading="busy" :disabled="!planningInput" @click="savePlanning">保存时间与约束</a-button><a-button :disabled="busy" @click="loadPlanning(true)">重新加载</a-button><a-tag>输入修订 {{ planningRevision }}</a-tag></a-space>
         </a-tab-pane>
         <a-tab-pane key="check" tab="行前核验">
           <div class="section-intro">
@@ -162,6 +162,7 @@
               </template>
             </a-list>
             <a-button type="primary" :disabled="!orderItems.length" :loading="busy" @click="saveOrder">保存顺序</a-button>
+            <a-button v-if="orderDirty" :disabled="busy" @click="resetOrder">放弃排序修改</a-button>
           </a-card>
         </a-tab-pane>
       </a-tabs>
@@ -184,6 +185,7 @@ import PlanningInputEditor from '@/components/trip/PlanningInputEditor.vue'
 import FactCompletionEditor from '@/components/trip/FactCompletionEditor.vue'
 import { createAssistantConversation, sendAssistantMessage, reverifyTrip } from '@/services/api'
 import CommitmentDetailsEditor from '@/components/trip/CommitmentDetailsEditor.vue'
+import { defaultPlanningInput } from '@/utils/planningInput'
 import type { PlanningInput } from '@/types'
 import type { FactGap } from '@/utils/factChecklist'
 
@@ -198,6 +200,9 @@ const tab = ref('check')
 const trip = ref<any>(null)
 const planningInput = ref<PlanningInput>()
 const planningRevision = ref(0)
+const savedPlanning = ref('')
+const planningDirty = computed(() => !!planningInput.value && JSON.stringify(planningInput.value) !== savedPlanning.value)
+const planningVersion = ref(0)
 const planningError = ref('')
 const planningEditor = ref<InstanceType<typeof PlanningInputEditor>>()
 const planningActivities = computed(() => (trip.value?.plan?.days || []).flatMap((d: any) => (d.attractions || []).filter((a: any) => a.activity_id).map((a: any) => ({ id: a.activity_id, name: `第 ${d.day_index + 1} 天 · ${a.name}` }))))
@@ -218,6 +223,10 @@ const inviteRole = ref<'viewer' | 'editor'>('viewer')
 const orderDay = ref(0)
 const orderItems = ref<any[]>([])
 const orderDescription = ref('')
+const orderVersion = ref(0)
+const orderSnapshot = computed(() => JSON.stringify([orderDescription.value, orderItems.value.map(a => a.poi_id)]))
+const savedOrder = ref(orderSnapshot.value)
+const orderDirty = computed(() => orderSnapshot.value !== savedOrder.value)
 const commitmentForm = reactive<any>({ day_index: 0, category: 'ticket', title: '', status: 'planned', amount: null, note: '' })
 const commitmentEditOpen = ref(false)
 const commitmentEdit = ref<any>(null)
@@ -249,26 +258,53 @@ const explain = (e: any) => { if ([401, 403, 404].includes(e?.response?.status))
 async function load() {
   loading.value = true
   try {
-    trip.value = await tripOperations.workspace(id)
+    const workspace = await tripOperations.workspace(id)
+    const roleChanged = workspace.role !== trip.value?.role
+    trip.value = workspace
+    if (roleChanged || !orderDirty.value) resetOrder()
     if (checkDay.value >= trip.value.travel_days) checkDay.value = 0
     await Promise.all([loadCheck(), loadMoney(), loadMembers(), loadPlanning()])
-    resetOrder()
   } catch (e) { explain(e) } finally { loading.value = false }
 }
 async function loadCheck() { try { check.value = await tripOperations.latestCheck(id, checkDay.value) } catch (e) { explain(e) } }
 async function loadMoney() { try { [commitments.value, expenseResult.value] = await Promise.all([tripOperations.commitments(id), tripOperations.expenses(id)]) } catch (e) { explain(e) } }
 async function loadMembers() { if (trip.value?.role === 'owner') try { members.value = await tripOperations.members(id) } catch (e) { explain(e) } }
-async function loadPlanning() {
+function acceptPlanning(data: Awaited<ReturnType<typeof tripPlanning.get>>) {
+  planningInput.value = { ...defaultPlanningInput(), ...data.planning_input }
+  savedPlanning.value = JSON.stringify(planningInput.value)
+  planningRevision.value = data.planning_revision
+  planningVersion.value = data.trip_version
+  if (data.plan) {
+    trip.value.plan = data.plan
+    trip.value.version = data.trip_version
+  }
+  planningError.value = ''
+}
+
+async function loadPlanning(discardDraft = false) {
   if (trip.value?.role !== 'owner') { planningInput.value = undefined; return }
-  try { const data = await tripPlanning.get(id); planningInput.value = data.planning_input; planningRevision.value = data.planning_revision; trip.value.version = data.trip_version; planningError.value = '' }
-  catch (e: any) { planningInput.value = undefined; planningError.value = e?.response?.data?.message || '规划输入加载失败，请重试'; if ([401, 403, 404].includes(e?.response?.status)) explain(e) }
+  if (!discardDraft && planningDirty.value) return
+  try {
+    const data = await tripPlanning.get(id)
+    if (trip.value?.role !== 'owner' || (!discardDraft && planningDirty.value)) return
+    acceptPlanning(data)
+  } catch (e: any) {
+    planningError.value = e?.response?.data?.message || '规划输入加载失败，请重试'
+    if ([401, 403, 404].includes(e?.response?.status)) explain(e)
+  }
 }
 async function savePlanning() {
   const validation = planningEditor.value?.validate()
   if (validation) { message.warning(validation); return false }
   if (!planningInput.value || !trip.value || busy.value) return false
   busy.value = true
-  try { const data = await tripPlanning.save(id, planningInput.value, planningRevision.value, trip.value.version); planningInput.value = data.planning_input; planningRevision.value = data.planning_revision; trip.value.version = data.trip_version; if (data.plan) trip.value.plan = data.plan; planningError.value = ''; clearTripCache(id); message.success('规划输入已保存；当前行程未自动改排'); return true }
+  try {
+    const data = await tripPlanning.save(id, planningInput.value, planningRevision.value, planningVersion.value)
+    acceptPlanning(data)
+    clearTripCache(id)
+    message.success('规划输入已保存；当前行程未自动改排')
+    return true
+  }
   catch (e: any) { planningError.value = e?.response?.status === 409 ? '行程或输入已变化，请重新加载后检查并保存。' : e?.response?.data?.message || '保存失败'; if ([401, 403, 404].includes(e?.response?.status)) explain(e); return false }
   finally { busy.value = false }
 }
@@ -378,6 +414,8 @@ function resetOrder() {
   const day = trip.value?.plan?.days?.[orderDay.value]
   orderItems.value = [...(day?.attractions || [])]
   orderDescription.value = day?.description || ''
+  savedOrder.value = orderSnapshot.value
+  orderVersion.value = trip.value?.version || 0
 }
 function openPlan() {
   if (trip.value.role !== 'owner') {
@@ -394,10 +432,16 @@ function openPlan() {
 function move(index: number, direction: number) { const next = [...orderItems.value]; [next[index], next[index + direction]] = [next[index + direction], next[index]]; orderItems.value = next }
 async function saveOrder() {
   busy.value = true
-  try { await tripOperations.reorder(id, trip.value.version, orderDay.value, orderItems.value.map(a => a.poi_id), orderDescription.value); await load(); message.success('已保存；路线仍需重新核验') }
+  const submitted = orderSnapshot.value
+  try {
+    await tripOperations.reorder(id, orderVersion.value, orderDay.value, orderItems.value.map(a => a.poi_id), orderDescription.value)
+    savedOrder.value = submitted
+    await load()
+    message.success('已保存；路线仍需重新核验')
+  }
   catch (e) { explain(e) } finally { busy.value = false }
 }
-function refreshAccess() { if (document.visibilityState === 'visible') void load() }
+function refreshAccess() { if (document.visibilityState === 'visible' && !loading.value && !busy.value) void load() }
 onMounted(() => { void load(); window.addEventListener('focus', refreshAccess); document.addEventListener('visibilitychange', refreshAccess) })
 onBeforeUnmount(() => { window.removeEventListener('focus', refreshAccess); document.removeEventListener('visibilitychange', refreshAccess) })
 </script>

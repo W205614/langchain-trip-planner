@@ -18,7 +18,7 @@
         <a-button v-if="editMode" @click="cancelEdit" type="default">
           ❌ 取消编辑
         </a-button>
-        <a-button v-if="!readOnlyPlan && !editMode && historyRecordId && !quality.assistant_proposal_status" @click="openShares">🔗 分享</a-button>
+        <a-button v-if="!readOnlyPlan && !editMode && !unsaved && historyRecordId && !quality.assistant_proposal_status" @click="openShares">🔗 分享</a-button>
         <a-button v-if="!editMode && historyRecordId && !quality.assistant_proposal_status" @click="$router.push(`/trips/${historyRecordId}/operations`)">📋 行程执行</a-button>
 
         <!-- 导出按钮 -->
@@ -130,7 +130,7 @@
             <a-button v-if="proposalDetails?.stale" @click="openOriginalTrip">返回原行程重新预览</a-button>
             <a-button :disabled="proposalBusy" @click="discardAssistant">放弃方案</a-button>
           </a-space>
-          <a-button v-else-if="!readOnlyPlan && quality.revision_parent?.record_id" @click="applyRevisionDraft">确认将此草稿应用到原行程（原行程将更新）</a-button>
+          <a-button v-else-if="!readOnlyPlan && !unsaved && !editMode && quality.revision_parent?.record_id" @click="applyRevisionDraft">确认将此草稿应用到原行程（原行程将更新）</a-button>
           <a-alert v-if="quality.policy_version" :type="quality.rules_passed ? 'info' : 'warning'" show-icon
             :message="quality.rules_passed ? '已通过生成时的规则检查；规则或输入变化后应重新核验，开放与预约等事实仍需核实' : '部分旅行要求尚未满足，请检查下方说明并调整行程'" />
           <a-alert v-for="check in quality.day_checks || []" :key="`check-${check.day_index}`" type="info"
@@ -247,7 +247,7 @@
                   <a-space>
                     <span class="day-date">{{ day.date }}</span>
                     <a-button
-                      v-if="!readOnlyPlan && historyRecordId && !editMode && !quality.assistant_proposal_status"
+                      v-if="canRevise"
                       size="small"
                       type="dashed"
                       @click.stop="openRevision(day.day_index)"
@@ -527,7 +527,7 @@ const planLoading = ref(true)
 const planError = ref('')
 const recordVersion = ref(Number(sessionStorage.getItem('tripPlanVersion') || 1))
 const offlineReminderTrip = ref<number>()
-const unsaved = ref(sessionStorage.getItem('tripUnsaved') === 'true')
+const unsaved = ref(!readOnlyPlan.value && sessionStorage.getItem('tripUnsaved') === 'true')
 const planningInput = ref<PlanningInput>()
 const zone = computed(() => tripZone(planningInput.value || tripPlan.value?.planning_input))
 const now = ref(Date.now())
@@ -554,12 +554,24 @@ const scopeEditor = ref<InstanceType<typeof RevisionScopeEditor>>()
 const revisionScope = ref<RevisionScope>({ day_indices: [], activity_ids: [] })
 async function loadPlanningInput() {
   if (readOnlyPlan.value || !historyRecordId.value || quality.value.assistant_proposal_status || !isAuthenticated()) return
-  try { const data = await tripPlanning.get(historyRecordId.value); planningInput.value = data.planning_input; planningRevision.value = data.planning_revision; recordVersion.value = data.trip_version }
+  const id = historyRecordId.value
+  try {
+    const data = await tripPlanning.get(id)
+    // Only the response containing the displayed plan can advance its If-Match version.
+    if (id !== historyRecordId.value || editMode.value || unsaved.value) return
+    if (data.trip_version !== recordVersion.value) {
+      planningInput.value = undefined
+      message.warning('行程版本已变化，请重新打开后再改排。')
+      return
+    }
+    planningInput.value = data.planning_input
+    planningRevision.value = data.planning_revision
+  }
   catch (e: any) { planningInput.value = undefined; revokeAccess(e) }
 }
 function revokeAccess(e: any) { if ([401, 403, 404].includes(e?.response?.status)) { clearTripCache(historyRecordId.value); tripPlan.value = null; planningInput.value = undefined; proposalDetails.value = null; planError.value = '行程不存在或访问权限已变化，请返回后重新打开。' } }
 async function changeActivityState(activityId: string, state: { locked?: boolean; completed?: boolean; lock_mode?: string }) {
-  if (!planningInput.value || activityBusy.value) return
+  if (!canRevise.value || activityBusy.value) return
   activityBusy.value = true
   try { const data = await tripPlanning.activityState(historyRecordId.value, activityId, planningRevision.value, recordVersion.value, state); planningInput.value = data.planning_input; planningRevision.value = data.planning_revision; recordVersion.value = data.trip_version; if (data.plan) { tripPlan.value = data.plan; sessionStorage.setItem('tripPlan', JSON.stringify(data.plan)) }; sessionStorage.setItem('tripPlanVersion', String(data.trip_version)); message.success('活动状态已保存，旧提案将重新校验') }
   catch (e: any) { revokeAccess(e); message.error(e?.response?.status === 409 ? '行程或约束已变化，请重新加载后操作。' : e?.response?.data?.message || '活动状态保存失败') }
@@ -572,7 +584,11 @@ async function refreshAccess() {
     if (readOnlyPlan.value) { const workspace = await tripOperations.workspace(historyRecordId.value); tripPlan.value = workspace.plan; quality.value = workspace.quality || {}; recordVersion.value = workspace.version }
     else {
       const detail = await fetchHistoryDetail(historyRecordId.value)
-      if (detail.success && detail.data && !editMode.value && !unsaved.value) {
+      if (editMode.value || unsaved.value) {
+        if (detail.data?.version !== recordVersion.value) message.warning('其他页面已修改行程，本地编辑已保留。请核对后从历史记录重新打开。')
+        return
+      }
+      if (detail.success && detail.data && detail.data.version >= recordVersion.value) {
         tripPlan.value = detail.data.plan
         acceptVersion(detail.data)
         sessionStorage.setItem('tripPlan', JSON.stringify(tripPlan.value))
@@ -654,7 +670,7 @@ const acceptVersion = (response: any) => {
   sessionStorage.setItem('tripQuality', JSON.stringify(quality.value))
 }
 const editMode = ref(false)
-const canRevise = computed(() => !readOnlyPlan.value && !!historyRecordId.value && !!planningInput.value && !editMode.value && !quality.value.assistant_proposal_status)
+const canRevise = computed(() => !unsaved.value && !readOnlyPlan.value && !!historyRecordId.value && !!planningInput.value && !editMode.value && !quality.value.assistant_proposal_status)
 const pickerDay = ref<number | null>(null)
 const replacementTarget = ref<{ day: number; index: number }>()
 const replacementCandidate = ref<POIInfo>()
@@ -953,7 +969,8 @@ onMounted(async () => {
       }
     }
     await Promise.all([loadPlanningInput(), loadProposalDetails()])
-    refreshScheduleValidity(tripPlan.value!)
+    if (!tripPlan.value) { planLoading.value = false; return }
+    refreshScheduleValidity(tripPlan.value)
     openInitialTripDay()
     void loadDailyChecks()
     planLoading.value = false
@@ -1098,7 +1115,7 @@ async function openOriginalTrip() {
 }
 
 const submitRevision = async () => {
-  if (!historyRecordId.value || revisionDayIndex.value === null || !tripPlan.value) return
+  if (!canRevise.value || revisionDayIndex.value === null || !tripPlan.value) return
   const scopeError = scopeEditor.value?.validate()
   if (scopeError) { message.warning(scopeError); return }
   const instruction = revisionInstruction.value.trim()

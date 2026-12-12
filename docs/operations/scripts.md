@@ -9,6 +9,7 @@
 | [prepare_java_deployment.py](../../backend/scripts/prepare_java_deployment.py) | 新安装时拆分服务凭据；升级使用专用参数 |
 | [deployment_assets.py](../../backend/scripts/deployment_assets.py) | 备份工具共用模块，读取 Docker 实际挂载、数据库与清单 |
 | [archive_checks.py](../../backend/scripts/archive_checks.py) | 恢复路径共用模块，核对归档校验和 |
+| [backup_database.py](../../backend/scripts/backup_database.py) | 备份和恢复共用的 PostgreSQL 客户端模块，按 Java 实际连接配置选择目标 |
 | [backup_java_deployment.py](../../backend/scripts/backup_java_deployment.py) | 维护窗口停止写入后，归档 Java 数据库与文件 |
 | [restore_java_backup.py](../../backend/scripts/restore_java_backup.py) | 有成套备份时，恢复到隔离数据库与文件目录 |
 | [check_backup_retention.py](../../backend/scripts/check_backup_retention.py) | 已有备份时检查清单并提出保留建议 |
@@ -26,6 +27,7 @@
 
 | 脚本 | 何时使用、检查或产出什么 |
 |---|---|
+| [check_public_contract.py](../../backend/scripts/check_public_contract.py) | 离线核对公开运营接口、Java 请求和响应字段以及 OpenAPI 格式 |
 | [export_internal_contracts.py](../../backend/scripts/export_internal_contracts.py) | 内部模型变更时，导出受版本控制的接口 schema |
 | [install_runtime_security_patches.py](../../backend/scripts/install_runtime_security_patches.py) | 构建 Debian 镜像时，安装固定版本及哈希的安全修补 |
 | [restrict_runtime_tools.py](../../backend/scripts/restrict_runtime_tools.py) | 构建时限制 CLI，并在检查模式核对运行能力 |
@@ -44,6 +46,7 @@
 | [lifecycle_smoke.py](../../backend/scripts/lifecycle_smoke.py) | 重启测试容器，检查任务生命周期 |
 | [business_benchmark.py](../../backend/scripts/business_benchmark.py) | 运行完整 HTTP 业务契约评测 |
 | [assistant_proposal_acceptance.py](../../backend/scripts/assistant_proposal_acceptance.py) | 验证助手提案从生成到确认的 HTTP 流程 |
+| [route_recovery_acceptance.py](../../backend/scripts/route_recovery_acceptance.py) | 仅在全新 trip-validation 隔离栈运行。启动前设置 VALIDATION_ROUTE_PAUSE_SECONDS=30，按 CI 配置测试内部凭据及 ROUTE_RECOVERY_BROWSER=1。脚本会中断并重启隔离 Agent，验证路线复用和页面读回 |
 | [final_acceptance.py](../../backend/scripts/final_acceptance.py) | 用真实 Java 和 PostgreSQL 验证角色权限与规划流程 |
 | [final_scenarios.py](../../backend/scripts/final_scenarios.py) | 通过业务 HTTP 验证核心规划场景，供应商使用离线夹具 |
 | [final_fault_acceptance.py](../../backend/scripts/final_fault_acceptance.py) | 检查故障下的任务生命周期和授权 |
@@ -76,6 +79,7 @@
 
 | 脚本 | 何时使用、检查或产出什么 |
 |---|---|
+| [edge_notification_fixture.py](../../backend/scripts/edge_notification_fixture.py) | 公开边缘隔离验收专用通知接收端，由 docker-compose.public-edge-validation.yml 调用 |
 | [notification_receiver.py](../../backend/scripts/notification_receiver.py) | 验证环境专用的有界通知记录端点 |
 | [notification_smoke.py](../../backend/scripts/notification_smoke.py) | 停止测试后端，检查 Prometheus 到本地接收端的告警链路 |
 | [operational_alert_receiver.py](../../backend/scripts/operational_alert_receiver.py) | 单机部署的持久化本地告警收件箱 |

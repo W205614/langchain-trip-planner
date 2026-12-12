@@ -1,5 +1,7 @@
 # 接口契约
 
+在 `backend/` 下分别运行 `python scripts/export_internal_contracts.py --version 1` 和 `--version 2` 更新内部契约。用 `python -m pytest tests/test_internal_contracts.py tests/test_protocol_v2_schema.py` 检查两个版本的文件集合及内容。模型退出协议时须同时核对调用方、样例和旧文件。
+
 行程 `days[].schedule_dependencies.expires_at` 为 ISO 时间或显式 `null`：时间值绑定实际使用事实中的最早有效期；`null` 表示本次排程没有带有效期的已核验事实，不另造 30 分钟期限。`null` 不会把估算交通或未知营业、预约提升为已核验。缺失绑定、缺少该字段、输入／事实哈希变化以及已有事实到期仍使时间轴失效；旧记录不会因读取而续期。`/api/capabilities` 的 `rag` 区分 `available`、主动 `disabled`、配置后运行 `unavailable` 及等待 Agent 的状态。
 
 [`public-operations.openapi.yaml`](public-operations.openapi.yaml) 是公开运营增量的 OpenAPI 3.1 契约，覆盖邮箱账号、反馈、配额、运营后台、邮件发件箱、导出、注销及对象存储迁移。既有行程接口与 `internal-v1`/`internal-v2` 另行维护。

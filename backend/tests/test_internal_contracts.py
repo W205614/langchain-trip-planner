@@ -32,3 +32,14 @@ def test_every_capability_schema_matches_runtime():
         Draft202012Validator.check_schema(schema)
         Draft202012Validator(schema).validate(samples[model.__name__])
         model.model_validate(samples[model.__name__])
+
+
+def test_all_exported_schemas_match_the_tracked_contracts():
+    from scripts.export_internal_contracts import generated
+
+    for version in (1, 2):
+        folder = CONTRACTS.parent / f"internal-v{version}"
+        expected = {f"{name}.schema.json": schema for name, schema in generated(version).items()}
+        assert {path.name for path in folder.glob("*.schema.json")} == set(expected)
+        for name, schema in expected.items():
+            assert json.loads((folder / name).read_text(encoding="utf-8")) == schema, name

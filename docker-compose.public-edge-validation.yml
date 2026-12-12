@@ -74,7 +74,7 @@ services:
       - edge_alert_inbox:/app/runtime
     networks: [notifications]
   alertmanager:
-    image: ${PUBLIC_EDGE_ALERTMANAGER_IMAGE:-trip-planner-alertmanager:0.34.1-security1}
+    image: ${PUBLIC_EDGE_ALERTMANAGER_IMAGE:-trip-planner-alertmanager:0.35.1-security2}
     build:
       context: ./deploy/images
       dockerfile: alertmanager.Dockerfile

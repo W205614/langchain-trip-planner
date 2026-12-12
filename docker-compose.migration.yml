@@ -78,6 +78,7 @@ services:
       AGENT_EXECUTION_MAX_CONCURRENCY: 4
       AGENT_SLOW_CAPABILITY_MAX_CONCURRENCY: 4
       AGENT_TOOL_MAX_CONCURRENCY: 8
+      VALIDATION_ROUTE_PAUSE_SECONDS: ${VALIDATION_ROUTE_PAUSE_SECONDS:-0}
       VALIDATION_SLOW_SECONDS: ${VALIDATION_SLOW_SECONDS:-20}
     healthcheck:
       test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:9000/readyz')"]

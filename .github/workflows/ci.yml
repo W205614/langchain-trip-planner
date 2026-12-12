@@ -1,6 +1,7 @@
 name: CI
 
 env:
+  VALIDATION_ROUTE_PAUSE_SECONDS: "30"
   BUILD_REVISION: ${{ github.sha }}
 
 on:
@@ -227,6 +228,12 @@ jobs:
           environment.update(json.loads(Path('../.codex-optimization/admin-ci.json').read_text(encoding='utf-8')))
           subprocess.run(['npx','playwright','test','--config','playwright.config.ts'],env=environment,check=True)
           PY
+
+      - name: Verify interrupted route reuse and browser readback
+        env:
+          INTERNAL_SERVICE_KEY: migration-fixture-internal-01234567890123456789
+          ROUTE_RECOVERY_BROWSER: "1"
+        run: python backend/scripts/route_recovery_acceptance.py --output evidence/route-recovery.json
 
       - name: Public account, mail, feedback and export browser flow
         env:

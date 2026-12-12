@@ -180,3 +180,82 @@ test('owner timeline state action sends concurrency guards and scope keeps one a
   await page.getByRole('button', { name: '生成差异提案' }).click()
   await expect.poll(() => scopeSubmitted).toBe(true)
 })
+
+test('a focused draft keeps its original version and cannot be replaced by AI after conflict', async ({ page }) => {
+  await page.addInitScript(plan => {
+    sessionStorage.setItem('access_token', 'fixture-browser-token')
+    sessionStorage.setItem('tripPlanId', '42')
+    sessionStorage.setItem('tripPlan', JSON.stringify(plan))
+  }, plan)
+  await page.route('https://*.amap.com/**', route => route.abort())
+  await page.route('**/api/poi/photo/image*', route => route.fulfill({ status: 404 }))
+  let version = 3
+  const versions: string[] = []
+  await page.route('**/api/history/42', route => {
+    if (route.request().method() === 'PUT') {
+      versions.push(route.request().headers()['if-match'])
+      return route.fulfill({ status: 409, json: { message: 'VERSION_CONFLICT' } })
+    }
+    return route.fulfill({ json: { success: true, data: { plan, version, quality: {} } } })
+  })
+  await page.route('**/api/trips/42/planning-input', route => route.fulfill({
+    json: { data: { planning_input: planning, planning_revision: 4, trip_version: version } }
+  }))
+  await page.goto('/result')
+  const revise = page.getByRole('button', { name: 'AI 重新安排' })
+  await expect(revise).toBeVisible()
+  await page.getByRole('button', { name: /编辑行程/ }).click()
+  version++
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(page.getByText(/其他页面已修改行程/)).toBeVisible()
+  await page.getByRole('button', { name: /保存修改/ }).click()
+  await expect(page.getByText(/其它页面已修改行程/)).toBeVisible()
+  await expect(revise).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByText(/当前修改尚未保存/)).toBeVisible()
+  await expect(revise).toHaveCount(0)
+  await page.getByRole('button', { name: /编辑行程/ }).click()
+  await page.getByRole('button', { name: /保存修改/ }).click()
+  await expect.poll(() => versions).toEqual(['3', '3'])
+})
+
+test('workspace refresh keeps both drafts and their versions until access is revoked', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('access_token', 'fixture-browser-token'))
+  let version = 3
+  const writes: string[] = []
+  await page.route('**/api/trips/42/**', route => {
+    const path = new URL(route.request().url()).pathname
+    if (route.request().method() === 'PUT') {
+      writes.push(route.request().headers()['if-match'])
+      return route.fulfill({ status: 409, json: { message: 'VERSION_CONFLICT' } })
+    }
+    if (path.endsWith('/workspace')) return version === 5
+      ? route.fulfill({ status: 403, json: { message: '访问权限已变化' } })
+      : route.fulfill({ json: { data: { version, role: 'owner', travel_days: 1, city: plan.city, plan } } })
+    if (path.endsWith('/planning-input')) return route.fulfill({ json: { data: { planning_input: planning, planning_revision: 4, trip_version: version } } })
+    return route.fulfill({ json: { data: path.endsWith('/latest') ? { status: 'never_checked', risks: [] } : [], summary: {} } })
+  })
+  await page.goto('/trips/42/operations')
+  const tab = page.getByRole('tab', { name: '时间与约束' })
+  await tab.click()
+  const time = page.getByLabel('每日最早出发', { exact: true })
+  await time.fill('08:30')
+  await page.getByRole('tab', { name: '同行协作' }).click()
+  const description = page.getByPlaceholder('当天主题或安排说明')
+  await description.fill('保留草稿')
+  version++
+  const refreshed = page.waitForResponse('**/api/trips/42/commitments')
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await refreshed
+  await expect(description).toHaveValue('保留草稿')
+  await page.getByRole('button', { name: '保存顺序' }).click()
+  await expect(page.getByText('VERSION_CONFLICT').first()).toBeVisible()
+  await tab.click()
+  await expect(time).toHaveValue('08:30')
+  await page.getByTestId('planning-save').click()
+  await expect(page.getByText(/行程或输入已变化/)).toBeVisible()
+  expect(writes).toEqual(['3', '3'])
+  version++
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(tab).toHaveCount(0)
+})
