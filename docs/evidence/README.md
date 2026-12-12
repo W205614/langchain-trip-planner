@@ -15,7 +15,15 @@
 
 联调使用与正式版一致的应用源码，封装镜像另行验收。部分结果为 `degraded`，开放时间、预约及接驳仍需核验。攻略引用检查只验证原句支持。一次知识库景点提取失败，另有一次向量调用缺少用量回执，未据此推算完整费用。
 
+### 杭州一日游运行实拍
+
+2026-12-12 在隔离环境使用 v0.3.0 正式应用镜像和测试账号，调用真实文本模型和高德服务生成行程。浏览器重新登录并从「我的行程」打开已保存的记录，截取[地图和预算](../screenshots/v0.3.0/hangzhou-map.png)、[景点卡片](../screenshots/v0.3.0/hangzhou-attractions.png)和[每日时间轴](../screenshots/v0.3.0/hangzhou-timeline.png)。地图保留高德署名和审图号。
+
+本次只在自由文本中提出优先去花港观鱼和雷峰塔，未设置「必去景点」。实际排入湖滨公园和千年银杏。结果为 `degraded`，部分营业、预约和接驳信息仍待核实。
+
 ## 历史版本
+
+- v0.1.7 [南京行程实拍](https://github.com/W205614/langchain-trip-planner/blob/ea0f37be5e6b384dfa75859eb2d1f8c75a47e138/docs/screenshots/release-v0.1.7/01-fixed-plan.png) · [来源与适用范围](https://github.com/W205614/langchain-trip-planner/blob/88dbcd717edbf44a1f1e6ff00cfa54eda18b9d71/docs/screenshots/release-v0.1.7/README.md)
 
 - v0.2.5 [行程编辑与恢复](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.5)
 - v0.2.4 [安全更新](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.4)
