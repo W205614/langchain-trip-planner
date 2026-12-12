@@ -77,7 +77,7 @@
     "backend/runtime-security-packages.json": "ab5c05631208592ba2d1d61666429c17bad35417abec32c4e2705bcd607cba4d",
     "backend/requirements.lock": "92bd63516942a92408965516b5a6c649b09dbd5662be34ea044b6d4030302415",
     "docker-compose.yml": "01d11ab050ad3ceba8ac1d45d51a0e38465eb82c069d80ba15ac1718b5c061e4",
-    "docker-compose.production.yml": "ea35fb4cf8c54a86bb7f24519955f1c30ae2dbd3b07897b11bcb1ebefbbaa8cf",
+    "docker-compose.production.yml": "044cc187b503357e7774bd3b24be11dbd486aa95bd52a3539c910d3265704335",
     "business-backend/src/main/java/com/tripplanner/domain/KnowledgeService.java": "adef1c4dcabf75c49bf079bef80c4e22286379b4cae3425242450c5f9e03c38c",
     "business-backend/src/main/java/com/tripplanner/domain/UploadStorage.java": "cb2fd92ae5537d7d6e41250abd79bbe1f3475a9377959b4d518eb515dac355dc",
     "tools/image_policy.py": "df499b62da0d070ca5a80a601bc7c8ba7fc10edb1f16d81b25e78b00f1ac171d",
@@ -542,6 +542,11 @@
     "source_revision": "db7458ff5bf28043c5efc21cb3905e210c83454e",
     "review_record": "docs/evidence/security-v0.2.3/agent-source-review.json",
     "updated_execution_source_predicates": 0,
+    "new_exemptions": 0
+  },
+  "release_v025_source_binding_review": {
+    "source_revision": "ab886d3a2f4b0af4460bf8c312b1e9d51bae5a94",
+    "change": "Only the monitoring profile Alertmanager image tag is aligned with the existing 0.35.1-security2 recipe. No Agent command, mount, access, library or execution predicate changed.",
     "new_exemptions": 0
   }
 }
