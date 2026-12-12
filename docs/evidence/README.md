@@ -1,6 +1,25 @@
 # 验收记录
 
-- 当前正式版 v0.2.3。[发布制品、摘要与验证](../operations/container-distribution.md#v023-的不可变身份) · [模型对照与容器真实验收](agent-evaluation-v0.2.3/report.md)
+## v0.3.0 行程助手与界面
+
+[正式发布](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.3.0) · [镜像清单与升级](../operations/container-distribution.md#v030-升级) · [新版界面](../../README.md#界面预览)
+
+| 验收范围 | 结果与边界 |
+| --- | --- |
+| [中文对话回归](../../backend/tests/test_assistant_intent.py) | 在同一组两天行程用例中，v0.2.5 通过 14/26，v0.3.0 通过 26/26，覆盖 12 条只读、3 条追问和 11 条定位改排日的表达。仅衡量已知用例的分流和日期识别。 |
+| [浏览器与整栈 CI](https://github.com/W205614/langchain-trip-planner/actions/runs/48983491097) | 普通环境 89 项浏览器测试通过，专用账号和邮件环境另有 2 项通过。覆盖移动端导航、登录、任务恢复、问答和改排确认。 |
+| [安全检查](https://github.com/W205614/langchain-trip-planner/actions/runs/48983491117)与[镜像验收](https://github.com/W205614/langchain-trip-planner/actions/runs/48983504356) | 安全检查 14/14，封装版 Agent 断网回归 20/20，隔离故障场景 21/21。 |
+| [公开获取](https://github.com/W205614/langchain-trip-planner/actions/runs/48989352443) | 四个 Release 附件和三张应用镜像通过匿名校验。首次请求 Release 接口发生 HTTP 错误，单独重跑匿名验收通过。 |
+
+2026-12-12 在隔离环境使用合成账号、真实文本模型和高德服务进行联调。两天行程中，助手先追问日期，重新登录后回复“第二天”，生成的候选方案保留了第一天，确认前原记录不变。另一个单日案例完成确认，重复确认返回 HTTP 409。
+
+联调使用与正式版一致的应用源码，封装镜像另行验收。部分结果为 `degraded`，开放时间、预约及接驳仍需核验。攻略引用检查只验证原句支持。一次知识库景点提取失败，另有一次向量调用缺少用量回执，未据此推算完整费用。
+
+## 历史版本
+
+- v0.2.5 [行程编辑与恢复](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.5)
+- v0.2.4 [安全更新](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.4)
+- v0.2.3 [发布制品、摘要与验证](../operations/container-distribution.md#v023-的不可变身份) · [模型对照与容器真实验收](agent-evaluation-v0.2.3/report.md)
 
 - [v0.1.11 验证与制品身份](../operations/container-distribution.md#历史版本-v0111-的不可变身份)（历史正式版）。
 

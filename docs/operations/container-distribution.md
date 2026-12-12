@@ -23,7 +23,7 @@ docker compose @imageCompose pull backend agent frontend
 docker compose @imageCompose up -d --no-build --wait
 ```
 
-这组命令用于全新四服务安装。先执行 `build postgres` 准备数据库镜像，再用 `up --no-build` 启动已发布的应用镜像。已有七服务环境继续使用原 Compose、挂载和私有配置，按[对应版本的升级说明](#v024-升级)选择需要替换的组件。
+这组命令用于全新四服务安装。先执行 `build postgres` 准备数据库镜像，再用 `up --no-build` 启动已发布的应用镜像。已有七服务环境继续使用原 Compose、挂载和私有配置，按[v0.3.0 升级说明](#v030-升级)选择需要替换的组件。
 
 ### 从发布归档导入镜像
 
@@ -65,7 +65,7 @@ Packages 列表读取、指定版本读取、推送及公开可见性分别验�
 
 ## v0.3.0 升级
 
-从 v0.2.5 升级时，先保存浏览器内尚未提交的编辑，并按[单机手册](single-host.md#现有七服务部署操作)备份和验证恢复。按 [v0.3.0 清单](https://github.com/W205614/langchain-trip-planner/releases/download/v0.3.0/container-manifest.json) 核对三个应用的镜像身份，更新 Agent 和前端。Java 应用沿用原构建，数据库仍为 Flyway V23。保留配套服务、数据卷、资料、索引和私有配置。启动后刷新页面，核对历史行程、助手三种模式、任务和原件下载。回退时恢复升级前的镜像摘要和配置，勿删除卷。
+从 v0.2.5 升级时，先保存浏览器内尚未提交的编辑，并按[单机手册](single-host.md#现有七服务部署操作)备份和验证恢复。按 [v0.3.0 清单](https://github.com/W205614/langchain-trip-planner/releases/download/v0.3.0/container-manifest.json) 核对三个应用的镜像身份，按各自公开摘要切换 Agent、前端和 Java 后端。Java 应用代码未变，封装镜像带有本版发布信息。数据库仍为 Flyway V23。保留配套服务、数据卷、资料、索引和私有配置。启动后刷新页面，核对历史行程、助手三种模式、任务和原件下载。回退时恢复升级前的镜像摘要和配置，勿删除卷。
 
 ## v0.2.5 升级
 
