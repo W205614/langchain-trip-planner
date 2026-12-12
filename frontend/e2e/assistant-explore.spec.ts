@@ -31,6 +31,8 @@ test('history record opens contextual Agent Q&A with a direct sourced answer', a
   await expect(page.getByText('[1] 北京旅行资料')).toBeVisible()
   await expect(page.getByText('matched')).toHaveCount(0)
 
+  await page.route('**/api/trip/tasks?*', route =>
+    route.fulfill({ json: { success: true, data: [], total: 0 } }))
   const sent: any[] = []
   await page.route('**/api/assistant/conversations/conversation-1/messages', async route => {
     if (route.request().method() === 'GET') return route.fallback()
@@ -54,7 +56,12 @@ test('history record opens contextual Agent Q&A with a direct sourced answer', a
   await propose.click()
   await expect(page.getByText(/已创建局部改排任务 task-1/)).toBeVisible()
   expect(sent[1]).toMatchObject({ mode: 'revise', day_index: 1, record_id: 41, version: 2 })
+  const allTasks = page.waitForRequest(request => {
+    const url = new URL(request.url())
+    return url.pathname === '/api/trip/tasks' && url.searchParams.get('actionable') === 'false'
+  })
   await page.getByRole('button', { name: '查看全部任务' }).click()
+  await allTasks
   await expect(page).toHaveURL(/tab=tasks/)
 
 })
