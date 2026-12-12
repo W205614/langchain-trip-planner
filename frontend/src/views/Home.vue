@@ -1,76 +1,79 @@
 <template>
   <div class="home-container">
-    <!-- 背景装饰 -->
-    <div class="bg-decoration">
-      <div class="circle circle-1"></div>
-      <div class="circle circle-2"></div>
-      <div class="circle circle-3"></div>
-    </div>
-
-    <!-- 顶部操作区: 登录态 + 历史入口 -->
-    <div class="top-actions">
-      <template v-if="isLoggedIn">
-        <span class="user-badge">👤 {{ username }}</span>
-        <a-button class="history-entry" @click="router.push('/account/security')">账号安全</a-button>
-        <a-button class="history-entry" @click="router.push('/account/data')">我的数据</a-button>
-        <a-button class="history-entry" @click="router.push('/feedback')">问题反馈</a-button>
-        <a-button v-if="admin" class="history-entry" @click="router.push('/admin/operations')">运营管理</a-button>
-        <a-button class="history-entry" @click="router.push('/community')">🌏 行程广场</a-button>
-        <a-button class="history-entry" @click="router.push('/explore')">🧭 景点发现</a-button>
-        <a-button class="history-entry" @click="goHistory">
-          ✨ 我的行程 · 问答与修改
-        </a-button>
-        <a-button class="history-entry" @click="goKnowledge">
-          📚 投稿攻略
-        </a-button>
-        <a-button class="history-entry" @click="goResearch">
-          🔎 旅行资料研究
-        </a-button>
-        <a-button v-if="admin" class="history-entry" @click="goKnowledgeAdmin">
-          🛡️ 知识审核
-        </a-button>
-        <a-button v-if="admin" class="history-entry" @click="router.push('/community/admin')">
-          🧾 行程审核
-        </a-button>
-        <a-button class="logout-btn" @click="handleLogout">
-          退出
-        </a-button>
-      </template>
-      <template v-else>
-        <a-button class="history-entry" @click="router.push('/community')">🌏 行程广场</a-button>
-        <a-button class="history-entry" @click="router.push('/explore')">🧭 景点发现</a-button>
-        <a-button class="history-entry" @click="goLogin">
-          🔐 登录
-        </a-button>
-      </template>
-    </div>
-
-    <!-- 页面标题 -->
-    <div class="page-header">
-      <div class="brand-badge">⚡ LangChain AI 驱动</div>
-      <div class="icon-wrapper">
-        <span class="icon">✈️</span>
+    <header class="top-actions">
+      <div class="wordmark">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <circle cx="16" cy="16" r="16" fill="#08695e" />
+          <path d="M23 8 18 19 7 24l6-12z" fill="#fff"/><circle cx="15.5" cy="15.5" r="2.4" fill="#08695e"/>
+        </svg>
+        旅行规划
       </div>
-      <h1 class="page-title">AI 旅行规划 Agent</h1>
-      <p class="page-subtitle">首页创建新行程，历史记录中继续问攻略或让 Agent 修改</p>
+      <nav aria-label="主要操作">
+        <button v-if="isLoggedIn" class="history-entry" @click="goHistory">
+          我的行程<span> · 问答与修改</span>
+        </button>
+        <button v-else class="history-entry" @click="goLogin">登录</button>
+        <details ref="menu" @keydown.esc="closeMenu" @focusout="onMenuBlur">
+          <summary>更多 <span aria-hidden="true">⌄</span></summary>
+          <div class="menu-panel" @click="closeMenu">
+            <strong v-if="isLoggedIn">{{ username }}</strong>
+            <button @click="router.push('/community')">行程广场</button>
+            <button @click="router.push('/explore')">景点发现</button>
+            <template v-if="isLoggedIn">
+              <button @click="goResearch">旅行资料研究</button>
+              <button @click="goKnowledge">投稿攻略</button>
+              <button @click="router.push('/account/security')">账号安全</button>
+              <button @click="router.push('/account/data')">我的数据</button>
+              <button @click="router.push('/feedback')">问题反馈</button>
+              <template v-if="admin">
+                <button @click="router.push('/admin/operations')">运营管理</button>
+                <button @click="goKnowledgeAdmin">知识审核</button>
+                <button @click="router.push('/community/admin')">行程审核</button>
+              </template>
+              <button @click="handleLogout">退出</button>
+            </template>
+          </div>
+        </details>
+      </nav>
+    </header>
+
+    <div class="page-header">
+      <div class="intro">
+        <div class="brand-badge">AI 旅行助手</div>
+        <h1>下一站，想去哪儿？</h1>
+        <p>选好日期和偏好，AI 会结合地图规划每天的路线。<br />生成后，在「我的行程」问攻略、调整某一天。</p>
+      </div>
+      <svg class="landscape" viewBox="0 0 470 180" aria-hidden="true">
+        <circle cx="339" cy="60" r="39" fill="#f8b777"/>
+        <path fill="#c6dfd9" d="M0 150 86 92l30 15 75-76 66 68 35-21 50 25 51-49 77 63v47H0Z"/>
+        <path fill="#89bdb2" d="m64 159 109-80 51 37 51-63 56 64 66-37 73 47v40z"/>
+        <path fill="#357f74" d="M0 176q105-93 191-39t175-4q65-48 104-20v67H0Z"/>
+        <path fill="#f2f7f5" d="M0 151q102-41 187 2t283-11v38H0Z"/>
+        <path fill="none" stroke="#0e594f" stroke-width="2.5" stroke-dasharray="5 7" stroke-linecap="round"
+          d="M50 127C89 31 171 67 195 92S261 162 389 49"/>
+        <circle cx="50" cy="127" r="6" fill="white" stroke="#0e594f" stroke-width="4"/>
+        <path fill="#0e594f" d="M389 52q-18-20-18-31a18 18 0 1 1 36 0q0 11-18 31"/>
+        <circle cx="389" cy="21" r="7" fill="#fff"/>
+      </svg>
       <a-alert v-if="capabilities.agent==='unavailable'" type="warning" show-icon class="capability-alert"
         message="Agent 暂不可用，行程创建、景点发现、攻略问答和智能修改暂时无法执行。" />
       <a-alert v-else-if="capabilities.rag==='disabled'" type="info" show-icon class="capability-alert"
-        message="攻略资料检索已关闭；行程仍可生成，本次不会使用知识库增强。需要资料检索时请启用并配置 RAG。" />
+        message="攻略资料检索已关闭，仍可生成行程。本次规划不使用知识库。" />
       <a-alert v-else-if="capabilities.rag==='unavailable'||capabilities.rag==='waiting_for_agent'" type="warning" show-icon class="capability-alert"
         message="攻略资料检索暂不可用；行程生成仍可使用，但我的行程问答可能缺少资料来源。" />
       <!-- 热门目的地快捷选择 -->
       <div class="hot-cities">
         <span class="hot-label">热门目的地</span>
-        <a-tag
+        <button
           v-for="city in hotCities"
+          :aria-pressed="formData.city === city"
           :key="city"
           class="hot-city-tag"
           :class="{ active: formData.city === city }"
           @click="selectCity(city)"
         >
           {{ city }}
-        </a-tag>
+        </button>
       </div>
     </div>
 
@@ -83,12 +86,11 @@
         <!-- 第一步:目的地和日期 -->
         <div class="form-section">
           <div class="section-header">
-            <span class="section-icon">📍</span>
             <span class="section-title">目的地与日期</span>
           </div>
 
-          <a-row :gutter="24">
-            <a-col :span="8">
+          <a-row :gutter="16">
+            <a-col :xs="12" :md="8">
               <a-form-item name="city" :rules="[{ required: true, message: '请输入目的地城市' }]">
                 <template #label>
                   <span class="form-label">目的地城市</span>
@@ -99,13 +101,10 @@
                   size="large"
                   class="custom-input"
                 >
-                  <template #prefix>
-                    <span style="color: #1890ff;">🏙️</span>
-                  </template>
                 </a-input>
               </a-form-item>
             </a-col>
-            <a-col :span="6">
+            <a-col :xs="12" :md="6">
               <a-form-item name="start_date" :rules="[{ required: true, message: '请选择开始日期' }]">
                 <template #label>
                   <span class="form-label">开始日期</span>
@@ -119,7 +118,7 @@
                 />
               </a-form-item>
             </a-col>
-            <a-col :span="6">
+            <a-col :xs="12" :md="6">
               <a-form-item name="end_date" :rules="[{ required: true, message: '请选择结束日期' }]">
                 <template #label>
                   <span class="form-label">结束日期</span>
@@ -133,7 +132,7 @@
                 />
               </a-form-item>
             </a-col>
-            <a-col :span="4">
+            <a-col :xs="12" :md="4">
               <a-form-item>
                 <template #label>
                   <span class="form-label">旅行天数</span>
@@ -145,23 +144,23 @@
               </a-form-item>
             </a-col>
           </a-row>
-          <a-row :gutter="24">
-            <a-col :span="8">
+          <a-row :gutter="16">
+            <a-col :xs="24" :md="8">
               <a-form-item name="departure_city" label="出发地（可选）">
                 <a-input v-model:value="formData.departure_city" placeholder="仅在需要考虑跨城出发时填写" size="large" />
               </a-form-item>
             </a-col>
-            <a-col :span="5">
+            <a-col :xs="12" :md="5">
               <a-form-item name="traveler_count" label="同行人数">
                 <a-input-number v-model:value="formData.traveler_count" :min="1" :max="20" style="width:100%" size="large" />
               </a-form-item>
             </a-col>
-            <a-col :span="5">
+            <a-col :xs="12" :md="5">
               <a-form-item name="room_count" label="房间数">
                 <a-input-number v-model:value="formData.room_count" :min="1" :max="Math.min(10, formData.traveler_count)" style="width:100%" size="large" />
               </a-form-item>
             </a-col>
-            <a-col :span="6">
+            <a-col :xs="24" :md="6">
               <a-form-item name="budget_total" label="整段总预算（元，可选）">
                 <a-input-number v-model:value="formData.budget_total!" :precision="2" :step="0.01" placeholder="100 元起" style="width:100%" size="large" />
               </a-form-item>
@@ -172,50 +171,49 @@
         <!-- 第二步:偏好设置 -->
         <div class="form-section">
           <div class="section-header">
-            <span class="section-icon">⚙️</span>
             <span class="section-title">偏好设置</span>
           </div>
 
-          <a-row :gutter="24">
-            <a-col :span="8">
+          <a-row :gutter="16">
+            <a-col :xs="12" :md="8">
               <a-form-item name="transportation">
                 <template #label>
                   <span class="form-label">交通方式</span>
                 </template>
                 <a-select v-model:value="formData.transportation" size="large" class="custom-select">
-                  <a-select-option value="公共交通">🚇 公共交通</a-select-option>
-                  <a-select-option value="自驾">🚗 自驾</a-select-option>
-                  <a-select-option value="步行">🚶 步行</a-select-option>
-                  <a-select-option value="混合">🔀 混合</a-select-option>
+                  <a-select-option value="公共交通">公共交通</a-select-option>
+                  <a-select-option value="自驾">自驾</a-select-option>
+                  <a-select-option value="步行">步行</a-select-option>
+                  <a-select-option value="混合">混合</a-select-option>
                 </a-select>
               </a-form-item>
             </a-col>
-            <a-col :span="8">
+            <a-col :xs="12" :md="8">
               <a-form-item name="accommodation">
                 <template #label>
                   <span class="form-label">住宿偏好</span>
                 </template>
                 <a-select v-model:value="formData.accommodation" size="large" class="custom-select">
-                  <a-select-option value="经济型酒店">💰 经济型酒店</a-select-option>
-                  <a-select-option value="舒适型酒店">🏨 舒适型酒店</a-select-option>
-                  <a-select-option value="豪华酒店">⭐ 豪华酒店</a-select-option>
-                  <a-select-option value="民宿">🏡 民宿</a-select-option>
+                  <a-select-option value="经济型酒店">经济型酒店</a-select-option>
+                  <a-select-option value="舒适型酒店">舒适型酒店</a-select-option>
+                  <a-select-option value="豪华酒店">豪华酒店</a-select-option>
+                  <a-select-option value="民宿">民宿</a-select-option>
                 </a-select>
               </a-form-item>
             </a-col>
-            <a-col :span="8">
+            <a-col :xs="24" :md="8">
               <a-form-item name="preferences">
                 <template #label>
                   <span class="form-label">旅行偏好</span>
                 </template>
                 <div class="preference-tags">
                   <a-checkbox-group v-model:value="formData.preferences" class="custom-checkbox-group">
-                    <a-checkbox value="历史文化" class="preference-tag">🏛️ 历史文化</a-checkbox>
-                    <a-checkbox value="自然风光" class="preference-tag">🏞️ 自然风光</a-checkbox>
-                    <a-checkbox value="美食" class="preference-tag">🍜 美食</a-checkbox>
-                    <a-checkbox value="购物" class="preference-tag">🛍️ 购物</a-checkbox>
-                    <a-checkbox value="艺术" class="preference-tag">🎨 艺术</a-checkbox>
-                    <a-checkbox value="休闲" class="preference-tag">☕ 休闲</a-checkbox>
+                    <a-checkbox value="历史文化" class="preference-tag">历史文化</a-checkbox>
+                    <a-checkbox value="自然风光" class="preference-tag">自然风光</a-checkbox>
+                    <a-checkbox value="美食" class="preference-tag">美食</a-checkbox>
+                    <a-checkbox value="购物" class="preference-tag">购物</a-checkbox>
+                    <a-checkbox value="艺术" class="preference-tag">艺术</a-checkbox>
+                    <a-checkbox value="休闲" class="preference-tag">休闲</a-checkbox>
                   </a-checkbox-group>
                 </div>
               </a-form-item>
@@ -231,7 +229,6 @@
         <!-- 第三步:额外要求 -->
         <div class="form-section">
           <div class="section-header">
-            <span class="section-icon">💬</span>
             <span class="section-title">额外要求</span>
           </div>
 
@@ -274,7 +271,6 @@
             class="submit-button"
           >
             <template v-if="!loading">
-              <span class="button-icon">🚀</span>
               <span>开始规划我的旅行</span>
             </template>
             <template v-else>
@@ -290,8 +286,8 @@
               :percent="loadingProgress"
               status="active"
               :stroke-color="{
-                '0%': '#667eea',
-                '100%': '#764ba2',
+                '0%': '#0e8173',
+                '100%': '#075d55',
               }"
               :stroke-width="10"
             />
@@ -338,7 +334,7 @@
 </template>
 
 <script setup lang="ts">
-import { Alert as AAlert, Button as AButton, Card as ACard, Checkbox as ACheckbox, CheckboxGroup as ACheckboxGroup, Col as ACol, DatePicker as ADatePicker, Form as AForm, FormItem as AFormItem, Input as AInput, InputNumber as AInputNumber, Modal as AModal, Progress as AProgress, Row as ARow, Select as ASelect, SelectOption as ASelectOption, Tag as ATag, Textarea as ATextarea, message } from 'ant-design-vue'
+import { Alert as AAlert, Button as AButton, Card as ACard, Checkbox as ACheckbox, CheckboxGroup as ACheckboxGroup, Col as ACol, DatePicker as ADatePicker, Form as AForm, FormItem as AFormItem, Input as AInput, InputNumber as AInputNumber, Modal as AModal, Progress as AProgress, Row as ARow, Select as ASelect, SelectOption as ASelectOption, Textarea as ATextarea, message } from 'ant-design-vue'
 
 import { computed, ref, reactive, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
@@ -350,6 +346,20 @@ import PlanningInputEditor from '@/components/trip/PlanningInputEditor.vue'
 import type { Dayjs } from 'dayjs'
 
 const router = useRouter()
+const menu = ref<HTMLDetailsElement>()
+function closeMenu() {
+  if (!menu.value?.open) return
+  menu.value.open = false
+  menu.value.querySelector('summary')?.focus()
+}
+function onMenuBlur(event: FocusEvent) {
+  if (event.relatedTarget && menu.value && !menu.value.contains(event.relatedTarget as Node)) menu.value.open = false
+}
+function dismissOutside(event: Event) {
+  if (menu.value?.open && !menu.value.contains(event.target as Node)) menu.value.open = false
+}
+onMounted(() => document.addEventListener('pointerdown', dismissOutside))
+onBeforeUnmount(() => document.removeEventListener('pointerdown', dismissOutside))
 const loading = ref(false)
 const loadingProgress = ref(0)
 const loadingStatus = ref('')
@@ -604,489 +614,95 @@ async function confirmGeneration() {
 </script>
 
 <style scoped>
+.home-container {
+  min-height: 100vh;
+  padding: 0 clamp(16px, 4vw, 56px) 28px;
+  background: #f2f7f5;
+  color: #143931;
+}
+.home-container > * { max-width: 1080px; margin-inline: auto; }
+.top-actions, .wordmark, nav, .hot-cities, .days-display-compact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.top-actions { height: 76px; justify-content: space-between; border-bottom: 1px solid #d7e5df; }
+.wordmark { font-size: 20px; font-weight: 700; letter-spacing: .03em; }
+button, summary {
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  padding: 10px 14px;
+  font-size: 15px;
+  border-radius: 9px;
+  color: inherit;
+}
+button:hover, summary:hover, details[open] summary { background: #dfede9; }
+button:focus-visible, summary:focus-visible { outline: 3px solid #13786b; outline-offset: 3px; }
+.history-entry, .submit-button { background: #08695e; color: #fff; font-weight: 600; }
+.history-entry:hover, .submit-button:not(:disabled):hover { background: #09584f; }
+details { position: relative; }
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+.menu-panel {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 202px;
+  display: grid;
+  max-height: calc(100dvh - 100px);
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 14px;
+  padding: 8px;
+  border: 1px solid #d7e5df;
+  box-shadow: 0 14px 36px #163c3426;
+}
+.menu-panel button { text-align: left; }
+.menu-panel strong { padding: 10px 14px; overflow-wrap: anywhere; border-bottom: 1px solid #e0eae6; }
+.page-header { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: 20px; padding: 38px 0 24px; }
+.brand-badge { color: #08695e; letter-spacing: .12em; font-weight: 600; }
+h1 { font-size: clamp(28px, 3.6vw, 46px); line-height: 1.25; margin: 10px 0 12px; font-weight: 750; }
+.intro p { font-size: 16px; line-height: 1.8; margin: 0; color: #48685f; }
+.landscape { width: 100%; }
+.capability-alert, .hot-cities { grid-column: 1 / -1; }
+.hot-cities { flex-wrap: wrap; gap: 8px; }
+.hot-label { margin-right: 6px; color: #48685f; font-size: 14px; }
+.hot-city-tag { background: white; border: 1px solid #cbded8; padding: 6px 14px; font-size: 14px; border-radius: 20px; }
+.hot-city-tag.active { background: #dbefe9; border-color: #08695e; color: #065e53; }
+.form-card { border-radius: 20px; box-shadow: 0 8px 30px #204d430b; border: 1px solid #dde8e4; }
+.form-card :deep(.ant-card-body) { padding: clamp(18px, 3vw, 36px); }
+.form-card :deep(.ant-form-item) { margin-bottom: 18px; }
+.form-card :deep(.ant-picker) { width: 100%; }
+.form-section { margin-bottom: 20px; border-bottom: 1px solid #e0ebe7; padding-bottom: 10px; }
+.section-header { color: #143931; font-size: 20px; font-weight: 650; margin-bottom: 16px; }
+.days-display-compact { background: #edf6f3; border-radius: 8px; height: 40px; justify-content: center; color: #08695e; gap: 4px; }
+.days-value { font-weight: 700; font-size: 18px; }
+.custom-checkbox-group { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.preference-tag { margin-inline-start: 0; }
+.submit-button { height: 50px; font-size: 17px; }
+.loading-status, .home-footer { text-align: center; color: #48685f; }
+.home-footer { margin-top: 24px; font-size: 13px; }
 .count-fields { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
 .count-fields label { display: grid; gap: 4px; min-width: 110px; }
 .count-fields input, .count-fields select { padding: 6px; border: 1px solid #aebbd0; border-radius: 4px; max-width: 130px; }
-.home-container {
-  min-height: 100vh;
-  background: transparent;
-  padding: 60px 20px;
-  position: relative;
-  overflow: hidden;
-}
-
-.capability-alert {
-  max-width: 760px;
-  margin: 18px auto 0;
-  text-align: left;
-}
-
-/* 顶部操作区 (登录态 + 历史入口) */
-.top-actions {
-  position: fixed;
-  top: 20px;
-  right: 24px;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-@media (max-width: 768px) {
-  .home-container {
-    padding-top: 20px;
-  }
-
-  .top-actions {
-    position: relative;
-    top: auto;
-    right: auto;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    margin-bottom: 24px;
-  }
-
-  .top-actions .ant-btn {
-    height: auto;
-    min-height: 32px;
-    white-space: normal;
-  }
-}
-
-.user-badge {
-  padding: 6px 16px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  font-weight: 600;
-  color: #667eea;
-  backdrop-filter: blur(10px);
-}
-
-.logout-btn {
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.92);
-  border: none;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  backdrop-filter: blur(10px);
-  transition: all 0.3s ease;
-}
-
-.logout-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-}
-
-/* 我的行程入口按钮 */
-.history-entry {
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.92);
-  border: none;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  font-weight: 500;
-  transition: all 0.3s ease;
-  backdrop-filter: blur(10px);
-}
-
-.history-entry:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-}
-
-/* 背景装饰 */
-.bg-decoration {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.circle {
-  position: absolute;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-  animation: float 20s infinite ease-in-out;
-}
-
-.circle-1 {
-  width: 320px;
-  height: 320px;
-  top: -100px;
-  left: -100px;
-  animation-delay: 0s;
-  background: radial-gradient(circle, rgba(139, 92, 246, 0.28), transparent 70%);
-}
-
-.circle-2 {
-  width: 240px;
-  height: 240px;
-  top: 50%;
-  right: -60px;
-  animation-delay: 5s;
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.24), transparent 70%);
-}
-
-.circle-3 {
-  width: 180px;
-  height: 180px;
-  bottom: -60px;
-  left: 30%;
-  animation-delay: 10s;
-  background: radial-gradient(circle, rgba(16, 185, 129, 0.2), transparent 70%);
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-30px) rotate(180deg);
-  }
-}
-
-/* 页面标题 */
-.page-header {
-  text-align: center;
-  margin-bottom: 40px;
-  animation: fadeInDown 0.8s ease-out;
-  position: relative;
-  z-index: 1;
-}
-
-/* 品牌徽标 */
-.brand-badge {
-  display: inline-block;
-  padding: 6px 18px;
-  margin-bottom: 24px;
-  border-radius: 20px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  color: #667eea;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-}
-
-/* 热门目的地快捷选择 */
-.hot-cities {
-  margin-top: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.hot-label {
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.9);
-  margin-right: 4px;
-}
-
-.hot-city-tag {
-  padding: 4px 16px;
-  border-radius: 18px;
-  font-size: 14px;
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  cursor: pointer;
-  transition: all 0.25s ease;
-  user-select: none;
-}
-
-.hot-city-tag:hover {
-  background: rgba(255, 255, 255, 0.3);
-  transform: translateY(-2px);
-}
-
-.hot-city-tag.active {
-  background: #fff;
-  color: #667eea;
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-.icon-wrapper {
-  margin-bottom: 20px;
-}
-
-.icon {
-  font-size: 80px;
-  display: inline-block;
-  animation: bounce 2s infinite;
-}
-
-@keyframes bounce {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-20px);
-  }
-}
-
-.page-title {
-  font-size: 56px;
-  font-weight: 800;
-  margin-bottom: 16px;
-  letter-spacing: 2px;
-  /* 霓虹渐变文字 */
-  background: linear-gradient(135deg, #a5b4fc 0%, #e0e7ff 40%, #c4b5fd 70%, #99f6e4 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 4px 18px rgba(139, 92, 246, 0.45));
-}
-
-.page-subtitle {
-  font-size: 20px;
-  color: rgba(226, 232, 255, 0.85);
-  margin: 0;
-  font-weight: 300;
-}
-
-/* 表单卡片 (玻璃拟态) */
-.form-card {
-  max-width: 1000px;
-  margin: 0 auto;
-  border-radius: 24px;
-  box-shadow: 0 30px 80px rgba(2, 6, 23, 0.5);
-  animation: fadeInUp 0.8s ease-out;
-  position: relative;
-  z-index: 1;
-  backdrop-filter: blur(20px) saturate(150%);
-  background: rgba(255, 255, 255, 0.93) !important;
-  border: 1px solid rgba(255, 255, 255, 0.55) !important;
-}
-
-/* 底部品牌信息 */
-.home-footer {
-  text-align: center;
-  margin-top: 40px;
-  color: rgba(255, 255, 255, 0.75);
-  font-size: 13px;
-  letter-spacing: 0.5px;
-  position: relative;
-  z-index: 1;
-}
-
-/* 表单分区 */
-.form-section {
-  margin-bottom: 32px;
-  padding: 24px;
-  background: linear-gradient(135deg, #f5f7fa 0%, #ffffff 100%);
-  border-radius: 16px;
-  border: 1px solid #e8e8e8;
-  transition: all 0.3s ease;
-}
-
-.form-section:hover {
-  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
-  transform: translateY(-2px);
-}
-
-.section-header {
-  display: flex;
-  align-items: center;
-  margin-bottom: 20px;
-  padding-bottom: 12px;
-  border-bottom: 2px solid #667eea;
-}
-
-.section-icon {
-  font-size: 24px;
-  margin-right: 12px;
-}
-
-.section-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #333;
-}
-
-/* 表单标签 */
-.form-label {
-  font-size: 15px;
-  font-weight: 500;
-  color: #555;
-}
-
-/* 自定义输入框 */
-.custom-input :deep(.ant-input),
-.custom-input :deep(.ant-picker) {
-  border-radius: 12px;
-  border: 2px solid #e8e8e8;
-  transition: all 0.3s ease;
-}
-
-.custom-input :deep(.ant-input:hover),
-.custom-input :deep(.ant-picker:hover) {
-  border-color: #667eea;
-}
-
-.custom-input :deep(.ant-input:focus),
-.custom-input :deep(.ant-picker-focused) {
-  border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-}
-
-/* 自定义选择框 */
-.custom-select :deep(.ant-select-selector) {
-  border-radius: 12px !important;
-  border: 2px solid #e8e8e8 !important;
-  transition: all 0.3s ease;
-}
-
-.custom-select:hover :deep(.ant-select-selector) {
-  border-color: #667eea !important;
-}
-
-.custom-select :deep(.ant-select-focused .ant-select-selector) {
-  border-color: #667eea !important;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1) !important;
-}
-
-/* 天数显示 - 紧凑版 */
-.days-display-compact {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 40px;
-  padding: 8px 16px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-radius: 12px;
-  color: white;
-}
-
-.days-display-compact .days-value {
-  font-size: 24px;
-  font-weight: 700;
-  margin-right: 4px;
-}
-
-.days-display-compact .days-unit {
-  font-size: 14px;
-}
-
-/* 偏好标签 */
-.preference-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.custom-checkbox-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  width: 100%;
-}
-
-.preference-tag :deep(.ant-checkbox-wrapper) {
-  margin: 0 !important;
-  padding: 8px 16px;
-  border: 2px solid #e8e8e8;
-  border-radius: 20px;
-  transition: all 0.3s ease;
-  background: white;
-  font-size: 14px;
-}
-
-.preference-tag :deep(.ant-checkbox-wrapper:hover) {
-  border-color: #667eea;
-  background: #f5f7ff;
-}
-
-.preference-tag :deep(.ant-checkbox-wrapper-checked) {
-  border-color: #667eea;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-}
-
-/* 自定义文本域 */
-.custom-textarea :deep(.ant-input) {
-  border-radius: 12px;
-  border: 2px solid #e8e8e8;
-  transition: all 0.3s ease;
-}
-
-.custom-textarea :deep(.ant-input:hover) {
-  border-color: #667eea;
-}
-
-.custom-textarea :deep(.ant-input:focus) {
-  border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-}
-
-/* 提交按钮 */
-.submit-button {
-  height: 56px;
-  border-radius: 28px;
-  font-size: 18px;
-  font-weight: 600;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border: none;
-  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
-  transition: all 0.3s ease;
-}
-
-.submit-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 32px rgba(102, 126, 234, 0.5);
-}
-
-.submit-button:active {
-  transform: translateY(0);
-}
-
-.button-icon {
-  margin-right: 8px;
-  font-size: 20px;
-}
-
-/* 加载容器 */
-.loading-container {
-  text-align: center;
-  padding: 24px;
-  background: linear-gradient(135deg, #f5f7fa 0%, #ffffff 100%);
-  border-radius: 16px;
-  border: 2px dashed #667eea;
-}
-
-.loading-status {
-  margin-top: 16px;
-  color: #667eea;
-  font-size: 18px;
-  font-weight: 500;
-}
-
-/* 动画 */
-@keyframes fadeInDown {
-  from {
-    opacity: 0;
-    transform: translateY(-30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@media (max-width: 767px) {
+  .top-actions { height: 62px; }
+  .wordmark { font-size: 16px; gap: 6px; }
+  .wordmark svg { width: 26px; }
+  nav { gap: 4px; }
+  .history-entry span, .landscape { display: none; }
+  button, summary { padding: 10px; font-size: 14px; }
+  .page-header { grid-template-columns: 1fr; gap: 14px; padding: 22px 0 16px; }
+  .brand-badge { font-size: 13px; }
+  .intro p { font-size: 14px; line-height: 1.6; }
+  h1 { margin: 6px 0 8px; }
+  .hot-label { display: none; }
+  .hot-cities { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .hot-city-tag { padding: 7px 0; }
+  .section-header { font-size: 18px; margin-bottom: 12px; }
+  .form-card :deep(.ant-picker) { padding-inline: 7px; }
+  .form-card :deep(.ant-picker-input input) { font-size: 14px; }
 }
 </style>

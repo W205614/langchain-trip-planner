@@ -56,3 +56,25 @@ def test_revise_trip_day_excludes_other_days_and_recalculates_budget(monkeypatch
     assert revised.days[1].attractions[0].poi_id == "other"
     assert revised.budget is not None
     assert revised.budget.total_meals == 120
+
+
+def test_day_preferences_reach_map_and_planner_without_changing_original_request(monkeypatch):
+    from types import SimpleNamespace
+
+    planner = object.__new__(MultiAgentTripPlanner)
+    request = _request()
+    queries = []
+    planner.amap_service = SimpleNamespace(search_poi=lambda keyword, city: queries.append((keyword, city)) or [])
+    monkeypatch.setattr(planner, "_search_attractions", lambda state: {"attraction_pois": []})
+    plan = _plan()
+
+    def generate(query, index, date, original, state):
+        assert "留出休息时间" in query
+        assert "优先安排火锅" in query
+        assert "无匹配不得声称已满足" in query
+        return plan.days[index]
+
+    monkeypatch.setattr(planner, "_generate_one_day", generate)
+    planner.revise_trip_day(request, plan, 1, "第二天别太累，想吃火锅，备注不要发到地图", user_id=7)
+    assert queries == [("火锅 餐厅", "北京")]
+    assert request.preferences == ["历史文化"]

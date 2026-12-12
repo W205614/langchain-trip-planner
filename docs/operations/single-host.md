@@ -14,7 +14,7 @@
 
 七服务配置位于 `.codex-optimization/daily-window/daily-release.compose.json`，私有环境文件位于同目录的 `runtime/`。这些本机文件不进入 Git。仓库根目录 `docker-compose.yml` 仍提供四个核心服务的首次部署模板；已有七服务环境继续使用原 Compose 文件，不能用首次部署命令替换它。
 
-日常部署由 Agent、Java 后端、前端和四个配套服务组成。v0.2.4 升级到 v0.2.5 时需要替换前端与 Agent。三个应用按各自公开镜像摘要固定，四个配套服务按已验收的本地镜像 ID 固定。实际配置以私有 Compose 中的 `services.*.image` 为准。2026-12-10 验收核对了 Flyway V23、两个监控目标和原上传文件摘要，随后停止七个容器。下方 `ps -a` 可查看实时状态。[v0.2.5 升级](container-distribution.md#v025-升级) · [v0.2.3 真实容器验收](../evidence/agent-evaluation-v0.2.3/report.md#真实容器验收)
+日常部署由 Agent、Java 后端、前端和四个配套服务组成。v0.2.5 升级到 v0.3.0 时需要替换前端与 Agent。三个应用按各自公开镜像摘要固定，四个配套服务按已验收的本地镜像 ID 固定。实际配置以私有 Compose 中的 `services.*.image` 为准。2026-12-10 验收核对了 Flyway V23、两个监控目标和原上传文件摘要，随后停止七个容器。下方 `ps -a` 可查看实时状态。[v0.3.0 升级](container-distribution.md#v030-升级) · [v0.2.3 真实容器验收](../evidence/agent-evaluation-v0.2.3/report.md#真实容器验收)
 
 本机定时备份保持停用。Prometheus 根据数据库中的备份成功心跳判断新鲜度。本机心跳超过 24 小时、异机心跳缺失或超过 48 小时，各持续 5 分钟后触发相应告警。手工恢复点是否仍可用需核对实际载荷与校验清单。[备份与恢复](java-migration.md#备份和恢复)
 

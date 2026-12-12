@@ -44,3 +44,37 @@ def test_followup_day_prefix_keeps_original_operation_and_corrects_day():
 def test_chinese_two_digit_day_is_bounded():
     assert classify_assistant_intent("第二十一天轻松一点", 30)["target_day"] == 20
     assert classify_assistant_intent("第三十一天轻松一点", 30)["missing_slots"] == ["target_day"]
+
+
+# Fixed conversational probes, scored on both routing and day resolution.
+PROBES = [
+    ("第二天别太累", 1), ("第二天多留点时间给故宫", 1),
+    ("第二天想吃火锅", 1), ("第二天能不能加个公园", 1),
+    ("第二天加一个景点，其他安排别动", 1), ("第一天安排一顿烤鸭", 0),
+    ("第1天少走点路", 0), ("把第2天酒店换掉", 1),
+    ("第二天少去一个景点", 1), ("第一天加入火锅", 0),
+    ("当天轻松些", None), ("想吃火锅", None), ("第三天加个公园", None),
+    ("第1天；原调整需求：第3天别太累", 0),
+    ("第二天附近有火锅吗", "read"), ("酒店附近有火锅吗", "read"),
+    ("故宫几点开门？", "read"), ("第二天想吃火锅，有什么推荐？", "read"),
+    ("第二天行程轻松吗？", "read"), ("第二天不要调整", "read"),
+    ("只想问怎么换酒店", "read"), ("第二天别加景点", "read"),
+    ("第二天怎么少走路？", "read"), ("故宫是否需要预约", "read"),
+    ("取消", "read"), ("推荐附近酒店", "read"),
+]
+
+
+def test_conversation_probes():
+    for text, expected in PROBES:
+        result = classify_assistant_intent(text, 2)
+        if expected == "read":
+            assert result["operation"] == "read_only" and not result["confirmation_required"], text
+        else:
+            assert result["operation"] == "propose_change" and result["confirmation_required"], text
+            assert result["target_day"] == expected, text
+            assert result["missing_slots"] == (["target_day"] if expected is None else []), text
+
+
+def test_explicit_revision_does_not_invert_declined_preferences():
+    from app.services.assistant_intent import revision_preferences
+    assert revision_preferences("不想吃火锅，别换酒店，少走路") == {"pace": "relaxed"}

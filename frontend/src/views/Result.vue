@@ -158,7 +158,7 @@
           <a-alert v-for="warning in (quality.warnings || []).filter((w: string) => !(quality.issues || []).some((i: any) => i.blocking && i.reason === w))" :key="warning" type="warning" :message="warning" />
         </div>
         <!-- 顶部信息区:左侧概览+预算,右侧地图 -->
-        <div class="top-info-section">
+        <div class="top-info-section" :class="{ compact: mapUnavailable }">
           <!-- 左侧:行程概览和预算明细 -->
           <div class="left-info">
             <!-- 行程概览 -->
@@ -226,8 +226,8 @@
           <!-- 右侧:地图 -->
           <div class="right-map">
             <a-card id="map" title="📍 景点地图" :bordered="false" class="map-card">
-              <p>虚线为景点游览顺序示意，非实际导航路线。</p>
-              <div id="amap-container" style="width: 100%; flex: 1; min-height: 360px"></div>
+              <p v-if="!mapUnavailable">虚线为景点游览顺序示意，非实际导航路线。</p>
+              <div id="amap-container"><span v-if="mapUnavailable" role="status">地图暂不可用，仍可查看、编辑和导出行程。</span></div>
             </a-card>
           </div>
         </div>
@@ -886,7 +886,7 @@ const revisionOpen = ref(false)
 const revisionLoading = ref(false)
 const revisionDayIndex = ref<number | null>(null)
 const revisionInstruction = ref('')
-const { initMap, focusLocation } = useTripMap(tripPlan)
+const { initMap, focusLocation, mapUnavailable } = useTripMap(tripPlan)
 
 // 统计所有景点数量
 const totalAttractions = computed(() => {
@@ -1188,13 +1188,13 @@ const getMealLabel = (type: string): string => {
 
 <style scoped>
 .proposal-review { background: #fff; color: #25324a; border: 1px solid #dfe5ed; border-radius: 10px; padding: 18px; margin: 12px 0; }
-.result-empty { max-width: 900px; margin: 0 auto; padding: 76px 20px; border-radius: 20px; background: rgba(255,255,255,.96); box-shadow: 0 18px 46px rgba(2,6,23,.28); }
+.result-empty { max-width: 900px; margin: 0 auto; padding: 76px 20px; border-radius: 20px; background: rgba(255,255,255,.96); box-shadow: 0 6px 24px #204d4312; }
 .result-empty :deep(.ant-empty-description) { color: var(--trip-text-on-light); font-size: 16px; }
 .activity-tags { display: flex; flex-wrap: wrap; margin-bottom: 18px !important; }
 .result-container {
   min-height: 100vh;
-  background: transparent;
-  padding: 40px 20px;
+  background: #f2f7f5;
+  padding: 28px 20px;
 }
 
 .page-header {
@@ -1234,7 +1234,7 @@ const getMealLabel = (type: string): string => {
   background: rgba(255, 255, 255, 0.93);
   backdrop-filter: blur(16px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.5);
-  box-shadow: 0 12px 36px rgba(2, 6, 23, 0.35);
+  box-shadow: 0 6px 24px #204d4312;
 }
 
 .side-nav :deep(.ant-menu-item) {
@@ -1244,12 +1244,12 @@ const getMealLabel = (type: string): string => {
 }
 
 .side-nav :deep(.ant-menu-item-selected) {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #08695e;
   color: white;
 }
 
 .side-nav :deep(.ant-menu-item:hover) {
-  background: rgba(102, 126, 234, 0.1);
+  background: #e0f0eb;
 }
 
 .main-content {
@@ -1315,7 +1315,7 @@ const getMealLabel = (type: string): string => {
   position: absolute;
   top: 12px;
   left: 12px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #08695e;
   color: white;
   width: 36px;
   height: 36px;
@@ -1324,7 +1324,7 @@ const getMealLabel = (type: string): string => {
   align-items: center;
   justify-content: center;
   font-weight: bold;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 6px 24px #204d4312;
 }
 
 .badge-number {
@@ -1341,7 +1341,7 @@ const getMealLabel = (type: string): string => {
   border-radius: 12px;
   font-weight: bold;
   font-size: 14px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 6px 24px #204d4312;
 }
 
 /* 天气卡片样式 */
@@ -1353,7 +1353,7 @@ const getMealLabel = (type: string): string => {
 
 .weather-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 6px 24px #204d4312;
 }
 
 .weather-date {
@@ -1399,7 +1399,7 @@ const getMealLabel = (type: string): string => {
 .back-top-button {
   width: 50px;
   height: 50px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #08695e;
   color: white;
   border-radius: 50%;
   display: flex;
@@ -1407,14 +1407,14 @@ const getMealLabel = (type: string): string => {
   justify-content: center;
   font-size: 24px;
   font-weight: bold;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 6px 24px #204d4312;
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
 .back-top-button:hover {
   transform: scale(1.1);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 6px 24px #204d4312;
 }
 
 /* 酒店卡片样式 */
@@ -1469,10 +1469,10 @@ const getMealLabel = (type: string): string => {
 }
 
 .overview-days {
-  color: #667eea;
+  color: #08695e;
   font-weight: 600;
   font-size: 13px;
-  background: rgba(102, 126, 234, 0.1);
+  background: #e0f0eb;
   padding: 4px 12px;
   border-radius: 12px;
 }
@@ -1502,7 +1502,7 @@ const getMealLabel = (type: string): string => {
 .stat-num {
   font-size: 20px;
   font-weight: 700;
-  color: #667eea;
+  color: #08695e;
 }
 
 .stat-label {
@@ -1566,7 +1566,7 @@ const getMealLabel = (type: string): string => {
   justify-content: space-between;
   align-items: center;
   padding: 16px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #08695e;
   border-radius: 8px;
   color: white;
 }
@@ -1582,6 +1582,11 @@ const getMealLabel = (type: string): string => {
 }
 
 /* 地图卡片 */
+#amap-container { width: 100%; flex: 1; min-height: 360px; }
+.top-info-section.compact { flex-direction: column; }
+.compact .left-info, .compact .right-map { flex: auto; }
+.compact .map-card, .compact #amap-container { min-height: 0; height: auto; }
+.compact #amap-container { padding: 16px 24px; color: #48685f; }
 .map-card {
   height: 100%;
   min-height: 500px;
@@ -1658,18 +1663,18 @@ const getMealLabel = (type: string): string => {
 /* 卡片样式优化 */
 :deep(.ant-card) {
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 6px 24px #204d4312;
   margin-bottom: 20px;
   transition: all 0.3s ease;
   animation: fadeInUp 0.6s ease-out;
 }
 
 :deep(.ant-card:hover) {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 6px 24px #204d4312;
 }
 
 :deep(.ant-card-head) {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #08695e;
   color: white !important;
   border-radius: 12px 12px 0 0;
   font-weight: 600;

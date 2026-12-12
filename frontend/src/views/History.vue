@@ -6,8 +6,7 @@
         ← 返回首页
       </a-button>
       <div class="header-title">
-        <span class="header-icon">✨</span>
-        <div><h1>我的行程</h1><p>集中查看行程结果、任务状态、攻略问答与修改入口</p></div>
+        <div><h1>我的行程</h1><p>查看任务进度，或选择行程继续问答与改排。</p></div>
       </div>
       <a-button @click="$router.push('/inbox')">同行邀请 · 通知 · 用量</a-button>
       <div v-if="activeTab === 'trips'" class="header-search">
@@ -41,7 +40,7 @@
                 <span class="city-name">{{ record.city }}</span>
                 <a-tag>行程 #{{ record.id }}</a-tag>
                 <a-tag color="blue">{{ record.travel_days }} 天</a-tag>
-                <a-tag v-if="record.assistant_proposal_status === 'pending'" color="purple">助手方案待确认</a-tag>
+                <a-tag v-if="record.assistant_proposal_status === 'pending'" color="cyan">助手方案待确认</a-tag>
                 <a-tag v-else-if="record.assistant_proposal_status === 'confirmed'" color="green">助手方案已确认</a-tag>
                 <a-tag v-else-if="record.assistant_proposal_status === 'discarded'">助手方案已放弃</a-tag>
                 <a-tag v-else-if="record.outcome === 'draft'" color="orange">未完成草稿</a-tag>
@@ -59,7 +58,7 @@
             </div>
             <div class="record-actions">
               <a-button v-if="!record.assistant_proposal_status" @click="$router.push(`/trips/${record.id}/operations`)">📋 行程执行</a-button>
-              <a-button v-if="!record.assistant_proposal_status" @click="openAgent(record)">💬 问攻略</a-button>
+              <a-button v-if="!record.assistant_proposal_status" @click="openAgent(record)">AI 问答与改排</a-button>
               <a-button v-if="!record.assistant_proposal_status && record.outcome !== 'draft'" :loading="publishingId===record.id" @click="publishRecord(record)">🌏 投稿广场</a-button>
               <a-button v-if="!record.assistant_proposal_status" :loading="verifyingId===record.id" @click="reverifyRecord(record)">🧭 重新核验路线</a-button>
               <a-button type="primary" @click="viewRecord(record.id)">👁️ 查看行程</a-button>
@@ -143,14 +142,27 @@
       </a-tab-pane>
     </a-tabs>
 
-    <a-modal v-model:open="agentOpen" :footer="null" width="720px" @cancel="resetAgent">
-      <template #title>{{ activeRecord?.city }}行程 · 攻略问答</template>
+    <a-modal v-model:open="agentOpen" :closable="!agentSending" :mask-closable="!agentSending" :keyboard="!agentSending" :footer="null" width="720px" @cancel="resetAgent">
+      <template #title>{{ activeRecord?.city }}行程 · AI 问答与改排</template>
       <div v-if="activeRecord" class="agent-panel">
         <div class="agent-context">
           <div><strong>{{ activeRecord.city }}</strong><span>{{ activeRecord.start_date }} 至 {{ activeRecord.end_date }} · {{ activeRecord.travel_days }} 天</span></div>
-          <a-tag color="purple">行程 #{{ activeRecord.id }}</a-tag>
+          <a-tag color="cyan">行程 #{{ activeRecord.id }}</a-tag>
         </div>
-        <p class="mode-note">可问攻略或提出局部调整。日期不明确时会保留原需求继续追问；回复日期后只生成待确认方案。可回复“取消”结束调整。</p>
+        <div class="mode-controls">
+          <a-radio-group v-model:value="agentMode" aria-label="助手模式" :disabled="agentSending || clarificationState.status === 'pending'">
+            <a-radio-button value="auto">自动识别</a-radio-button>
+            <a-radio-button value="research">只问攻略</a-radio-button>
+            <a-radio-button value="revise">指定改排</a-radio-button>
+          </a-radio-group>
+          <select v-if="agentMode === 'revise'" v-model="agentDay" aria-label="改排日期" :disabled="agentSending">
+            <option disabled :value="null">请选择日期</option>
+            <option v-for="day in activeRecord.travel_days" :key="day" :value="day - 1">第 {{ day }} 天</option>
+          </select>
+        </div>
+        <p class="mode-note" v-if="agentMode === 'auto'">可以问攻略，也可以调整某一天。日期不明确时我会追问，回复“取消”可结束调整。</p>
+        <p class="mode-note" v-else-if="agentMode === 'research'">只查询攻略和当前行程，不创建改排任务。</p>
+        <p class="mode-note" v-else>以所选日期为准。先生成候选方案，确认后才会更新原行程。</p>
         <a-alert v-if="clarificationState.status === 'pending'" type="info" show-icon :message="`正在补充：${clarificationState.original_request}`" :description="`请补充日期。状态有效至 ${clarificationState.expires_at}，不会自动修改原行程。`" />
         <a-alert v-else-if="clarificationState.status === 'expired'" type="warning" show-icon message="上次调整澄清已过期，请重新描述完整需求。" />
         <section v-if="agentMessages.length" class="agent-history" aria-label="当前行程对话记录">
@@ -159,11 +171,12 @@
             <small v-if="item.action_type === 'research'">引用校验仅检查原句支持；语义真实性未独立评估。</small>
           </div>
         </section>
-        <div class="quick-prompts"><button v-for="prompt in quickPrompts" :key="prompt" @click="agentInput=prompt">{{ prompt }}</button></div>
-        <a-textarea v-model:value="agentInput" :rows="5" :maxlength="300" show-count placeholder="例如：这份行程里的故宫如何预约？哪一天安排最合适？" />
-        <div class="agent-submit"><span>{{ agentProgress || '本次问答绑定当前历史记录。' }}</span><a-button type="primary" size="large" :loading="agentSending" :disabled="agentInput.trim().length<2" @click="sendToAgent">获取直接回答</a-button></div>
+        <div v-if="clarificationState.status !== 'pending'" class="quick-prompts"><button v-for="prompt in quickPrompts" :key="prompt" @click="agentInput=prompt">{{ prompt }}</button></div>
+        <a-textarea v-model:value="agentInput" :rows="3" :maxlength="300" show-count :placeholder="agentMode === 'revise' ? '例如：别太累，多留点时间给故宫' : '例如：这份行程里的故宫如何预约？哪一天安排最合适？'" />
+        <div class="agent-submit"><span>{{ agentProgress || '不经确认，不会覆盖原行程。' }}</span><a-button type="primary" size="large" :loading="agentSending" :disabled="!conversationId || agentInput.trim().length < 2 || (agentMode === 'revise' && agentDay === null)" @click="sendToAgent">{{ agentMode === 'revise' ? '生成待确认方案' : '发送给助手' }}</a-button></div>
         <a-alert v-if="agentError" type="error" :message="agentError" show-icon />
-        <section v-if="agentReply" class="agent-answer"><strong>Agent 回答</strong><div>{{ agentReply }}</div>
+        <section v-if="agentReply" class="agent-answer"><strong>{{ taskAccepted ? '改排进度' : '助手回答' }}</strong>
+          <a-button v-if="taskAccepted" @click="showAssistantTasks">查看全部任务</a-button><div>{{ agentReply }}</div>
           <small v-if="agentAnswerStatus">{{ agentAnswerStatus }} · 真实性未独立评估</small>
           <div v-if="agentSources.length" class="answer-sources"><b>参考来源（等级为资料声明）</b><span v-for="source in agentSources" :key="source.index">[{{ source.index }}] {{ source.source }}<template v-if="source.page"> · 第 {{ source.page }} 页</template> · {{ source.source_tier }} · {{ source.freshness || '时效未核验' }}<template v-if="source.data_classification === 'demonstration'"> · 演示资料</template></span></div>
         </section>
@@ -175,7 +188,7 @@
 <script setup lang="ts">
 import { Alert as AAlert, Button as AButton, Card as ACard, Empty as AEmpty, Input as AInput, List as AList, ListItem as AListItem, ListItemMeta as AListItemMeta, Modal as AModal, Pagination as APagination, Popconfirm as APopconfirm, RadioButton as ARadioButton, RadioGroup as ARadioGroup, Spin as ASpin, TabPane as ATabPane, Tabs as ATabs, Tag as ATag, Textarea as ATextarea, message } from 'ant-design-vue'
 
-import { ref, onMounted, onUnmounted } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { formatDateTime } from '@/utils/datetime'
 import { fetchHistory, fetchHistoryDetail, deleteHistory, createAssistantConversation, fetchAssistantMessages, sendAssistantMessage, reverifyTrip, fetchTasks, fetchTask, cancelTask, retryTask, resumeTask, submitCommunityCard } from '@/services/api'
@@ -194,6 +207,9 @@ const agentOpen = ref(false)
 const activeRecord = ref<any>()
 const conversationId = ref('')
 const agentInput = ref('')
+const agentMode = ref<'auto' | 'research' | 'revise'>('auto')
+const agentDay = ref<number | null>(null)
+const taskAccepted = ref(false)
 const agentReply = ref('')
 const agentSources = ref<any[]>([])
 const agentMessages = ref<any[]>([])
@@ -219,7 +235,11 @@ const taskColors: Record<string, string> = { queued: 'blue', running: 'processin
 const isAssistantTask = (item: any) => Boolean(item.result?.quality?.assistant_confirmation_required || item.result?.quality?.assistant_proposal_status)
 const canRestartTask = (item: any) => !item.payload_expired && ['failed', 'cancelled'].includes(item.status) && item.error_code !== 'RESULT_DELETED' && !isAssistantTask(item)
 const canResumeTask = (item: any) => canRestartTask(item) || (!item.payload_expired && item.status === 'needs_attention' && item.result?.quality?.outcome === 'draft' && !!item.result?.id && !isAssistantTask(item))
-const quickPrompts = ['这份行程有哪些预约事项？', '怎样减少排队和步行？', '有哪些容易忽略的注意事项？']
+const quickPrompts = computed(() => {
+  if (agentMode.value === 'research') return ['这份行程有哪些预约事项？', '怎样减少排队和步行？']
+  if (agentMode.value === 'revise') return ['别太累，少走一点路', '晚餐想吃火锅', '加一个公园']
+  return ['这份行程有哪些预约事项？', '第一天别太累', '第一天想吃火锅']
+})
 let taskTimer: ReturnType<typeof setInterval> | undefined
 
 onMounted(() => {
@@ -347,7 +367,18 @@ const viewRecord = async (id: number) => {
   }
 }
 
+const showAssistantTasks = () => {
+  agentOpen.value = false
+  resetAgent()
+  taskFilter.value = 'all'
+  taskPage.value = 1
+  handleTabChange('tasks')
+}
+
 const resetAgent = () => {
+  agentMode.value = 'auto'
+  agentDay.value = null
+  taskAccepted.value = false
   activeRecord.value = undefined
   conversationId.value = ''
   agentInput.value = ''
@@ -395,6 +426,9 @@ const loadAgentConversation = async (restoreReply = true) => {
 
 const sendToAgent = async () => {
   if (!activeRecord.value || !conversationId.value || agentInput.value.trim().length < 2) return
+  if (agentMode.value === 'revise' && agentDay.value === null) return
+  taskAccepted.value = false
+  agentAnswerStatus.value = ''
   agentSending.value = true
   agentError.value = ''
   agentReply.value = ''
@@ -402,9 +436,13 @@ const sendToAgent = async () => {
   try {
     agentProgress.value = '正在识别意图并处理'
     const result = await sendAssistantMessage(conversationId.value, {
-      mode: 'auto', content: agentInput.value.trim(), city: activeRecord.value.city
+      mode: agentMode.value, content: agentInput.value.trim(), city: activeRecord.value.city,
+      ...(agentMode.value === 'revise' && {
+        day_index: agentDay.value, record_id: activeRecord.value.id, version: activeRecord.value.version
+      })
     })
     if (result.status === 'accepted') {
+      taskAccepted.value = true
       agentReply.value = `已创建局部改排任务 ${result.task_id}。方案完成后请到“任务”页查看并确认。`
       await loadTasks()
     } else {
@@ -470,9 +508,9 @@ const removeRecord = async (id: number) => {
 <style scoped>
 .history-container {
   min-height: 100vh;
-  background: transparent;
+  background: #f2f7f5;
   padding: 40px 20px;
-  color: var(--trip-text-on-dark);
+  color: var(--trip-text-on-light);
 }
 
 .page-header {
@@ -498,8 +536,7 @@ const removeRecord = async (id: number) => {
 .header-title h1 {
   margin: 0;
   font-size: 28px;
-  color: #fff;
-  text-shadow: 0 2px 12px rgba(139, 92, 246, 0.4);
+  color: #143931;
 }
 
 .workspace-tabs {
@@ -509,12 +546,12 @@ const removeRecord = async (id: number) => {
   border: 1px solid rgba(255, 255, 255, 0.65);
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 18px 46px rgba(2, 6, 23, 0.28);
+  box-shadow: 0 6px 24px #204d430e;
   color: var(--trip-text-on-light);
 }
 
 .workspace-tabs :deep(.ant-tabs-tab-btn) { color: #40506a; font-weight: 600; }
-.workspace-tabs :deep(.ant-tabs-tab-active .ant-tabs-tab-btn) { color: #5146c4; }
+.workspace-tabs :deep(.ant-tabs-tab-active .ant-tabs-tab-btn) { color: #08695e; }
 
 .task-panel {
   display: flex;
@@ -533,7 +570,7 @@ const removeRecord = async (id: number) => {
   padding: 4px 18px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.93);
-  box-shadow: 0 12px 36px rgba(2, 6, 23, 0.25);
+  box-shadow: 0 6px 24px #204d430e;
 }
 
 .task-empty {
@@ -542,7 +579,7 @@ const removeRecord = async (id: number) => {
   background: rgba(255, 255, 255, 0.9);
 }
 
-.header-title p { margin: 4px 0 0; color: #dbeafe; font-size: 13px; }
+.header-title p { margin: 4px 0 0; color: #48685f; font-size: 13px; }
 
 .header-icon {
   font-size: 28px;
@@ -561,14 +598,14 @@ const removeRecord = async (id: number) => {
   background: rgba(255, 255, 255, 0.93) !important;
   backdrop-filter: blur(16px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.5) !important;
-  box-shadow: 0 12px 36px rgba(2, 6, 23, 0.35);
+  box-shadow: 0 6px 24px #204d430e;
   transition: all 0.3s ease;
   animation: fadeInUp 0.5s ease-out;
 }
 
 .record-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 20px 48px rgba(2, 6, 23, 0.5);
+  box-shadow: 0 6px 24px #204d430e;
 }
 
 .record-main {
@@ -643,11 +680,14 @@ const removeRecord = async (id: number) => {
 .agent-history { max-height: 280px; overflow-y: auto; border: 1px solid #e5e7eb; padding: 12px; border-radius: 10px; }
 .conversation-turn + .conversation-turn { margin-top: 12px; }
 .conversation-turn pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin: 4px 0; }
-.agent-context { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 15px 17px; border-radius: 14px; background: #f5f3ff; }
+.agent-context { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 15px 17px; border-radius: 14px; background: #edf6f3; }
 .agent-context div { display: flex; flex-direction: column; gap: 3px; }
 .agent-context strong { color: #1d2939; font-size: 18px; }
 .agent-context span { color: #667085; font-size: 13px; }
 .mode-note { margin: 0; color: #667085; line-height: 1.7; }
+.mode-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+.mode-controls select { padding: 5px 10px; border: 1px solid #b3cbc4; border-radius: 6px; }
+.quick-prompts button:hover { background: #e6f5f1; }
 .quick-prompts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -6px; }
 .quick-prompts button { padding: 6px 10px; border: 1px solid #d0d5dd; border-radius: 999px; background: #fff; color: #475467; cursor: pointer; }
 .agent-submit { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
@@ -658,9 +698,17 @@ const removeRecord = async (id: number) => {
 .answer-sources { display: flex; flex-direction: column; gap: 5px; padding-top: 12px; border-top: 1px solid #dcfce7; font-size: 13px; }
 
 @media (max-width: 720px) {
-  .page-header { align-items: flex-start; flex-direction: column; }
+  .history-container { padding: 20px 14px; }
+  .page-header { display: grid; grid-template-columns: auto auto; gap: 16px 8px; margin-bottom: 18px; }
+  .header-title, .header-search { grid-column: 1 / -1; }
+  .header-title { grid-row: 2; }
+  .header-search :deep(.ant-input-affix-wrapper) { width: 100% !important; }
+  .agent-context { padding: 12px; gap: 6px; flex-wrap: wrap; }
+  .mode-controls :deep(.ant-radio-button-wrapper) { padding-inline: 9px; }
+  .record-card :deep(.ant-card-body) { padding: 16px; }
   .workspace-tabs { padding: 4px 16px 22px; }
-  .record-actions { justify-content: flex-start; flex-wrap: wrap; }
+  .record-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .record-actions :deep(.ant-btn) { padding-inline: 4px; }
   .agent-submit { align-items: stretch; flex-direction: column; }
 }
 

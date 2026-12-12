@@ -98,19 +98,38 @@ def _day_index(text: str) -> int | None:
     return value - 1 if value and value > 0 else None
 
 
+def revision_preferences(text: str) -> dict[str, object]:
+    """Only controlled vocabulary may influence a map query or planner hints."""
+    text = re.sub(r"\s+", "", text)
+    patch: dict[str, object] = {}
+    if re.search(r"轻松|少走|别太累|不要太累|别太赶|慢一点", text):
+        patch["pace"] = "relaxed"
+    meal = re.search(r"(?:增加|加入|安排|想吃|去吃|加)(?:一顿|一家|个|点)?(火锅|小吃|烤鸭|烤肉|海鲜|早茶|川菜|素食|本地菜|当地美食)", text)
+    if meal and not re.search(r"(?:不|别|不要|不用|不想|别再)$", text[:meal.start()]):
+        patch["meal_keyword"] = meal.group(1)
+    if not re.search(r"(?:不要|别|不必|不用|不想|不)(?:再)?(?:更换|换|改|替换)", text) and re.search(
+        r"(?:换|改)(?:一家|个|一下)?(?:酒店|住宿)|(?:酒店|住宿)(?:给我|帮我)?(?:换|改成|更换|替换)", text
+    ):
+        patch["replace_hotel"] = True
+    return patch
+
+
 def classify_assistant_intent(content: str, travel_days: int) -> dict:
     text = re.sub(r"\s+", "", content or "")
     day_index = _day_index(text)
-    hotel_change = (
-        ("酒店" in text and any(word in text for word in ("更换", "换", "替换", "改")))
-        or ("住宿" in text and any(word in text for word in ("更换", "换", "替换", "改")))
-    )
-    hotel_read = "酒店" in text and any(word in text for word in ("推荐", "附近", "哪家", "怎么样")) and not hotel_change
-    revision = hotel_change or attraction_reduction(text) is not None or any(word in text for word in (
-        "轻松", "少走", "增加", "加入", "删除", "去掉", "替换", "改排", "调整", "换成", "不要去",
-    ))
+    patch = revision_preferences(text)
+    inquiry = re.search(
+        r"只(?:是)?(?:想)?(?:问|了解|查询|咨询)|(?:别|不(?:要|用|想|必)?|无需|取消)(?:再)?(?:改|调|换|更换|替换|加|删|安排|吃|去吃|想吃)"
+        r"|怎么|怎样|如何|为什么|是否|哪[里家个儿]|有什么|推荐|几点|多少钱|需要预约|附近有|吗[？?]?$", text)
+    # A polite request can end in 吗. A question about feasibility or facts stays read-only.
+    if inquiry and inquiry.group().startswith("吗") and re.search(r"(?:帮我|请|能不能)(?:加|改|调|换|安排)", text):
+        inquiry = None
+    hotel_read = "酒店" in text and any(word in text for word in ("推荐", "附近", "哪家", "怎么样"))
+    revision = not inquiry and (bool(patch) or attraction_reduction(text) is not None or re.search(
+        r"增加|加入|删除|去掉|替换|改排|调整|换成|不要去|多留(?:点|些|一点|一些)?时间(?:给|在)"
+        r"|(?:加|添|插入)(?:一?[个处座家])?(?:公园|景点|博物馆|美术馆|展馆|餐厅|寺庙)", text))
 
-    if hotel_read:
+    if hotel_read and not revision:
         return {"intent": "recommend_hotel", "operation": "read_only", "target_day": day_index,
                 "missing_slots": [], "constraints_patch": {}, "confirmation_required": False,
                 "reply": "我会基于当前行程和公开资料推荐附近酒店，不会直接修改住宿。"}
@@ -129,14 +148,6 @@ def classify_assistant_intent(content: str, travel_days: int) -> dict:
                 "missing_slots": ["target_day"], "constraints_patch": {}, "confirmation_required": True,
                 "reply": f"当前行程只有{travel_days}天，请重新指定要调整的日期。"}
 
-    patch: dict[str, object] = {}
-    if any(word in text for word in ("轻松", "少走", "别太累")):
-        patch["pace"] = "relaxed"
-    meal = re.search(r"(?:增加|加入|安排|想吃)([^，。！？]{1,16}?)(?:店|餐|$)", text)
-    if meal and any(word in text for word in ("吃", "火锅", "餐", "美食", "小吃")):
-        patch["meal_keyword"] = meal.group(1)
-    if hotel_change:
-        patch["replace_hotel"] = True
     return {"intent": "revise_day", "operation": "propose_change", "target_day": day_index,
             "missing_slots": [], "constraints_patch": patch, "confirmation_required": True,
             "reply": f"已识别为第{day_index + 1}天的局部调整，将生成待确认方案。"}

@@ -4,7 +4,7 @@
 
 模型负责整理草案，本地求解器核对时间窗口；营业、预约、路线端点等事实无法核实时保留“待核验”，不会把估算自动当作已确认安排。项目按个人单机使用维护，不提供真实预订或支付。
 
-当前正式版本：[**v0.2.5 Release**](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.5) · [容器包](https://github.com/W205614?tab=packages&repo_name=langchain-trip-planner) · [镜像分发手册](docs/operations/container-distribution.md)。镜像、附件及发布状态以 Release 页面为准。
+当前正式版本：[**v0.3.0 Release**](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.3.0) · [容器包](https://github.com/W205614?tab=packages&repo_name=langchain-trip-planner) · [镜像分发手册](docs/operations/container-distribution.md)。镜像、附件及发布状态以 Release 页面为准。
 
 [看行程实拍](#行程实拍) · [本地启动](#选择启动方式) · [首次使用](#4-首次使用)
 
@@ -23,6 +23,15 @@
 | 检查与分享 | 展示事实来源、时间轴和待核验项。支持只读分享、同行建议及 PNG、PDF、离线 HTML 导出 |
 | 使用旅行资料 | 上传资料、审核事实、攻略问答和可选 RAG；Chroma/关键词召回在本地，向量与图文解析依赖外部模型 |
 | 管理个人数据 | 账号与权限、配额、反馈、数据导出及注销；邮件、S3、公网 HTTPS 需另配相应外部服务 |
+
+## v0.3.0 行程助手与界面更新
+
+- 首页可直接选择热门城市，手机首屏能填写目的地。登录后从「我的行程」继续问答与修改，景点发现、行程广场、资料和账号入口收在「更多」。
+- 在「AI 问答与改排」中选择自动识别、只问攻略或指定改排。自动模式可以识别“第二天别太累”“第二天能不能加个公园”等表达。缺少日期时先追问，指定改排时以选择的日期为准。通过「查看全部任务」检查候选方案，确认后才会更新原行程。
+- 局部改排把放慢节奏的偏好传给模型。识别到“想吃火锅”等已支持的餐饮偏好时，用受限关键词查询当天所在城市的餐厅，模型只能从候选中选择。没有匹配餐厅、时间不足或预约未核实时，仍需查看待核验项。
+- 地图加载失败会收起空白区域，时间轴、编辑和导出仍可使用。Java 接口和数据库结构不变，Flyway 维持 V23。
+
+用[同一组 26 条中文对话](backend/tests/test_assistant_intent.py)检查两天行程的分流和日期识别，v0.2.5 通过 14 条，本版通过 26 条（只读 12 条、追问 3 条、定位改排日 11 条）。这是针对已知问题的回归集，不代表开放对话准确率，也不衡量模型最终行程质量。
 
 ## v0.2.5 行程编辑与恢复
 
@@ -145,7 +154,7 @@ Java 管理账号、行程、任务、权限和持久化；Agent 处理规划、
 
 ## 选择启动方式
 
-以下命令在项目根目录使用 **PowerShell** 执行，面向**全新四服务安装**。已有七服务环境请查看[日常启动方式](docs/operations/single-host.md#现有七服务部署操作)和 [v0.2.5 升级步骤](docs/operations/container-distribution.md#v025-升级)。
+以下命令在项目根目录使用 **PowerShell** 执行，面向**全新四服务安装**。已有七服务环境请查看[日常启动方式](docs/operations/single-host.md#现有七服务部署操作)和 [v0.3.0 升级步骤](docs/operations/container-distribution.md#v030-升级)。
 
 | 路线 | 使用场景 | 实际构建范围 |
 | --- | --- | --- |
@@ -160,7 +169,7 @@ Java 管理账号、行程、任务、权限和持久化；Agent 处理规划、
 预构建镜像请使用同版本的源码和部署配置。基于其他提交构建时，请在该提交的检出目录中执行源码路线，并用该提交的 SHA 设置 `BUILD_REVISION`。
 
 ```powershell
-git clone --branch v0.2.5 https://github.com/W205614/langchain-trip-planner.git
+git clone --branch v0.3.0 https://github.com/W205614/langchain-trip-planner.git
 cd langchain-trip-planner
 Copy-Item backend/.env.example backend/.env
 Copy-Item frontend/.env.example frontend/.env
@@ -202,7 +211,7 @@ sudo install -d -m 0750 -o 1000 -g 1000 backend/data/chroma backend/data/agent-r
 在项目根新建 `.env`；已有文件只补充所需项，不覆盖其他配置：
 
 ```dotenv
-TRIP_VERSION=v0.2.5
+TRIP_VERSION=v0.3.0
 APP_PORT=8380
 AMAP_WEB_JS_KEY=
 ```
@@ -264,7 +273,7 @@ docker compose @imageCompose stop
 
 修改源码后，可按贡献指南启动独立的数据库和离线验证栈，检查创建、调整和刷新行程等流程。真实模型和高德联调需要单独配置。输入、事实或有效期变化后需要重新核验。
 
-当前镜像的源码提交、摘要、许可材料和校验值见 [v0.2.5 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.5)。
+当前镜像的源码提交、摘要、许可材料和校验值见 [v0.3.0 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.3.0)。
 
 - [贡献与按改动选择测试](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [安全复核规则](docs/operations/security-review-policy.md)
 - [时间规划与恢复](docs/operations/final-planning.md) · [事实与费用工作台](docs/operations/trip-operations.md) · [高德 MCP](docs/amap-mcp.md)

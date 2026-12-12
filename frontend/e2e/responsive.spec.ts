@@ -11,10 +11,17 @@ test('mobile home keeps every signed-in navigation action on screen', async ({ p
 
   await page.goto('/')
   const actions = page.locator('.top-actions')
+  const city = page.getByPlaceholder('例如: 北京', { exact: true })
+  await expect(city).toBeInViewport({ ratio: 1 })
+  await page.getByRole('button', { name: '杭州', exact: true }).click()
+  await expect(city).toHaveValue('杭州')
+  const toggle = actions.locator('summary')
+  await toggle.focus()
+  await page.keyboard.press('Enter')
   const buttons = actions.getByRole('button')
   const expectedActions = [
-    '账号安全', '我的数据', '问题反馈', '🌏 行程广场', '🧭 景点发现', '✨ 我的行程 · 问答与修改',
-    '📚 投稿攻略', '🔎 旅行资料研究', '退 出'
+    '账号安全', '我的数据', '问题反馈', '行程广场', '景点发现', '我的行程',
+    '投稿攻略', '旅行资料研究', '退出'
   ]
   await expect(buttons).toHaveCount(expectedActions.length)
   for (const name of expectedActions) {
@@ -26,11 +33,9 @@ test('mobile home keeps every signed-in navigation action on screen', async ({ p
     expect(box!.x).toBeGreaterThanOrEqual(0)
     expect(box!.x + box!.width).toBeLessThanOrEqual(390)
   }
-  await expect.poll(async () => {
-    const navigation = await actions.boundingBox()
-    const badge = await page.locator('.page-header .brand-badge').boundingBox()
-    return !!navigation && !!badge && navigation.y + navigation.height <= badge.y
-  }).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(actions.getByRole('button', { name: '我的数据' })).toBeHidden()
+  await expect(toggle).toBeFocused()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 

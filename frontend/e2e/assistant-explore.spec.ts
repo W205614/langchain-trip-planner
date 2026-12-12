@@ -24,12 +24,39 @@ test('history record opens contextual Agent Q&A with a direct sourced answer', a
   })
 
   await page.goto('/history')
-  await page.getByRole('button', { name: '💬 问攻略' }).click()
+  await page.getByRole('button', { name: 'AI 问答与改排' }).click()
   await page.getByPlaceholder(/这份行程里的故宫/).fill('故宫如何预约？')
-  await page.getByRole('button', { name: '获取直接回答' }).click()
+  await page.getByRole('button', { name: '发送给助手' }).click()
   await expect(page.getByText('故宫建议提前预约，并预留半天参观。[1]')).toBeVisible()
   await expect(page.getByText('[1] 北京旅行资料')).toBeVisible()
   await expect(page.getByText('matched')).toHaveCount(0)
+
+  const sent: any[] = []
+  await page.route('**/api/assistant/conversations/conversation-1/messages', async route => {
+    if (route.request().method() === 'GET') return route.fallback()
+    const body = route.request().postDataJSON()
+    sent.push(body)
+    return route.fulfill({ json: body.mode === 'revise'
+      ? { success: true, status: 'accepted', task_id: 'task-1' }
+      : { success: true, status: 'completed', message: '仅查询资料' } })
+  })
+  await page.getByText('只问攻略', { exact: true }).click()
+  await page.locator('.agent-panel textarea').fill('第二天想吃火锅')
+  await page.getByRole('button', { name: '发送给助手' }).click()
+  await expect(page.getByText('仅查询资料')).toBeVisible()
+  expect(sent[0]).toMatchObject({ mode: 'research', content: '第二天想吃火锅' })
+  expect(sent[0]).not.toHaveProperty('day_index')
+  await page.getByText('指定改排', { exact: true }).click()
+  await page.getByRole('button', { name: '晚餐想吃火锅' }).click()
+  const propose = page.getByRole('button', { name: '生成待确认方案' })
+  await expect(propose).toBeDisabled()
+  await page.getByLabel('改排日期').selectOption({ label: '第 2 天' })
+  await propose.click()
+  await expect(page.getByText(/已创建局部改排任务 task-1/)).toBeVisible()
+  expect(sent[1]).toMatchObject({ mode: 'revise', day_index: 1, record_id: 41, version: 2 })
+  await page.getByRole('button', { name: '查看全部任务' }).click()
+  await expect(page).toHaveURL(/tab=tasks/)
+
 })
 
 test('history list keeps contextual Q&A but removes the duplicate revision entry', async ({ page }) => {
@@ -45,10 +72,10 @@ test('history list keeps contextual Q&A but removes the duplicate revision entry
 
   await page.goto('/history')
   await expect(page.getByRole('button', { name: '✨ AI 修改' })).toHaveCount(0)
-  await page.getByRole('button', { name: '💬 问攻略' }).click()
+  await page.getByRole('button', { name: 'AI 问答与改排' }).click()
   await expect(page.getByText(/2026-10-01 至 2026-10-03 · 3 天/)).toBeVisible()
   await expect(page.getByRole('button', { name: '修改行程' })).toHaveCount(0)
-  await expect(page.getByText('可问攻略或提出局部调整。日期不明确时会保留原需求继续追问；回复日期后只生成待确认方案。可回复“取消”结束调整。')).toBeVisible()
+  await expect(page.getByText('可以问攻略，也可以调整某一天。日期不明确时我会追问，回复“取消”可结束调整。')).toBeVisible()
 })
 
 test('legacy tasks route opens only actionable task states inside my trips', async ({ page }) => {

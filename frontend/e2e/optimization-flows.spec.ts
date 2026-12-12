@@ -146,11 +146,11 @@ test('owner UI planning, durable clarification and proposal review preserve the 
   await expect(page).toHaveURL(/\/result(?:\?|$)/, { timeout: 90_000 })
   const before = (await api(page, 'GET', `/api/history/${tripId}`)).data
   expect(before.plan.days).toHaveLength(2)
-  await (await historyCard(page, tripId)).getByRole('button', { name: '💬 问攻略', exact: true }).click()
+  await (await historyCard(page, tripId)).getByRole('button', { name: 'AI 问答与改排', exact: true }).click()
 
   const firstMessage = page.waitForResponse(response => /\/api\/assistant\/conversations\/[^/]+\/messages$/.test(new URL(response.url()).pathname) && response.request().method() === 'POST')
   await page.getByPlaceholder('例如：这份行程里的故宫如何预约？哪一天安排最合适？').fill('轻松一点')
-  await page.getByRole('button', { name: '获取直接回答', exact: true }).click()
+  await page.getByRole('button', { name: '发送给助手', exact: true }).click()
   const missing = await firstMessage
   expect(missing.status()).toBe(202)
   const first = await missing.json()
@@ -162,14 +162,14 @@ test('owner UI planning, durable clarification and proposal review preserve the 
   // Reload the actual page, reopen the trip-bound existing conversation and
   // verify the UI reads the persisted clarification rather than local state.
   await page.reload()
-  await (await historyCard(page, tripId)).getByRole('button', { name: '💬 问攻略', exact: true }).click()
+  await (await historyCard(page, tripId)).getByRole('button', { name: 'AI 问答与改排', exact: true }).click()
   await expect(page.getByText('正在补充：轻松一点', { exact: true })).toBeVisible()
   const stored = await api(page, 'GET', `/api/assistant/conversations/${conversation}/messages`)
   expect(stored.clarification.status).toBe('pending')
 
   const secondMessage = page.waitForResponse(response => new URL(response.url()).pathname === `/api/assistant/conversations/${conversation}/messages` && response.request().method() === 'POST')
   await page.getByPlaceholder('例如：这份行程里的故宫如何预约？哪一天安排最合适？').fill('第2天')
-  await page.getByRole('button', { name: '获取直接回答', exact: true }).click()
+  await page.getByRole('button', { name: '发送给助手', exact: true }).click()
   const second = await secondMessage
   expect(second.status()).toBe(202)
   const accepted = await second.json()

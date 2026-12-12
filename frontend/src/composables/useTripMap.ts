@@ -1,9 +1,10 @@
-import { onBeforeUnmount, watch, type Ref } from 'vue'
+import { ref, onBeforeUnmount, watch, type Ref } from 'vue'
 import AMapLoader from '@amap/amap-jsapi-loader'
 import type { TripPlan } from '@/types'
 
 /** Own the SDK lifecycle and redraw whenever edited attractions change. */
 export function useTripMap(plan: Ref<TripPlan | null>) {
+  const mapUnavailable = ref(false)
   let map: any = null
   let sdk: any = null
   let disposed = false
@@ -42,13 +43,13 @@ export function useTripMap(plan: Ref<TripPlan | null>) {
     if (pending) return pending
     pending = (async () => {
       try {
+        mapUnavailable.value = false
         sdk = await AMapLoader.load({ key: window.__TRIP_CONFIG__?.amapWebJsKey || import.meta.env.VITE_AMAP_WEB_JS_KEY, version: '2.0', plugins: ['AMap.Marker', 'AMap.Polyline', 'AMap.InfoWindow'] })
         if (disposed || !document.getElementById('amap-container')) return
         map = new sdk.Map('amap-container', { zoom: 12, center: [116.397128, 39.916527] })
         redraw()
       } catch {
-        const container = document.getElementById('amap-container')
-        if (!disposed && container) container.textContent = '地图暂不可用，仍可查看、编辑和导出行程。'
+        if (!disposed) mapUnavailable.value = true
       } finally { pending = null }
     })()
     return pending
@@ -65,5 +66,5 @@ export function useTripMap(plan: Ref<TripPlan | null>) {
 
   watch(plan, redraw, { deep: true, flush: 'post' })
   onBeforeUnmount(() => { disposed = true; map?.destroy(); map = null })
-  return { initMap, focusLocation }
+  return { initMap, focusLocation, mapUnavailable }
 }

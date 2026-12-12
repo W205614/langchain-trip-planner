@@ -1,13 +1,13 @@
 # 应用镜像与源码材料
 
-三个应用镜像的命名空间为 `ghcr.io/w205614/langchain-trip-planner-{agent,backend,frontend}`，平台 `linux/amd64`。v0.2.5 的制品、镜像清单和校验值见 [v0.2.5 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.5)。PostgreSQL、Prometheus、Alertmanager、告警接收器和可选 Caddy 作为配套组件单独构建。
+三个应用镜像的命名空间为 `ghcr.io/w205614/langchain-trip-planner-{agent,backend,frontend}`，平台 `linux/amd64`。v0.3.0 的制品、镜像清单和校验值见 [v0.3.0 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.3.0)。PostgreSQL、Prometheus、Alertmanager、告警接收器和可选 Caddy 作为配套组件单独构建。
 
 ## 首次使用镜像
 
 获取对应 Tag 的源码，按该版本 README 准备模型、高德服务端配置并首次生成 `deploy/runtime/`。应用镜像不包含配置、账号、数据库、上传或向量索引。在项目根目录 `.env` 显式设置对应的 `TRIP_VERSION`，并按需填写浏览器地图 Key：
 
 ```dotenv
-TRIP_VERSION=v0.2.5
+TRIP_VERSION=v0.3.0
 AMAP_WEB_JS_KEY=替换为自己的高德Web端JS_API_Key
 ```
 
@@ -27,16 +27,16 @@ docker compose @imageCompose up -d --no-build --wait
 
 ### 从发布归档导入镜像
 
-GHCR 拉取遇到镜像层传输错误时，可从 Release 下载 `application-images-v0.2.5.tar.gz` 和 `SHA256SUMS`。在下载目录运行以下命令，确认输出的 SHA-256 与校验文件中同名附件的值一致。
+GHCR 拉取遇到镜像层传输错误时，可从 Release 下载 `application-images-v0.3.0.tar.gz` 和 `SHA256SUMS`。在下载目录运行以下命令，确认输出的 SHA-256 与校验文件中同名附件的值一致。
 
 ```powershell
-Get-FileHash ./application-images-v0.2.5.tar.gz -Algorithm SHA256
+Get-FileHash ./application-images-v0.3.0.tar.gz -Algorithm SHA256
 ```
 
 校验通过后导入归档，再回到项目根目录继续启动。全新四服务安装仍需先构建 PostgreSQL。使用上文的 `$imageCompose` 参数，并执行 `docker compose @imageCompose up -d --no-build --pull never --wait`。
 
 ```powershell
-docker image load --input ./application-images-v0.2.5.tar.gz
+docker image load --input ./application-images-v0.3.0.tar.gz
 ```
 
 ## 许可、来源和替换
@@ -62,6 +62,10 @@ glibc、libstdc++ 和 util-linux 的项目修改见源码包 `project/backend/se
 5. 按公开发布范围设置新建 GHCR 包可见性，匿名拉取并核对 registry 摘要和许可入口；完成实际使用者验收后更新本机日常环境。
 
 Packages 列表读取、指定版本读取、推送及公开可见性分别验收。403 或列表为空不能代替这些结果。发布后的事实和限制写入该批次交付记录，历史失败日志保留。
+
+## v0.3.0 升级
+
+从 v0.2.5 升级时，先保存浏览器内尚未提交的编辑，并按[单机手册](single-host.md#现有七服务部署操作)备份和验证恢复。按 [v0.3.0 清单](https://github.com/W205614/langchain-trip-planner/releases/download/v0.3.0/container-manifest.json) 核对三个应用的镜像身份，更新 Agent 和前端。Java 应用沿用原构建，数据库仍为 Flyway V23。保留配套服务、数据卷、资料、索引和私有配置。启动后刷新页面，核对历史行程、助手三种模式、任务和原件下载。回退时恢复升级前的镜像摘要和配置，勿删除卷。
 
 ## v0.2.5 升级
 

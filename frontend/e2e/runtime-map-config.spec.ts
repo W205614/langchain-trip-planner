@@ -15,4 +15,5 @@ test('the public image accepts a browser map key at runtime', async ({ page }) =
   await page.goto('/result')
   await expect.poll(() => key).toBe('runtime-fixture-key')
   await expect(page.locator('#amap-container')).toContainText('地图暂不可用，仍可查看、编辑和导出行程。')
+  await expect.poll(() => page.locator('#map').evaluate(el => el.clientHeight)).toBeLessThan(240)
 })
