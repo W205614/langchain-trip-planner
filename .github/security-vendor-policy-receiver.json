@@ -18,7 +18,7 @@
     "backend/security/cpython-backports/upstream-poplib-b234a2b.patch": "606aa1bd8124cb0d777744dfe1a89d1ba983638115372cc508f4ed4a154f3abf",
     "docs/evidence/runtime-support-security-20261110/receiver-before-sqlite-removal-grype.json": "cf7469bc2e2d1b407f0cf7864c3a0c717a958b3da2dd02dfaa84d6d55700ed13",
     "docs/evidence/runtime-support-security-20261110/receiver-after-sqlite-removal-grype.json": "0b49e56f25430cae0eb81c678e127956438fd448bfe72452fc1dac531c6861b4",
-    "tools/image_policy.py": "df499b62da0d070ca5a80a601bc7c8ba7fc10edb1f16d81b25e78b00f1ac171d",
+    "tools/image_policy.py": "4c6048a1b760bde39ae0d246ceda9c7e1ab0962442c93df64f54f7628ba08d4f",
     "tools/security_gate.py": "0add2049248e939c3a87c960b51b79be52166b493251229e03c09ff89c85a0b8",
     ".github/workflows/security.yml": "4634175a7dc8e76e8b03859ead6790547f54929244e5b447dcd33d176d093150",
     "docs/evidence/runtime-support-security-20261110/gate-review/activation-review.json": "a8fa28a70b61872b9e0ca436c7f8537817fc062a216522e6fd172b42116b588a",
@@ -1652,5 +1652,6 @@
     "source_revision": "5984a3cb446c767e6f9f34de843e4f756bc9dec0",
     "change": "Only the pip-audit -r filename changed in tools/security_gate.py. Image scanning, package and installed file verification, matching rules and thresholds are unchanged.",
     "new_exemptions": 0
-  }
+  },
+  "resolver_review_20261213": "The image inventory records a boolean for an exact resolver setting. The added check applies only to the Debian Agent execution-path assessment of CVE-2026-148716. No change to APK or receiver matching, assessed versions or image contents."
 }

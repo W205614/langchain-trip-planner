@@ -100,6 +100,9 @@ def validate_inspect(container, image):
     env = dict(value.split('=', 1) for value in config.get('Env', []) if '=' in value)
     image_env = dict(value.split('=', 1) for value in image['Config'].get('Env', []) if '=' in value)
     require(bool(image_env.get('PATH')) and env.get('PATH') == image_env['PATH'], 'Actual PATH must exactly match the immutable image default')
+    for source in (image['Config'], config):
+        require([v for v in source['Env'] if v.startswith('RES_OPTIONS=')] == ['RES_OPTIONS=-no-aaaa'],
+                'Agent image and container must both clear RES_NOAAAA')
     require(not any(env.get(key) for key in LOADER_VARIABLES), 'Nonempty native/Python loader environment override refused')
     require(all(env.get(key) == value for key, value in PATHS.items()), 'Approved writable/cache paths or bytecode flag differ')
     destinations = [item['Destination'] for item in container.get('Mounts', [])]

@@ -31,6 +31,24 @@ def test_runtime_uses_stable_backports_and_fixed_python():
     assert all(not Path('/usr/bin', name).exists() for name in ['mount', 'umount', 'nsenter', 'unshare'])
 
 
+def test_agent_clears_glibc_no_aaaa_even_after_an_inherited_setting():
+    assert os.environ['RES_OPTIONS'] == '-no-aaaa'
+    # Read the public prefix of glibc's __res_state in a fresh process, without sending DNS traffic.
+    probe = """
+import ctypes
+class State(ctypes.Structure):
+    _fields_ = [('retrans', ctypes.c_int), ('retry', ctypes.c_int), ('options', ctypes.c_ulong)]
+libc = ctypes.CDLL(None)
+libc.__res_state.restype = ctypes.POINTER(State)
+assert libc.__res_init() == 0
+print(bool(libc.__res_state().contents.options & 0x08000000))  # RES_NOAAAA in resolv.h
+"""
+    for options, expected in [('no-aaaa', 'True'), ('no-aaaa ' + os.environ['RES_OPTIONS'], 'False'),
+                              (os.environ['RES_OPTIONS'], 'False')]:
+        actual = subprocess.check_output(['python', '-c', probe], text=True, env={**os.environ, 'RES_OPTIONS': options})
+        assert actual.strip() == expected
+
+
 def test_iso_2022_cn_ext_converter_round_trips_text():
     original = '中文字符与 ASCII'.encode()
     encoded = subprocess.check_output(

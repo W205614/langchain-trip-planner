@@ -186,6 +186,8 @@ RUN TRIP_SECURITY_IMAGE_BUILD=1 python scripts/restrict_runtime_tools.py --apply
     --manifest /usr/local/share/tripplanner/restricted-runtime-tools.json
 USER appuser
 
+# Clear RES_NOAAAA even when the container inherits "options no-aaaa" (CVE-2026-148716).
+ENV RES_OPTIONS=-no-aaaa
 EXPOSE 9000
 
 # Release metadata must not invalidate the locked dependency installation layer.

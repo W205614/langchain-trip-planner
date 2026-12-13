@@ -143,6 +143,26 @@ class DistributionPolicyTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'source binding changed'):
                 image_policy.load_policy(path, root)
 
+    def test_agent_resolver_review_requires_positive_image_evidence_for_both_packages(self):
+        root = Path(__file__).resolve().parents[2]
+        policy = image_policy.load_policy(root / '.github/security-vendor-remediated.json', root)
+        cve = 'CVE-2026-148716'
+        entry, = [item for item in policy['assessments'] if cve in item['ids']]
+        evidence = {'distribution': 'debian', 'release': '13', 'architecture': 'amd64',
+                    'packages': entry['requires_dpkg'], 'file_sha256': entry['file_sha256'],
+                    'source_lf_sha256': entry['requires_source_lf_sha256'], 'environment_names': ['RES_OPTIONS']}
+        for name in ('libc6', 'libc-bin'):
+            match = {'artifact': {'type': 'deb', 'name': name, 'version': '2.41-12+deb13u6+trip6'},
+                     'vulnerability': {'id': cve}}
+            self.assertIsNone(image_policy.assess(policy, match, evidence))
+            self.assertIsNone(image_policy.assess(policy, match, dict(evidence, res_noaaaa_cleared=False)))
+            actual = dict(evidence, res_noaaaa_cleared=True)
+            self.assertEqual('not_affected_execution_path', image_policy.assess(policy, match, actual))
+            for field in ('file_sha256', 'source_lf_sha256', 'architecture', 'packages'):
+                changed = actual.copy()
+                del changed[field]
+                self.assertIsNone(image_policy.assess(policy, match, changed))
+
     def test_configuration_requires_elf_architecture_and_exact_artifact_version(self):
         policy, match, evidence = self.bound_sample('not_affected_build_configuration')
         self.assertEqual('not_affected_build_configuration', image_policy.assess(policy, match, evidence))

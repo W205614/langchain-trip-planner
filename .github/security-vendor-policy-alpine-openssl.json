@@ -32,7 +32,7 @@
     "frontend/security/openssl-backport/libraries.sha256": "9d7534331a85737dc4e8a1a4ac5befba0eee04652431b2b64effb023ca98c7e9",
     "frontend/security/openssl-backport/recipe.tar.gz": "33b117425f4230d91fc532e2c509cca11595cd864589e53e5c9e0fd2d730396e",
     "frontend/security/openssl-backport/source.lock": "9b39a2c94afd611d634a78a2fd22178e13ba316e5df998cc1fc9855fee32665c",
-    "tools/image_policy.py": "df499b62da0d070ca5a80a601bc7c8ba7fc10edb1f16d81b25e78b00f1ac171d",
+    "tools/image_policy.py": "4c6048a1b760bde39ae0d246ceda9c7e1ab0962442c93df64f54f7628ba08d4f",
     "tools/security_gate.py": "0add2049248e939c3a87c960b51b79be52166b493251229e03c09ff89c85a0b8",
     "tools/sync_busybox_inputs.py": "9ddbd50e04fbf779458a039b940ab714d2c4f077ec7c9fa2e10ba5aab1adf523"
   },
@@ -196,5 +196,6 @@
     "source_revision": "5984a3cb446c767e6f9f34de843e4f756bc9dec0",
     "change": "Only the pip-audit -r filename changed in tools/security_gate.py. Image scanning, package and installed file verification, matching rules and thresholds are unchanged.",
     "new_exemptions": 0
-  }
+  },
+  "resolver_review_20261213": "The image inventory records a boolean for an exact resolver setting. The added check applies only to the Debian Agent execution-path assessment of CVE-2026-148716. No change to APK or receiver matching, assessed versions or image contents."
 }

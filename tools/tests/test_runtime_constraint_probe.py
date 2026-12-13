@@ -17,11 +17,11 @@ IMAGE = 'sha256:' + 'b' * 64
 
 def context():
     image = {'Id': IMAGE, 'Config': {'Cmd': list(probe.APPROVED_CMD), 'Entrypoint': None,
-              'WorkingDir': '/app', 'Env': ['PATH=/usr/local/bin:/usr/bin:/bin'],
+              'WorkingDir': '/app', 'Env': ['PATH=/usr/local/bin:/usr/bin:/bin', 'RES_OPTIONS=-no-aaaa'],
               'Labels': {'org.opencontainers.image.revision': 'c' * 40}}}
     container = {'Id': CID, 'Image': IMAGE, 'Config': {'User': 'appuser', 'Cmd': list(probe.APPROVED_CMD),
                  'Entrypoint': None, 'WorkingDir': '/app',
-                 'Env': ['PATH=/usr/local/bin:/usr/bin:/bin'] + [key + '=' + value for key, value in probe.PATHS.items()]},
+                 'Env': image['Config']['Env'] + [key + '=' + value for key, value in probe.PATHS.items()]},
                  'State': {'Running': True, 'Restarting': False, 'StartedAt': '2026-10-26T00:00:00Z'},
                  'HostConfig': {'Privileged': False, 'ReadonlyRootfs': True, 'CapAdd': None,
                     'Memory': 2 * 1024 ** 3, 'NanoCpus': 1_000_000_000, 'PidsLimit': 256,
@@ -34,6 +34,16 @@ def context():
 
 
 class RuntimeProbeGuards(unittest.TestCase):
+    def test_resolver_override_or_missing_image_setting_blocks_runtime_proof(self):
+        for target in ('image', 'container'):
+            for options in ([], ['RES_OPTIONS=no-aaaa'], ['RES_OPTIONS=no-aaaa', 'RES_OPTIONS=-no-aaaa']):
+                container, image = context()
+                env = (image if target == 'image' else container)['Config']['Env']
+                env.remove('RES_OPTIONS=-no-aaaa')
+                env.extend(options)
+                with self.subTest(target=target, options=options), self.assertRaisesRegex(RuntimeError, 'RES_NOAAAA'):
+                    probe.validate_inspect(container, image)
+
     def test_embedded_container_code_has_valid_syntax_without_execution(self):
         ast.parse(probe.CONTAINER_PROBE)
 

@@ -543,7 +543,8 @@ def inventory(image, policy, destination, cleanup_owned_resources=False, include
         release = dict(line.split('=', 1) for line in copied['/usr/lib/os-release'].decode().splitlines() if '=' in line)
     environment_result = subprocess.run(['docker', 'image', 'inspect', '--format', '{{json .Config.Env}}', image],
                                         capture_output=True, text=True, timeout=30, check=True)
-    environment_names = [item.split('=', 1)[0] for item in json.loads(environment_result.stdout) or []]
+    environment = json.loads(environment_result.stdout) or []
+    environment_names = [item.split('=', 1)[0] for item in environment]
     architecture_result = subprocess.run(['docker', 'image', 'inspect', '--format', '{{json .Architecture}}', image],
                                          capture_output=True, text=True, timeout=30, check=True)
     architecture = json.loads(architecture_result.stdout)
@@ -565,6 +566,7 @@ def inventory(image, policy, destination, cleanup_owned_resources=False, include
                 'release': release.get('VERSION_ID', '').strip('"'),
                 'packages': packages, 'package_manager': 'apk' if apk else 'dpkg',
                 'environment_names': environment_names,
+                'res_noaaaa_cleared': [v for v in environment if v.startswith('RES_OPTIONS=')] == ['RES_OPTIONS=-no-aaaa'],
                 'file_sha256': {path: hashlib.sha256(raw).hexdigest() for path, raw in copied.items()},
                 'source_lf_sha256': {path: hashlib.sha256(raw.replace(b'\r\n', b'\n')).hexdigest() for path, raw in copied.items()},
                 'file_metadata': metadata, 'architecture': architecture,
@@ -614,6 +616,9 @@ def assess(policy, match, evidence, acceptance=None):
         if set(entry.get('requires_packages_absent', [])).intersection(evidence.get('packages', {})):
             continue
         if set(entry.get('requires_environment_absent', [])).intersection(evidence.get('environment_names', [])):
+            continue
+        if (vulnerability.get('id') == 'CVE-2026-148716' and entry['classification'] == 'not_affected_execution_path'
+                and evidence.get('res_noaaaa_cleared') is not True):
             continue
         if not set(entry.get('absent_paths', [])).issubset(evidence.get('absent_paths', [])):
             continue
