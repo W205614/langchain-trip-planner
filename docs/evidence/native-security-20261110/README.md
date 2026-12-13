@@ -34,7 +34,7 @@ Docker cp --follow-link对部分SONAME产生假缺失，实际libtic也被误报
 rootfs tar逐目录/链接解析核验，无宿主解包或执行镜像；5个真实SONAME可读取，libtic实际存在，原失败记录保留。
 早先“删除tic即无parser”推断不成立，原失败和纠正前库证据保留；新分类必须依赖后续真实toe/libtic移除结果，不能沿用旧假缺失。
 
-活动policy已按真实源码和制品绑定：197项vendor评估覆盖203条raw，另4条由独立Chroma VEX评估；本地阻断0、未修复风险接受0。原始207条不改成“零漏洞”，见[三镜像门禁记录](base-image-gates-843d242.json)。文档状态及公开摘要说明的后续变化见[独立绑定增量](documentation-binding-delta.json)，不改变漏洞身份、评估结论或运行条件。
+活动policy已按真实源码和制品绑定：197项vendor评估覆盖203条raw，另4条由独立Chroma VEX评估；本地阻断0、未修复风险接受0。原始207条不改成“零漏洞”，见[三镜像门禁记录](https://github.com/W205614/langchain-trip-planner/blob/0c86911b283ea44f6ffb7882a8b388ba13ca2428/docs/evidence/native-security-20261110/base-image-gates-843d242.json)。文档状态及公开摘要说明的后续变化见[独立绑定增量](documentation-binding-delta.json)，不改变漏洞身份、评估结论或运行条件。
 execution_path须绑定冻结审查材料和真实/app/app/*.py及必要已装依赖LF哈希；
 configuration还须内容SHA及架构或mode/uid/gid。正式VCS候选需再次核验入口、源码、库与包、上传类型、
 固定索引目录及挂载；运营者新加journal/ELF/DB导入或插件会使相应判断失效。

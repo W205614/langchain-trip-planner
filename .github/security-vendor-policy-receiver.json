@@ -27,7 +27,7 @@
     "docs/evidence/runtime-support-security-20261110/gate-review/direct-tests.log": "28dc6b0ee0517956392fc0bfb6fce3d1aa4e2635e0f0bfb1a7886408983ffd2e",
     "docs/evidence/runtime-support-security-20261110/gate-review/public-signing-fingerprint-review.json": "15c5a34a518a51ae1998c5f11e58ddcdabf4e62e164168f0a40ffdcd6b115edc",
     "docs/evidence/native-security-20261112/workflow-test-binding-review.json": "59a83a5f64a2ca3408cd8d017eae3e5d56aaa735d01f12ff76032b7bb8feb021",
-    "docs/evidence/security-20261121/README.md": "e90383059879ba82bcd2d5041275bea595cf267c9b25e6cf00080499f0922313",
+    "docs/evidence/security-20261121/README.md": "d24f1e82fee959b19e9345fc4a760b0703c3e2bcc4d2f49b46713c612abfeaf5",
     "backend/security/cpython-backports/CVE-2026-124249.patch": "5c7bb0ca68079f3f440cacf88564d680f63cb65af510f243af5abedc22e3a76a",
     "backend/security/cpython-backports/CVE-2026-16052.patch": "aee651efa981ca23141f9914858d56b4e9a8dea0a655824a0c30aa92593aabb3",
     "backend/security/cpython-backports/CVE-2026-19552.patch": "6d1dc9e573dee42b88cba82d5185264572c5e228c034332c8233d2a2cb83db78",
@@ -1653,5 +1653,13 @@
     "change": "Only the pip-audit -r filename changed in tools/security_gate.py. Image scanning, package and installed file verification, matching rules and thresholds are unchanged.",
     "new_exemptions": 0
   },
-  "resolver_review_20261213": "The image inventory records a boolean for an exact resolver setting. The added check applies only to the Debian Agent execution-path assessment of CVE-2026-148716. No change to APK or receiver matching, assessed versions or image contents."
+  "resolver_review_20261213": "The image inventory records a boolean for an exact resolver setting. The added check applies only to the Debian Agent execution-path assessment of CVE-2026-148716. No change to APK or receiver matching, assessed versions or image contents.",
+  "deployment_config_review_20261213": {
+    "source_revision": "f319195d18d8e14baaab80b74115e53332296928",
+    "reviewed_paths": [
+      "docs/evidence/security-20261121/README.md"
+    ],
+    "change": "Only archival link targets in the bound review text changed. Both originals exist at 0c86911b283ea44f6ffb7882a8b388ba13ca2428. The package, executable and entry-point evidence, prior failures and classifications are unchanged.",
+    "new_exemptions": 0
+  }
 }

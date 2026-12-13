@@ -15,6 +15,16 @@ Push-Location frontend
 try { npm ci } finally { Pop-Location }
 ```
 
+## 宿主开发启动顺序
+
+在独立开发目录使用三个终端。先按下节的 `docker-compose.public-validation.yml` 命令启动隔离依赖，其中 PostgreSQL 地址为 `localhost:15439`，库名和用户均为 `trip`。不要复用日常数据库、上传或向量目录。测试环境使用的 `TEST_*` 变量不会配置应用进程。
+
+1. **Java**　在开发终端设置 `JDBC_DATABASE_URL=jdbc:postgresql://localhost:15439/trip`、`POSTGRES_USER=trip`、`POSTGRES_PASSWORD=isolated-test-only`、`AGENT_URL=http://127.0.0.1:9001`。为 `JWT_SECRET_KEY` 和 `INTERNAL_SERVICE_KEY` 分别生成至少 32 字节的随机值，`UPLOAD_DIR` 指向独立空目录。进入 `business-backend` 执行 `.\mvnw.cmd spring-boot:run`，等待 `http://127.0.0.1:9000/readyz` 就绪。
+2. **Agent**　在另一终端只共享上述 `INTERNAL_SERVICE_KEY`，设置 `BUSINESS_URL=http://127.0.0.1:9000`、独立的 `DATA_DIR` 和 `CHROMA_DIR`。不要传入数据库凭据。需要真实调用时在开发用 `backend/.env` 配置模型和 Agent 直接读取的 `AMAP_API_KEY`，Java 的 REST Key 在 Java 进程配置。进入 `backend` 执行 `python -m uvicorn app.agent_api.main:app --host 127.0.0.1 --port 9001 --workers 1`，检查 `http://127.0.0.1:9001/readyz`。
+3. **Vue**　在 `frontend` 执行 `npm run dev`，打开 `http://localhost:5173`。留空 `VITE_API_BASE_URL` 时，Vite 将 `/api` 代理到本机 Java。地图 Key 使用 `frontend/.env` 中的 `VITE_AMAP_WEB_JS_KEY`。
+
+结束后逐个停止开发进程，再停止自己启动的测试依赖。需要离线验证完整旅程时，使用下方浏览器回归栈。
+
 ## 按改动运行检查
 
 Python 规则、Agent 或维护脚本改动，先运行直接相关的测试文件；完整检查为：

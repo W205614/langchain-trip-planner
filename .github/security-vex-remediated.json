@@ -76,7 +76,7 @@
     "backend/scripts/restrict_runtime_tools.py": "81a7c044062c51dafe3bf5862df253d395f54a39692c8d43387e91f340290858",
     "backend/runtime-security-packages.json": "ab5c05631208592ba2d1d61666429c17bad35417abec32c4e2705bcd607cba4d",
     "backend/requirements-lock.txt": "92bd63516942a92408965516b5a6c649b09dbd5662be34ea044b6d4030302415",
-    "docker-compose.yml": "01d11ab050ad3ceba8ac1d45d51a0e38465eb82c069d80ba15ac1718b5c061e4",
+    "docker-compose.yml": "979157a6784fb011c1637fded2a1f80df64e9404e854874397d8afda9f490722",
     "docker-compose.production.yml": "044cc187b503357e7774bd3b24be11dbd486aa95bd52a3539c910d3265704335",
     "business-backend/src/main/java/com/tripplanner/domain/KnowledgeService.java": "adef1c4dcabf75c49bf079bef80c4e22286379b4cae3425242450c5f9e03c38c",
     "business-backend/src/main/java/com/tripplanner/domain/UploadStorage.java": "cb2fd92ae5537d7d6e41250abd79bbe1f3475a9377959b4d518eb515dac355dc",
@@ -179,7 +179,7 @@
     "docs/evidence/native-security-20261110/manifest-order-validation.json": "6471e062f2ebdd226395ccb7df5632f077de77e279a5bf18cac5878ce5824fc8",
     "docs/evidence/native-security-20261110/ncurses-parser-source.json": "ee96b1c5cf3997e8fc1af05e5107f055a84a2dd4ff41ed58d1d2311f05a1b12a",
     "docs/evidence/native-security-20261110/poplib-repair-validation.json": "43bc3adf3604e30377722021f536fb8b7a8d6d33a73c9bcbe4d69011f6018f87",
-    "docs/evidence/native-security-20261110/README.md": "c138b8483e1e2aa469a3cada7bfdd8e2f33e91edf8f3d113c443241ebe1911da",
+    "docs/evidence/native-security-20261110/README.md": "bcfc0b2e13daad8376c2f251370c56d9f82f45b1caeb829e39fc9cc204e46d1f",
     "docs/evidence/native-security-20261110/runtime-configuration.json": "a899612695186f8c1f863d4e01f90a0bf9067ddf17728c7f32324973b3fad0d1",
     "docs/evidence/native-security-20261110/source-image-identity.json": "a6e895712684dee448adf49c071f653a32c39785907af5e36a14a01e80e14689",
     "docs/evidence/native-security-20261110/trip4-hardening-validation.json": "59e04c6842c9a8e23da7a029bee60ccad312cb7113c2025209242bd20b2063b0",
@@ -563,5 +563,14 @@
     "change": "Renamed the Agent lock to requirements-lock.txt so the pip dependency graph can follow the -r include. The lock bytes, platform markers, -c prohibition and Chroma wheel adapter are unchanged. Docker COPY and the pip audit use the same renamed file. No change to native packages, embedded Chroma entry points or privileges.",
     "new_exemptions": 0
   },
-  "resolver_review_20261213": "The Agent now clears RES_NOAAAA and checks its effective value. This retains AAAA lookups. No change to embedded Chroma settings, routes, authentication or vector index code. The resolver-specific distribution check does not change VEX applicability."
+  "resolver_review_20261213": "The Agent now clears RES_NOAAAA and checks its effective value. This retains AAAA lookups. No change to embedded Chroma settings, routes, authentication or vector index code. The resolver-specific distribution check does not change VEX applicability.",
+  "deployment_config_review_20261213": {
+    "source_revision": "f319195d18d8e14baaab80b74115e53332296928",
+    "reviewed_paths": [
+      "docker-compose.yml",
+      "docs/evidence/native-security-20261110/README.md"
+    ],
+    "change": "The browser JS key moves from the images overlay to the frontend environment of the base Compose file. No build argument, Agent, Java, database, volume, network, privilege, resolver or embedded Chroma setting changed. Only archival link targets in the bound review text changed. Both originals exist at 0c86911b283ea44f6ffb7882a8b388ba13ca2428. The package, executable and entry-point evidence, prior failures and classifications are unchanged.",
+    "new_exemptions": 0
+  }
 }

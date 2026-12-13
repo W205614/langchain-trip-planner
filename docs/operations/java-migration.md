@@ -36,7 +36,7 @@ SELECT d.id,d.submitted_by,d.reviewed_by FROM knowledge_documents d
 
 Windows 任务 `TripPlanner-AutomatedBackup` 保持停用。v0.2.3 升级前的私有恢复点已校验 12 个载荷，并在隔离环境核对 47 张表和 1,504 行。升级或恢复前，先确认有可用的业务数据库、原件、索引、账本及配置备份，并在隔离环境验证。需要恢复监控时也要准备对应的数据卷备份。
 
-已退役的 v0.1.11 恢复点曾在隔离环境核对 47 张表、1,133 行和 13 个备份载荷。候选后端沿用 21 条 Flyway 记录，当时的回退使用 v0.1.10 的三个应用摘要及与该版本兼容的数据和配置。[v0.1.10 恢复记录](container-distribution.md#v0110-的不可变身份)
+已退役的 v0.1.11 恢复点曾在隔离环境核对 47 张表、1,133 行和 13 个备份载荷。候选后端沿用 21 条 Flyway 记录，当时的回退使用 v0.1.10 的三个应用摘要及与该版本兼容的数据和配置。[v0.1.10 恢复记录](https://github.com/W205614/langchain-trip-planner/blob/bc0312b6eab2dbf6d60ec1ed28028f41959ea2eb/docs/operations/container-distribution.md#v0110-的不可变身份)
 
 以下命令仅核查任务状态，不启动备份或业务容器：
 
@@ -110,4 +110,6 @@ python backend/scripts/enroll_dataset.py --backup backups/pre-optimization-YYYYM
 python backend/scripts/enroll_dataset.py --backup backups/pre-optimization-YYYYMMDD-HHMM --runtime deploy/runtime --execute
 ```
 
-登记后准备私有运行配置与已验证镜像，再使用原 Compose 文件启动。`prepare_java_deployment.py --upgrade-existing` 从 `backend/.env` 同步明确填写的模型与地图配置，使用前核对源配置；2026-11-07 本机已完成官方 OpenAI 配置切换、全量索引迁移及三应用更新，保留原挂载和持久预算。当时结果见[2026-11-07 收尾记录](https://github.com/W205614/langchain-trip-planner/blob/81963dd5bdb3aeb37aa6d59d2ec4d9d7e7f9fc46/docs/evidence/personal-closure-20261107/report.md)，2026-10 的部署信息保留在[历史记录](https://github.com/W205614/langchain-trip-planner/blob/81963dd5bdb3aeb37aa6d59d2ec4d9d7e7f9fc46/docs/evidence/optimization-20261026/daily-effective-deployment-public.json)。登记失败时先核对数据归属，保留原卷及标记。数据回退从已验证备份恢复到新的隔离数据库和文件目录，恢复工具保留克隆并报告精确资源。
+登记后准备私有运行配置与已验证镜像，再使用原 Compose 文件启动。升级前备份配置，按[模型配置更新](openai-migration.md#已有环境更新配置)核对实际目录、空值和 Key。升级工具会重写 `business.env` 和 `agent.env`，并把 Agent 的地图通道设为 MCP。
+
+2026-11-07 本机已完成官方 OpenAI 配置切换、全量索引迁移及三应用更新，保留原挂载和持久预算。当时结果见[2026-11-07 收尾记录](https://github.com/W205614/langchain-trip-planner/blob/81963dd5bdb3aeb37aa6d59d2ec4d9d7e7f9fc46/docs/evidence/personal-closure-20261107/report.md)，2026-10 的部署信息保留在[历史记录](https://github.com/W205614/langchain-trip-planner/blob/81963dd5bdb3aeb37aa6d59d2ec4d9d7e7f9fc46/docs/evidence/optimization-20261026/daily-effective-deployment-public.json)。登记失败时先核对数据归属，保留原卷及标记。数据回退从已验证备份恢复到新的隔离数据库和文件目录，恢复工具保留克隆并报告精确资源。

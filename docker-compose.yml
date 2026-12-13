@@ -85,6 +85,8 @@ services:
       context: ./frontend
       args:
         VCS_REF: ${BUILD_REVISION:-unknown}
+    environment:
+      AMAP_WEB_JS_KEY: ${AMAP_WEB_JS_KEY:-}
     ports:
       - "127.0.0.1:${APP_PORT:-8380}:80"
     depends_on:

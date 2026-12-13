@@ -1,6 +1,8 @@
 # 单机运行手册
 
-当前本机日常部署使用 Compose 项目 `langchain-trip-planner`，包含七个服务：
+首次安装使用 [README 四服务流程](../../README.md#选择启动方式)，安装后见[四服务维护](#首次安装后的四服务维护)。以下七服务示例只适用于已持有私有编排的维护者。
+
+维护者的 Compose 项目 `langchain-trip-planner` 包含以下服务。
 
 | 服务 | 用途 |
 |---|---|
@@ -14,11 +16,11 @@
 
 七服务配置位于 `.codex-optimization/daily-window/daily-release.compose.json`，私有环境文件位于同目录的 `runtime/`。这些本机文件不进入 Git。仓库根目录 `docker-compose.yml` 仍提供四个核心服务的首次部署模板；已有七服务环境继续使用原 Compose 文件，不能用首次部署命令替换它。
 
-日常部署由 Agent、Java 后端、前端和四个配套服务组成。v0.2.5 升级到 v0.3.0 时需要替换前端与 Agent。三个应用按各自公开镜像摘要固定，四个配套服务按已验收的本地镜像 ID 固定。实际配置以私有 Compose 中的 `services.*.image` 为准。2026-12-10 验收核对了 Flyway V23、两个监控目标和原上传文件摘要，随后停止七个容器。下方 `ps -a` 可查看实时状态。[v0.3.0 升级](container-distribution.md#v030-升级) · [v0.2.3 真实容器验收](../evidence/agent-evaluation-v0.2.3/report.md#真实容器验收)
+从 v0.2.5 升级到 v0.3.0 时，按[升级清单](container-distribution.md#v030-升级)切换三个应用镜像。Java 应用代码未变，封装镜像带有新版本信息。四个配套服务沿用已验收的镜像。实际配置见私有 Compose 的 `services.*.image`，实时状态以 `ps -a` 为准。
 
 本机定时备份保持停用。Prometheus 根据数据库中的备份成功心跳判断新鲜度。本机心跳超过 24 小时、异机心跳缺失或超过 48 小时，各持续 5 分钟后触发相应告警。手工恢复点是否仍可用需核对实际载荷与校验清单。[备份与恢复](java-migration.md#备份和恢复)
 
-本机维护管理员已完成正常注册、Bootstrap、MFA 确认及密码＋TOTP 重新登录。私有凭据保存在 `.codex-optimization/daily-window/runtime/maintenance-admin.private.json`，仅在本机读取。服务启动后通过正常登录进入 `/admin/operations`、`/knowledge/admin` 等管理页面；管理员权限继续受 MFA、账号状态和审计约束。
+管理页面 `/admin/operations`、`/knowledge/admin` 需要管理员身份和 MFA。维护者应在私有目录保存自己的凭据。
 
 ## 配置与数据
 
@@ -98,14 +100,16 @@ docker compose up -d --wait
 | 文本模型、RAG、视觉配置 | `deploy/runtime/agent.env` | `docker compose up -d --force-recreate agent` |
 | Java 服务端高德 Key | `deploy/runtime/business.env` 的 `AMAP_REST_API_KEY` | `docker compose up -d --force-recreate backend` |
 | Agent 高德 Key | `deploy/runtime/agent.env` 的 `AMAP_API_KEY`（脚本从 `AMAP_MCP_API_KEY` 转入） | `docker compose up -d --force-recreate agent` |
-| 前端地图 Key（源码构建） | `frontend/.env` 的 `VITE_AMAP_WEB_JS_KEY` | `docker compose up -d --build frontend`，完成后刷新浏览器 |
+| 前端地图 Key（当前 `main` 源码构建） | 项目根 `.env` 的 `AMAP_WEB_JS_KEY` | `docker compose up -d --no-deps --no-build --force-recreate frontend`，完成后刷新浏览器 |
 | 前端地图 Key（预构建镜像） | 项目根 `.env` 的 `AMAP_WEB_JS_KEY` | `docker compose -f docker-compose.yml -f docker-compose.images.yml up -d --no-deps --no-build --force-recreate frontend`，完成后刷新浏览器 |
+
+浏览器 Key 在容器启动时写入 `runtime-config.js`。仅宿主 Vite 开发读取 `frontend/.env` 的 `VITE_AMAP_WEB_JS_KEY`。v0.3.0 标签的源码构建不传入该 Key，使用标签部署时请选择预构建路线。
 
 `docker compose restart` 不会重新载入修改后的环境文件，应使用表中的重建容器命令。不要使用 `down -v` 或删除 `backend/data` 来排查问题；数据库卷、上传文件、索引及私有配置需要成套备份，详见[备份与恢复前提](java-migration.md#备份和恢复)。
 
 ### 常见问题
 
-- **页面打不开或启动失败？** 先确认 Docker Desktop、所选部署的私有配置和容器状态；本机七服务目前按维护要求停止，需要使用时按[运行手册](single-host.md#现有七服务部署操作)启动已有容器。根目录首次部署使用 `deploy/runtime`，查看 `docker compose ps` 和日志；端口冲突可修改 `APP_PORT`，首次构建失败时检查镜像和依赖下载网络。
+- **页面打不开或启动失败？** 先确认 Docker Desktop、所选部署的私有配置和容器状态；七服务环境按[运行手册](single-host.md#现有七服务部署操作)启动已有容器。根目录首次部署使用 `deploy/runtime`，查看 `docker compose ps` 和日志；端口冲突可修改 `APP_PORT`，首次构建失败时检查镜像和依赖下载网络。
 - **能登录，但无法生成行程？** 检查 Agent 的运行配置中模型名称、API 地址、Key 是否匹配，以及高德 MCP 是否可访问。`AGENT_UNAVAILABLE` 表示 Agent 不可用；登录和历史查看仍可使用。
 - **地图不显示或景点没图片？** 核对前端 JS API Key 的类型与高德控制台的安全配置、域名限制，再按上表让变更生效。某些景点没有可信图片时会显示占位提示。
 - **为什么有资料缺口或降级结果？** 可能是路线、餐饮、天气或知识资料不足；未启用 RAG 时也可能缺少攻略上下文。请查看具体提示，调整或补充核验，不要把草稿当作完整方案。

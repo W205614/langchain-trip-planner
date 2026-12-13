@@ -63,6 +63,22 @@ class ReleaseVersionChecks(unittest.TestCase):
     def test_resolves_all_three_images_with_matching_docs_and_crlf_release_notes(self):
         verify_release_version(self.root, self.version, self.notes.replace('\n', '\r\n'))
 
+    def test_browser_map_key_is_runtime_only_in_both_compose_routes(self):
+        env = {**os.environ, 'COMPOSE_DISABLE_ENV_FILE': '1', 'TRIP_VERSION': self.version}
+        env.pop('COMPOSE_ENV_FILES', None)
+        for overlay in ([], ['-f', 'docker-compose.images.yml']):
+            for key in ('', 'public-js-fixture'):
+                with self.subTest(overlay=overlay, key=key):
+                    config = subprocess.check_output(
+                        ['docker', 'compose', '-f', 'docker-compose.yml', *overlay,
+                         'config', '--no-env-resolution', '--format', 'json'],
+                        cwd=self.root, env={**env, 'AMAP_WEB_JS_KEY': key})
+                    services = json.loads(config)['services']
+                    self.assertEqual(services['frontend']['environment']['AMAP_WEB_JS_KEY'], key)
+                    self.assertNotIn('AMAP_WEB_JS_KEY', services['frontend']['build']['args'])
+                    for name in ('agent', 'backend', 'postgres'):
+                        self.assertNotIn('AMAP_WEB_JS_KEY', services[name].get('environment', {}))
+
     def test_rejects_previous_checkout_and_missing_release_version(self):
         for notes, field in (
             (self.notes.replace('--branch v2.3.4', '--branch v2.3.3'), 'git clone --branch'),

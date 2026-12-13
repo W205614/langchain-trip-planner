@@ -6,6 +6,8 @@
 
 [界面预览](#界面预览) · [安装与启动](#选择启动方式) · [首次使用](#4-首次使用) · [架构与目录](#架构与目录) · [验收记录](docs/evidence/README.md)
 
+> **版本差异**　v0.3.0 镜像和标签源码均不含 `main` 后续加入的 [Agent DNS 解析配置](docs/operations/native-runtime.md#agent-的-glibc-硬化)。新版源码另修正了地图 Key 传递和升级时的密钥保护。
+
 ## 界面预览
 
 ### 杭州一日游 · v0.3.0 运行实拍
@@ -18,7 +20,7 @@
 
 [查看这份行程的每日时间轴](docs/screenshots/v0.3.0/hangzhou-timeline.png) · [实拍来源与验收范围](docs/evidence/README.md#杭州一日游运行实拍)
 
-这份行程由真实模型和高德服务生成，保存后重新登录读回。营业时间、预约和部分接驳仍待核实。
+这份行程由真实模型和高德服务生成，保存后重新登录读回。结果为 `degraded`，两处仅在备注中提到的首选地点未排入行程。营业时间、预约和部分接驳仍待核实。
 
 ### 创建行程与使用助手
 
@@ -100,13 +102,12 @@ Java 管理账号、行程、任务、权限和持久化；Agent 处理规划、
 
 ### 1. 获取发布源码并准备配置
 
-预构建镜像请使用同版本的源码和部署配置。基于其他提交构建时，请在该提交的检出目录中执行源码路线，并用该提交的 SHA 设置 `BUILD_REVISION`。
+**2A 预构建镜像**使用下方命令获取发布标签。**2B 源码构建**将第一行的 `--branch v0.3.0` 改成 `--branch main`，获取本文所述的新版 Compose 和配置脚本。已有检出可直接进入对应目录。
 
 ```powershell
 git clone --branch v0.3.0 https://github.com/W205614/langchain-trip-planner.git
 cd langchain-trip-planner
 Copy-Item backend/.env.example backend/.env
-Copy-Item frontend/.env.example frontend/.env
 python -m pip install python-dotenv==1.2.3
 ```
 
@@ -119,8 +120,7 @@ python -m pip install python-dotenv==1.2.3
 | `backend/.env`：`LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL_ID` | 后端文本模型；模板默认 `https://api.openai.com/v1` 与 `gpt-6.1-sol`，须具备对应模型权限 |
 | `backend/.env`：`AMAP_REST_API_KEY` | Java 使用的高德 Web 服务 Key |
 | `backend/.env`：`AMAP_MCP_API_KEY` | Agent 使用的高德 MCP Key；生成器映射为 Agent 的 `AMAP_API_KEY` |
-| `frontend/.env`：`VITE_AMAP_WEB_JS_KEY` | 自行构建或 Vite 开发时使用的公开浏览器 JS API Key |
-| 项目根 `.env`：`AMAP_WEB_JS_KEY` | 预构建前端启动时使用的公开浏览器 JS API Key |
+| 项目根 `.env` 的 `AMAP_WEB_JS_KEY` | 2A 发布镜像和 2B 当前源码均在前端容器启动时加载，浏览器可见。宿主 Vite 开发单独使用 `frontend/.env` 中的 `VITE_AMAP_WEB_JS_KEY` |
 
 `LLM_BASE_URL` 填 API 根路径，不附加 `/chat/completions`。模型、Embedding、服务端高德密钥只能放后端；浏览器 Key 类型不同，不能混用。
 
@@ -150,7 +150,7 @@ APP_PORT=8380
 AMAP_WEB_JS_KEY=
 ```
 
-`TRIP_VERSION` 必须与检出的发布标签一致。若 PowerShell 会话也设置了此变量，Compose 优先使用会话中的值。浏览器 JS Key 可暂留空查看文本行程；需要地图时填写自己的 JS API Key。服务端 MCP Key 与浏览器 JS Key 是不同配置。`APP_PORT=8381` 可避开被占用的 8380 端口。
+`TRIP_VERSION` 仅用于 2A，须与发布标签一致。2B 可省略这一行。PowerShell 会话中的同名变量优先。浏览器 JS Key 可留空查看文本行程。需要地图时填写自己的 JS API Key。端口冲突时可改为 `APP_PORT=8381`。
 
 ### 2A. 使用预构建应用镜像
 
@@ -174,7 +174,7 @@ docker compose up -d --build --wait
 docker compose ps
 ```
 
-此路线重新构建，不承诺与公开镜像逐字节相同。已有构建缓存时，获取前端系统安全更新可执行`docker compose build --pull --no-cache frontend`，再按原Compose启动。复现随发行物保留的历史评估输入时，先按[源码与历史输入说明](docs/operations/container-distribution.md)准备并验证原始文件；不设置伪造的 CI 环境变量，也不将历史报告视为新一轮模型测试。
+源码构建的镜像可能与发布镜像不同。旧版 v0.3.0 标签的源码 Compose 不会传入浏览器 Key，需要地图时请使用 2A 或当前 `main`。详见[构建依赖与历史输入](docs/operations/container-distribution.md#源码构建与历史输入)。
 
 ### 3. 访问
 
@@ -201,7 +201,7 @@ docker compose @imageCompose stop
 - **端口占用**。在根目录 `.env` 把 `APP_PORT` 改为未使用的端口，例如 `8381`，并用同一端口访问。并行运行多个安装目录时，每套还需要独立的 Compose 项目名和数据目录。
 - **数据库构建下载失败**。两条 Docker 路线都需要 Alpine 软件源。看到 APK 索引 I/O 错误时，确认 Docker Desktop 的网络或代理能访问报错的仓库，重新执行启动路线的构建步骤。
 - **GHCR 镜像层拉取失败**。可从 Release 下载同版本应用镜像归档，校验 SHA-256 后导入。[归档导入步骤](docs/operations/container-distribution.md#从发布归档导入镜像)
-- **模型报错或地图不可用**。生成任务依赖服务端模型和高德 MCP 配置，可从任务详情查看失败原因。若页面提示地图暂不可用，可继续查看、编辑和导出行程。检查浏览器 JS Key 与控制台后刷新页面。
+- **模型报错或地图不可用**。生成任务依赖服务端模型和高德 MCP，可从任务详情查看失败原因。底图依赖单独的浏览器 JS Key，修改后按[单机手册](docs/operations/single-host.md#常用操作与配置更新)重建前端容器。地图不可用时仍可查看、编辑和导出行程。
 
 ## 验证、开发与运维
 
@@ -218,4 +218,4 @@ SMTP、S3、公网 TLS、异地恢复和完整七服务克隆恢复仍需在目�
 
 ## 许可证
 
-原创代码采用 [MIT License](LICENSE)，版权署名 `W205614`。运行截图中的地图、供应商照片与其他第三方素材保留各自条款。第三方运行时、原生补丁、schema、依赖和供应商地图素材保留各自条款，见[第三方许可与分发说明](THIRD_PARTY_NOTICES.md)。镜像中的 `/licenses` 与 Release 对应源码包共同提供原始通知、许可及必要构建材料；项目 MIT 不重新授权第三方组件。
+原创代码采用 [MIT License](LICENSE)，版权署名 `W205614`。运行截图中的地图、供应商照片、第三方运行时、补丁及依赖保留各自条款，见[第三方许可与分发说明](THIRD_PARTY_NOTICES.md)。镜像中的 `/licenses` 与 Release 对应源码包共同提供原始通知、许可及必要构建材料。

@@ -27,9 +27,9 @@
 
 - v0.2.5 [行程编辑与恢复](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.5)
 - v0.2.4 [安全更新](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.2.4)
-- v0.2.3 [发布制品、摘要与验证](../operations/container-distribution.md#v023-的不可变身份) · [模型对照与容器真实验收](agent-evaluation-v0.2.3/report.md)
+- v0.2.3 [发布制品、摘要与验证](https://github.com/W205614/langchain-trip-planner/blob/bc0312b6eab2dbf6d60ec1ed28028f41959ea2eb/docs/operations/container-distribution.md#v023-的不可变身份) · [模型对照与容器真实验收](https://github.com/W205614/langchain-trip-planner/blob/bc0312b6eab2dbf6d60ec1ed28028f41959ea2eb/docs/evidence/agent-evaluation-v0.2.3/report.md)
 
-- [v0.1.11 验证与制品身份](../operations/container-distribution.md#历史版本-v0111-的不可变身份)（历史正式版）。
+- [v0.1.11 验证与制品身份](https://github.com/W205614/langchain-trip-planner/blob/bc0312b6eab2dbf6d60ec1ed28028f41959ea2eb/docs/operations/container-distribution.md#历史版本-v0111-的不可变身份)（历史正式版）。
 
 - [v0.1.6：正常地图、图片、RAG与过期策略修复](https://github.com/W205614/langchain-trip-planner/blob/ea0f37be5e6b384dfa75859eb2d1f8c75a47e138/docs/evidence/release-v0.1.6-20261112/README.md)（2026-11-12；历史正式版）。
 

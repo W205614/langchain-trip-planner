@@ -19,7 +19,17 @@ EMBEDDING_BASE_URL=https://api.openai.com/v1
 EMBEDDING_DIMENSIONS=3072
 ```
 
-不要保留旧第三方 Base URL 并仅替换密钥。密钥只进入后端私有配置，不能放入 `VITE_*`、README 或命令输出。已有安装使用 `prepare_java_deployment.py --upgrade-existing` 同步明确填写的模型配置；该命令保留数据库、JWT 和内部服务密钥，重建容器才会加载新值。
+不要保留旧第三方 Base URL 并仅替换密钥。密钥只进入后端私有配置，不能放入 `VITE_*`、README 或命令输出。
+
+## 已有环境更新配置
+
+只调整单项时，可直接修改对应服务的私有运行文件。批量同步前先备份运行目录，核对模型端点、密钥和索引兼容性。配置脚本默认操作 `deploy/runtime`，其他环境须用 `--output` 指向自己的目录，不能混用日常和测试配置。
+
+1. 在 `backend/.env` 仅保留希望同步的模型字段。省略字段会保留已有值。示例中的模型名、端点、维度和 RAG 开关也会覆盖运行值。
+2. 当前 `main` 的 `--upgrade-existing` 遇到已有非空的 `LLM_API_KEY`、`OPENAI_API_KEY`、`VISION_API_KEY` 或 `EMBEDDING_API_KEY` 被设为空白时，会在写入前报错。要保留密钥就省略该行，要轮换则填写新值。要恢复视觉或向量密钥继承，请明确编辑运行目录的 `agent.env`。**v0.3.0 标签脚本会直接写入空值**，使用旧脚本前务必核对。
+3. 从项目根目录运行 `python backend/scripts/prepare_java_deployment.py --upgrade-existing --output deploy/runtime`（四服务示例）。脚本重写 `business.env` 和 `agent.env`，保留数据库密码、JWT 和内部服务密钥，也会同步业务配置并将地图通道设为 MCP。核对变更后用原 Compose 参数[重建受影响服务](single-host.md#常用操作与配置更新)。
+
+## 模型请求
 
 GPT-6 请求使用 reasoning 参数，不发送旧温度参数；输出上限仍有界。模型、reasoning、输出预算和提示版本影响可恢复检查点兼容性。模型访问、余额或连接失败会明确失败或按既有业务规则展示降级，不会悄悄切回旧供应商。
 

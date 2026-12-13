@@ -6,5 +6,3 @@ services:
     image: ghcr.io/w205614/langchain-trip-planner-agent:${TRIP_VERSION:?Set TRIP_VERSION to the matching release tag}
   frontend:
     image: ghcr.io/w205614/langchain-trip-planner-frontend:${TRIP_VERSION:?Set TRIP_VERSION to the matching release tag}
-    environment:
-      AMAP_WEB_JS_KEY: ${AMAP_WEB_JS_KEY:-}
