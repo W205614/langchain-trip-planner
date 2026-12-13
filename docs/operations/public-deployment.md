@@ -143,7 +143,7 @@ python backend/scripts/restic_archive.py restore --env-file E:\trip-private\rest
 
 完整浏览器栈为 `docker-compose.public-e2e.yml`，默认使用三个 `trip-public-validation-*` 测试镜像（也可用 `PUBLIC_VALIDATION_*_IMAGE` 指定当前已构建候选）。启动后入口 `http://127.0.0.1:18881`，测试收件箱 `http://127.0.0.1:18026`；设置相应 `PUBLIC_E2E_BASE_URL`、`TEST_MAILPIT_URL` 执行 `public-operations.spec.ts`。该栈的模型和地图为离线夹具，真实模型必须单独验收。
 
-HTTPS／代理与外部告警使用另一独立项目 `trip-public-edge`，不复用上述项目或日常环境的卷。先准备三份当前候选测试镜像；监控镜像复用 `deploy/images` 的固定版本安全构建。Python 使用 `backend/requirements.lock` 中的依赖（包括 `cryptography`、PyYAML、python-dotenv）。检查 `10.253.245.0/28` 无现有网段冲突后执行；如有冲突，通过 `PUBLIC_EDGE_TEST_CIDR` 同时调整 Nginx 信任范围和 edge 子网。
+HTTPS／代理与外部告警使用另一独立项目 `trip-public-edge`，不复用上述项目或日常环境的卷。先准备三份当前候选测试镜像；监控镜像复用 `deploy/images` 的固定版本安全构建。Python 使用 `backend/requirements-lock.txt` 中的依赖（包括 `cryptography`、PyYAML、python-dotenv）。检查 `10.253.245.0/28` 无现有网段冲突后执行；如有冲突，通过 `PUBLIC_EDGE_TEST_CIDR` 同时调整 Nginx 信任范围和 edge 子网。
 
 ```powershell
 python backend/scripts/public_edge_acceptance.py prepare

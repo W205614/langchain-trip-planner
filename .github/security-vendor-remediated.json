@@ -6,7 +6,7 @@
   "source_bindings": {
     "backend/install_requirements.py": "d9c8722278082f52dfb0e76bb216b0cf6af56884ffcbbc5f6ba451c0b81865df",
     "backend/requirements-no-orjson.txt": "dea4f2423601891291ff93c93e682910bb98b9b189f50af063a89080d493a600",
-    "backend/requirements.txt": "4fc903398b259057fa51e4ac1facd7ad43762358b61b9634d2cf3242da566d76",
+    "backend/requirements.txt": "bcfccfd0418e7082b6ecf402f980b9e8c485eb09f189af90d483b9a9f3f69426",
     "backend/scripts/install_runtime_security_patches.py": "1678ba540869c1ebb041f51af6f0b93d1b3cbe5e7444b3802260c1ed937a6011",
     "backend/security/native-backports/glibc-compatibility.sha256": "e2c55bf85d261ae51cf7403eec5d052c9244bae25ad538f33d78761380fa7ed8",
     "backend/security/native-backports/patches/glibc-146837.patch": "f77e52cbe5c2f1834c79df7cf978ad5817114e3423ac24d343810d39ff6a2f8c",
@@ -71,16 +71,16 @@
     "backend/app/services/time_planner.py": "df256e3eb0e9b1a44ff36f6276fcc88436738f58dce20eede002f75cd680c0c8",
     "backend/app/services/travel_facts.py": "3737af75556438efd900dac9d859f794adb58fd0b66ccea1a6f6e76ca5678b4f",
     "backend/app/services/__init__.py": "94339787272cfe40a2821c9839506698136d95861fc221d9213ff73e96963e3b",
-    "backend/Dockerfile": "e376c62b550065e713a91f62c58c7da615e2ab9dffd9aa56a693be22e03cd4d5",
+    "backend/Dockerfile": "fe3872388a4c2259043ad7fa99b7a44c3619f3280818edfc1363fab60e80fb74",
     "backend/scripts/restrict_runtime_tools.py": "81a7c044062c51dafe3bf5862df253d395f54a39692c8d43387e91f340290858",
     "backend/runtime-security-packages.json": "ab5c05631208592ba2d1d61666429c17bad35417abec32c4e2705bcd607cba4d",
-    "backend/requirements.lock": "92bd63516942a92408965516b5a6c649b09dbd5662be34ea044b6d4030302415",
+    "backend/requirements-lock.txt": "92bd63516942a92408965516b5a6c649b09dbd5662be34ea044b6d4030302415",
     "docker-compose.yml": "01d11ab050ad3ceba8ac1d45d51a0e38465eb82c069d80ba15ac1718b5c061e4",
     "docker-compose.production.yml": "044cc187b503357e7774bd3b24be11dbd486aa95bd52a3539c910d3265704335",
     "business-backend/src/main/java/com/tripplanner/domain/KnowledgeService.java": "adef1c4dcabf75c49bf079bef80c4e22286379b4cae3425242450c5f9e03c38c",
     "business-backend/src/main/java/com/tripplanner/domain/UploadStorage.java": "cb2fd92ae5537d7d6e41250abd79bbe1f3475a9377959b4d518eb515dac355dc",
     "tools/image_policy.py": "df499b62da0d070ca5a80a601bc7c8ba7fc10edb1f16d81b25e78b00f1ac171d",
-    "tools/security_gate.py": "f1371df349536ecb32e973556e45197141ccfe2096f9dd8c2a58e710da5253df",
+    "tools/security_gate.py": "0add2049248e939c3a87c960b51b79be52166b493251229e03c09ff89c85a0b8",
     "backend/security/native-backports/build-glibc.sh": "516cee3b15baf7acf848ffbefde606cbf912c1360d38dd89d802a0a7b9a2a4a1",
     "backend/security/native-backports/build-inputs.sh": "7b3b62cdc3b2e8aa0bfe4ff8367a51d76912d14811948b7e42990d712d184658",
     "backend/security/native-backports/build-libstdcxx.sh": "91a56c9b9c4ec3bf8ecb3d7c10c859f74d3b1aa42c4422753807a07e808fc54d",
@@ -7989,6 +7989,10 @@
   "release_v030_source_binding_review": {
     "source_revision": "1016a11c6398dd3b7d888ea5985b6858a1d78321",
     "change": "Only assistant_intent and the single-day planner changed in the bound runtime. Fixed Python re patterns match Chinese preferences. No native POSIX regex, glob, loader or journal API was introduced. Food keywords are constants and use the existing restaurant lookup. No change to vector access, SQLite operations, native libraries, execution privileges or entry points.",
+    "new_exemptions": 0
+  },
+  "pip_lock_path_review_20261213": {
+    "change": "Renamed the Agent lock to requirements-lock.txt so the pip dependency graph can follow the -r include. The lock bytes, platform markers, -c prohibition and Chroma wheel adapter are unchanged. Docker COPY and the pip audit use the same renamed file. No change to native packages, embedded Chroma entry points or privileges.",
     "new_exemptions": 0
   }
 }

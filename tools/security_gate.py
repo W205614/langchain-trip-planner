@@ -170,7 +170,7 @@ def dependencies(destination: Path, policy=None, all_severities=False):
     records = []
     pip_report = destination / 'pip-audit.json'
     code = run([sys.executable, '-m', 'pip_audit', '--no-deps', '--disable-pip', '--strict', '--timeout', '90', '--progress-spinner', 'off',
-                '-r', str(ROOT / 'backend/requirements.lock'), '--format', 'json', '--output', str(pip_report)], destination / 'pip-audit.log')
+                '-r', str(ROOT / 'backend/requirements-lock.txt'), '--format', 'json', '--output', str(pip_report)], destination / 'pip-audit.log')
     data = report(pip_report)
     dependencies = data.get('dependencies', []) if isinstance(data, dict) else []
     count = sum(len(item.get('vulns', [])) for item in dependencies)

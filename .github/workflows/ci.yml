@@ -255,7 +255,7 @@ jobs:
           PUBLIC_VALIDATION_AGENT_IMAGE: trip-validation-agent:latest
           PUBLIC_VALIDATION_FRONTEND_IMAGE: trip-validation-frontend:latest
         run: |
-          python -m pip install -c backend/requirements.lock cryptography PyYAML python-dotenv
+          python -m pip install -c backend/requirements-lock.txt cryptography PyYAML python-dotenv
           python - <<'PY'
           import ipaddress,json,os,socket,subprocess
           candidate=ipaddress.ip_network(os.getenv('PUBLIC_EDGE_TEST_CIDR','10.253.245.0/28'))

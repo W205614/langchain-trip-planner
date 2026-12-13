@@ -126,7 +126,7 @@ COPY --from=cpython-backport /out/http/ /usr/local/lib/python3.13/http/
 COPY --from=cpython-backport /out/stdlib/ /usr/local/lib/python3.13/
 COPY --from=cpython-backport /out/provenance/ /usr/local/share/tripplanner/cpython-backports/
 WORKDIR /app
-COPY requirements.txt requirements.lock requirements-no-orjson.txt install_requirements.py ./
+COPY requirements.txt requirements-lock.txt requirements-no-orjson.txt install_requirements.py ./
 # Keep locked wheel installation independent of native source rebuilds.
 RUN --mount=type=cache,target=/root/.cache/pip \
     for attempt in 1 2 3; do \
