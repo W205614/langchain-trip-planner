@@ -1,7 +1,7 @@
 """Split existing local configuration without sending DB credentials to the agent.
 
-Creates private files only in a new directory; never overwrites an existing setup.
-Creates a new normal-mode deployment; existing private files are never overwritten.
+New deployments require a new directory. --upgrade-existing rewrites business.env
+and agent.env in the selected runtime directory, rejecting accidental key removal.
 """
 import argparse
 import json
@@ -127,7 +127,10 @@ def upgrade(output):
     business.setdefault("ACCOUNT_SECURITY_ENCRYPTION_KEY",base64.b64encode(secrets.token_bytes(32)).decode("ascii"))
     business["ACCESS_TOKEN_EXPIRE_MINUTES"]=str(max(5,min(int(business.get("ACCESS_TOKEN_EXPIRE_MINUTES") or "120"),120)))
     business.update({key:source[key] for key in BUSINESS_SETTINGS if key in source})
-    # Only explicitly supplied model settings replace existing private values.
+    # An empty example value must not erase a key or silently change its provider.
+    for key in ("LLM_API_KEY", "OPENAI_API_KEY", "VISION_API_KEY", "EMBEDDING_API_KEY"):
+        if key in source and not source[key].strip() and agent.get(key):
+            raise ValueError(f"{key} would clear an existing key. Omit it to keep the key or edit agent.env explicitly.")
     agent.update({k:v for k,v in source.items() if k.startswith(("LLM_", "OPENAI_", "EMBEDDING_", "VISION_", "RAG_"))})
     for key in ("AMAP_REST_BASE_URL", "AMAP_POI_CACHE_TTL_SECONDS", "AMAP_WEATHER_CACHE_TTL_SECONDS",
                 "AMAP_DETAIL_CACHE_TTL_SECONDS", "AMAP_CACHE_MAXIMUM_SIZE"):

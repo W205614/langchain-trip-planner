@@ -80,3 +80,23 @@ def test_upgrade_preserves_credentials_and_adds_split_amap_keys(tmp_path, monkey
         assert output.stat().st_mode & 0o777 == 0o700
         assert all((output/name).stat().st_mode & 0o777 == 0o600 for name in ("postgres.env","business.env","agent.env"))
     assert not any(key in agent for key in ("JWT_SECRET_KEY", "POSTGRES_PASSWORD", "DATABASE_URL", "JDBC_DATABASE_URL"))
+
+
+@pytest.mark.parametrize("key", ["LLM_API_KEY", "OPENAI_API_KEY", "VISION_API_KEY", "EMBEDDING_API_KEY"])
+def test_upgrade_rejects_accidental_key_removal_before_writing(tmp_path, monkeypatch, key):
+    monkeypatch.setattr(module, "ROOT", tmp_path)
+    source = tmp_path / "backend" / ".env"
+    source.parent.mkdir()
+    source.write_text(f"{key}=original\n", encoding="utf-8")
+    runtime = tmp_path / "runtime"
+    module.prepare(runtime)
+    before = {p.name: p.read_bytes() for p in runtime.iterdir()}
+
+    source.write_text(f"{key}=\nAMAP_REST_API_KEY=changed\n", encoding="utf-8")
+    with pytest.raises(ValueError, match=key):
+        module.upgrade(runtime)
+    assert {p.name: p.read_bytes() for p in runtime.iterdir()} == before
+
+    source.write_text(f"{key}=rotated\n", encoding="utf-8")
+    module.upgrade(runtime)
+    assert dotenv_values(runtime / "agent.env")[key] == "rotated"
