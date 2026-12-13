@@ -4,15 +4,15 @@
   "expected_entry_count": 11,
   "classification": "not_affected_context",
   "scope": "11 existing Java findings with matching source locations and 44 matching semantic flows.",
-  "reviewed_business_revision": "5984a3cb446c767e6f9f34de843e4f756bc9dec0",
-  "original_sarif_revision": "5984a3cb446c767e6f9f34de843e4f756bc9dec0",
-  "original_workflow_run": 49079186030,
+  "reviewed_business_revision": "aa07bd6104c289dc9599fce294e1219823fa0540",
+  "original_sarif_revision": "aa07bd6104c289dc9599fce294e1219823fa0540",
+  "original_workflow_run": 49084932597,
   "analysis_origin": "GitHub CodeQL 2.27.6 security-extended",
   "flow_hash_algorithm": "sarif-semantic-flow-v1",
-  "review_record": "docs/evidence/security-v0.3.0/codeql-pip-graph-review.json",
-  "review_record_sha256": "44303be66718b152901410b3ecc0bd8c4757c97254d0491dd54475ef380a40b2",
+  "review_record": "docs/evidence/security-v0.3.0/codeql-resolver-review.json",
+  "review_record_sha256": "ab69124e0462607b8a2fd83ec6b7ee606e40df94de2cd0208bace9cf0b176e54",
   "business_tree_bindings": {
-    "backend": "6b9cebe2914e6c16a88a37bfb7fc38f33987372d",
+    "backend": "92b2dc5854c4c1db7e67b9b0f3b31ad46bb96033",
     "business-backend": "3360a0554f1f79d76604080a8168166fecf42c06",
     "frontend": "d7f800fc799a2992636f053b3f83aaaf14cc8bf3",
     "deploy": "f539ec7bc8e4df8f58e88fcea4bd8026b85c2824",
@@ -20,7 +20,7 @@
   },
   "source_bindings": {
     "backend/.dockerignore": "a61a1e2cb56d16622390344dad7f3633396d8ea7ce74cae51aa9d0ce09342251",
-    "backend/Dockerfile": "fe3872388a4c2259043ad7fa99b7a44c3619f3280818edfc1363fab60e80fb74",
+    "backend/Dockerfile": "9e66a737f9793096ac5a1fc5379ebe9e34b907bd481b2b75bc6aca383e5735c8",
     "backend/app/agent_api/extraction.py": "f62ff5d35ffa546b5a0ad4eac120756041c75274521d1dffe11b69414480c61d",
     "backend/app/agent_api/main.py": "f23a7b3323c0c7f74943ebfd04616eaf2aee9ac8902ed69f9cf3e354fa2f1b1a",
     "backend/app/agents/candidates.py": "3730ded5d40d9a9719c53373021a561e6c28525fddd181828318531d55bc3e53",
@@ -185,7 +185,8 @@
     "frontend/src/views/Result.vue": "cf2c02dfbfe299198f6b4f15143979ca47939ece131094bdf5899c79e1c5fd85",
     "frontend/src/vite-env.d.ts": "4b966934ba7d8dac39004a8796c5031fd9a0526a1bafecce49c9622734c7df0e",
     "frontend/tsconfig.json": "68aee628afefdef4a4fb9f41e7d7f4821be864ddb6797131fda8ccdab0fbb980",
-    "frontend/vite.config.ts": "1e5c0a108092df0955d2ca813f2cadbbf29e8765457a9bb1d7d94b2c5c2f63b2"
+    "frontend/vite.config.ts": "1e5c0a108092df0955d2ca813f2cadbbf29e8765457a9bb1d7d94b2c5c2f63b2",
+    "backend/tests/test_runtime_security_backports.py": "ab0b6d224446aba3647f5254483d9e1ca232c174fae57a0790dc87daac2f7f78"
   },
   "entries": [
     {
