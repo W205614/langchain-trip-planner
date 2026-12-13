@@ -33,7 +33,7 @@
     "frontend/security/openssl-backport/recipe.tar.gz": "33b117425f4230d91fc532e2c509cca11595cd864589e53e5c9e0fd2d730396e",
     "frontend/security/openssl-backport/source.lock": "9b39a2c94afd611d634a78a2fd22178e13ba316e5df998cc1fc9855fee32665c",
     "tools/image_policy.py": "df499b62da0d070ca5a80a601bc7c8ba7fc10edb1f16d81b25e78b00f1ac171d",
-    "tools/security_gate.py": "f1371df349536ecb32e973556e45197141ccfe2096f9dd8c2a58e710da5253df",
+    "tools/security_gate.py": "0add2049248e939c3a87c960b51b79be52166b493251229e03c09ff89c85a0b8",
     "tools/sync_busybox_inputs.py": "9ddbd50e04fbf779458a039b940ab714d2c4f077ec7c9fa2e10ba5aab1adf523"
   },
   "assessments": [
@@ -191,5 +191,10 @@
         "https://github.com/openssl/openssl/pull/33729"
       ]
     }
-  ]
+  ],
+  "pip_lock_path_review_20261213": {
+    "source_revision": "5984a3cb446c767e6f9f34de843e4f756bc9dec0",
+    "change": "Only the pip-audit -r filename changed in tools/security_gate.py. Image scanning, package and installed file verification, matching rules and thresholds are unchanged.",
+    "new_exemptions": 0
+  }
 }
