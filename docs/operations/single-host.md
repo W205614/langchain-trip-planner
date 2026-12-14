@@ -16,7 +16,7 @@
 
 七服务配置位于 `.codex-optimization/daily-window/daily-release.compose.json`，私有环境文件位于同目录的 `runtime/`。这些本机文件不进入 Git。仓库根目录 `docker-compose.yml` 仍提供四个核心服务的首次部署模板；已有七服务环境继续使用原 Compose 文件，不能用首次部署命令替换它。
 
-从 v0.2.5 升级到 v0.3.0 时，按[升级清单](container-distribution.md#v030-升级)切换三个应用镜像。Java 应用代码未变，封装镜像带有新版本信息。四个配套服务沿用已验收的镜像。实际配置见私有 Compose 的 `services.*.image`，实时状态以 `ps -a` 为准。
+从 v0.3.0 升级到 v0.3.1 时，按[升级清单](container-distribution.md#v031-升级)切换三个应用镜像。Java 应用代码未变，封装镜像带有新版本信息。四个配套服务沿用已验收的镜像。实际配置见私有 Compose 的 `services.*.image`，实时状态以 `ps -a` 为准。
 
 本机定时备份保持停用。Prometheus 根据数据库中的备份成功心跳判断新鲜度。本机心跳超过 24 小时、异机心跳缺失或超过 48 小时，各持续 5 分钟后触发相应告警。手工恢复点是否仍可用需核对实际载荷与校验清单。[备份与恢复](java-migration.md#备份和恢复)
 
@@ -103,7 +103,7 @@ docker compose up -d --wait
 | 前端地图 Key（当前 `main` 源码构建） | 项目根 `.env` 的 `AMAP_WEB_JS_KEY` | `docker compose up -d --no-deps --no-build --force-recreate frontend`，完成后刷新浏览器 |
 | 前端地图 Key（预构建镜像） | 项目根 `.env` 的 `AMAP_WEB_JS_KEY` | `docker compose -f docker-compose.yml -f docker-compose.images.yml up -d --no-deps --no-build --force-recreate frontend`，完成后刷新浏览器 |
 
-浏览器 Key 在容器启动时写入 `runtime-config.js`。仅宿主 Vite 开发读取 `frontend/.env` 的 `VITE_AMAP_WEB_JS_KEY`。v0.3.0 标签的源码构建不传入该 Key，使用标签部署时请选择预构建路线。
+浏览器 Key 在容器启动时写入 `runtime-config.js`。仅宿主 Vite 开发读取 `frontend/.env` 的 `VITE_AMAP_WEB_JS_KEY`。v0.3.0 标签的源码构建不传入该 Key，使用该旧标签时请选择预构建路线。
 
 `docker compose restart` 不会重新载入修改后的环境文件，应使用表中的重建容器命令。不要使用 `down -v` 或删除 `backend/data` 来排查问题；数据库卷、上传文件、索引及私有配置需要成套备份，详见[备份与恢复前提](java-migration.md#备份和恢复)。
 
