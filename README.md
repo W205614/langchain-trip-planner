@@ -2,11 +2,11 @@
 
 给国内自由行做计划的单机应用。填入出行日期、预算、必去景点和固定预约，AI 帮你排出每天的路线。计划有变时，可以只调整某一天，先查看方案，确认后再更新原行程。
 
-当前正式版本：[**v0.3.0 Release**](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.3.0) · [容器包](https://github.com/W205614?tab=packages&repo_name=langchain-trip-planner) · [镜像分发手册](docs/operations/container-distribution.md)。镜像、附件及发布状态以 Release 页面为准。
+当前正式版本：[**v0.3.1 Release**](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.3.1) · [容器包](https://github.com/W205614?tab=packages&repo_name=langchain-trip-planner) · [镜像分发手册](docs/operations/container-distribution.md)。镜像、附件及发布状态以 Release 页面为准。
 
 [界面预览](#界面预览) · [安装与启动](#选择启动方式) · [首次使用](#4-首次使用) · [架构与目录](#架构与目录) · [验收记录](docs/evidence/README.md)
 
-> **版本差异**　v0.3.0 镜像和标签源码均不含 `main` 后续加入的 [Agent DNS 解析配置](docs/operations/native-runtime.md#agent-的-glibc-硬化)。新版源码另修正了地图 Key 传递和升级时的密钥保护。
+> **从 v0.3.0 升级**　v0.3.1 为 Agent 加入 [DNS 解析配置](docs/operations/native-runtime.md#agent-的-glibc-硬化)，修正源码部署的地图 Key 传递，并在升级配置时阻止空值覆盖已有模型密钥。已有环境请先阅读[升级步骤](docs/operations/container-distribution.md#v031-升级)。
 
 ## 界面预览
 
@@ -90,7 +90,7 @@ Java 管理账号、行程、任务、权限和持久化；Agent 处理规划、
 
 ## 选择启动方式
 
-以下命令在项目根目录使用 **PowerShell** 执行，面向**全新四服务安装**。已有七服务环境请查看[日常启动方式](docs/operations/single-host.md#现有七服务部署操作)和 [v0.3.0 升级步骤](docs/operations/container-distribution.md#v030-升级)。
+以下命令在项目根目录使用 **PowerShell** 执行，面向**全新四服务安装**。已有七服务环境请查看[日常启动方式](docs/operations/single-host.md#现有七服务部署操作)和 [v0.3.1 升级步骤](docs/operations/container-distribution.md#v031-升级)。
 
 | 路线 | 使用场景 | 实际构建范围 |
 | --- | --- | --- |
@@ -102,10 +102,10 @@ Java 管理账号、行程、任务、权限和持久化；Agent 处理规划、
 
 ### 1. 获取发布源码并准备配置
 
-**2A 预构建镜像**使用下方命令获取发布标签。**2B 源码构建**将第一行的 `--branch v0.3.0` 改成 `--branch main`，获取本文所述的新版 Compose 和配置脚本。已有检出可直接进入对应目录。
+预构建镜像和源码构建都使用以下发布标签。已有检出请先核对版本和本地修改。
 
 ```powershell
-git clone --branch v0.3.0 https://github.com/W205614/langchain-trip-planner.git
+git clone --branch v0.3.1 https://github.com/W205614/langchain-trip-planner.git
 cd langchain-trip-planner
 Copy-Item backend/.env.example backend/.env
 python -m pip install python-dotenv==1.2.3
@@ -145,7 +145,7 @@ sudo install -d -m 0750 -o 1000 -g 1000 backend/data/chroma backend/data/agent-r
 在项目根新建 `.env`；已有文件只补充所需项，不覆盖其他配置：
 
 ```dotenv
-TRIP_VERSION=v0.3.0
+TRIP_VERSION=v0.3.1
 APP_PORT=8380
 AMAP_WEB_JS_KEY=
 ```
@@ -174,7 +174,7 @@ docker compose up -d --build --wait
 docker compose ps
 ```
 
-源码构建的镜像可能与发布镜像不同。旧版 v0.3.0 标签的源码 Compose 不会传入浏览器 Key，需要地图时请使用 2A 或当前 `main`。详见[构建依赖与历史输入](docs/operations/container-distribution.md#源码构建与历史输入)。
+源码构建的镜像可能与发布镜像不同。旧版 v0.3.0 标签的源码 Compose 不会传入浏览器 Key，需要地图时请使用 v0.3.1 的部署配置。详见[构建依赖与历史输入](docs/operations/container-distribution.md#源码构建与历史输入)。
 
 ### 3. 访问
 
@@ -207,7 +207,7 @@ docker compose @imageCompose stop
 
 修改源码后，可按贡献指南启动独立的数据库和离线验证栈，检查创建、调整和刷新行程等流程。真实模型和高德联调需要单独配置。输入、事实或有效期变化后需要重新核验。
 
-当前镜像的源码提交、摘要、许可材料和校验值见 [v0.3.0 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.3.0)。
+当前镜像的源码提交、摘要、许可材料和校验值见 [v0.3.1 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.3.1)。
 
 - [贡献与按改动选择测试](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [安全复核规则](docs/operations/security-review-policy.md)
 - [时间规划与恢复](docs/operations/final-planning.md) · [事实与费用工作台](docs/operations/trip-operations.md) · [高德 MCP](docs/amap-mcp.md)

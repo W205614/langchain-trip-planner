@@ -1,10 +1,10 @@
 # 原生运行时维护边界
 
-v0.3.0 使用 CPython 3.13.18 运行 Agent，Java 运行层使用 Temurin 21 的 Alpine 3.24 基座。镜像、扫描和运行是否已正式交付，以对应 Release 的制品摘要及验收记录为准；本文描述构建和运行契约。
+v0.3.1 使用 CPython 3.13.18 运行 Agent，Java 运行层使用 Temurin 21 的 Alpine 3.24 基座。镜像、扫描和运行是否已正式交付，以对应 Release 的制品摘要及验收记录为准；本文描述构建和运行契约。
 
 ## Agent 的 glibc 硬化
 
-从 `aa07bd6` 起，`main` 构建的 Agent 默认设置 `RES_OPTIONS=-no-aaaa`。保留默认入口和此环境变量，不要通过运行命令或环境文件覆盖。v0.3.0 已发布镜像未设置该值。这一配置没有修补 glibc 二进制文件，适用条件见 [DNS 解析复核记录](../evidence/security-v0.3.0/glibc-resolver-review.md)。
+自 v0.3.1 起，发布镜像和源码构建的 Agent 默认设置 `RES_OPTIONS=-no-aaaa`。保留默认入口和此环境变量，不要通过运行命令或环境文件覆盖。v0.3.0 已发布镜像未设置该值。这一配置没有修补 glibc 二进制文件，适用条件见 [DNS 解析复核记录](../evidence/security-v0.3.0/glibc-resolver-review.md)。
 
 Agent 构建基于 Debian 13 的 glibc `2.41-12+deb13u6` 安全源码生成 `2.41-12+deb13u6+trip6` 运行包。该基线含 CVE-2026-136270 的修复，并接收此前单独维护的 gettext、转换器与 glob 回补。构建继续应用三项下游硬化，分别对应 CVE-2019-1010022、CVE-2019-1010024 和 CVE-2019-1010025。
 

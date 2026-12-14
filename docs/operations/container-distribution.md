@@ -1,19 +1,19 @@
 # 应用镜像与源码材料
 
-三个应用镜像的命名空间为 `ghcr.io/w205614/langchain-trip-planner-{agent,backend,frontend}`，平台 `linux/amd64`。v0.3.0 的制品、镜像清单和校验值见 [v0.3.0 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.3.0)。PostgreSQL、Prometheus、Alertmanager、告警接收器和可选 Caddy 作为配套组件单独构建。
+三个应用镜像的命名空间为 `ghcr.io/w205614/langchain-trip-planner-{agent,backend,frontend}`，平台 `linux/amd64`。v0.3.1 的制品、镜像清单和校验值见 [v0.3.1 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.3.1)。PostgreSQL、Prometheus、Alertmanager、告警接收器和可选 Caddy 作为配套组件单独构建。
 
-> v0.3.0 的发布镜像和标签构建均不含后续的 [DNS 配置](native-runtime.md#agent-的-glibc-硬化)。更新源码不会改变已经拉取的镜像。已有环境先看 [v0.3.0 升级](#v030-升级)。
+> v0.3.1 的 Agent 默认设置 `RES_OPTIONS=-no-aaaa`。请保留默认入口和[解析配置](native-runtime.md#agent-的-glibc-硬化)。已有环境先看 [v0.3.1 升级](#v031-升级)。
 
 ## 首次使用镜像
 
 获取对应 Tag 的源码，按该版本 README 准备模型、高德服务端配置并首次生成 `deploy/runtime/`。应用镜像不包含配置、账号、数据库、上传或向量索引。在项目根目录 `.env` 显式设置对应的 `TRIP_VERSION`，并按需填写浏览器地图 Key：
 
 ```dotenv
-TRIP_VERSION=v0.3.0
+TRIP_VERSION=v0.3.1
 AMAP_WEB_JS_KEY=替换为自己的高德Web端JS_API_Key
 ```
 
-该 Key 会公开给浏览器。模型、Embedding 和服务端高德 Key 只能放在后端。预构建镜像和当前 `main` 的源码 Compose 在启动时通过 `runtime-config.js` 加载浏览器 Key，更新后重建前端容器即可。`frontend/.env` 仅供宿主 Vite 开发。v0.3.0 标签的源码 Compose 未传入该 Key。
+该 Key 会公开给浏览器。模型、Embedding 和服务端高德 Key 只能放在后端。v0.3.1 的预构建镜像和源码 Compose 在启动时通过 `runtime-config.js` 加载浏览器 Key，更新后重建前端容器即可。`frontend/.env` 仅供宿主 Vite 开发。v0.3.0 标签的源码 Compose 未传入该 Key。
 
 原生 Linux 首次启动前，按[配置步骤](../../README.md#1-获取发布源码并准备配置)准备空的上传、Chroma 与 Agent 挂载目录，确保由镜像内对应 UID 写入。
 
@@ -25,20 +25,20 @@ docker compose @imageCompose pull backend agent frontend
 docker compose @imageCompose up -d --no-build --wait
 ```
 
-这组命令用于全新四服务安装。先执行 `build postgres` 准备数据库镜像，再用 `up --no-build` 启动已发布的应用镜像。已有七服务环境继续使用原 Compose、挂载和私有配置，按[v0.3.0 升级说明](#v030-升级)选择需要替换的组件。
+这组命令用于全新四服务安装。先执行 `build postgres` 准备数据库镜像，再用 `up --no-build` 启动已发布的应用镜像。已有七服务环境继续使用原 Compose、挂载和私有配置，按[v0.3.1 升级说明](#v031-升级)选择需要替换的组件。
 
 ### 从发布归档导入镜像
 
-GHCR 拉取遇到镜像层传输错误时，可从 Release 下载 `application-images-v0.3.0.tar.gz` 和 `SHA256SUMS`。在下载目录运行以下命令，确认输出的 SHA-256 与校验文件中同名附件的值一致。
+GHCR 拉取遇到镜像层传输错误时，可从 Release 下载 `application-images-v0.3.1.tar.gz` 和 `SHA256SUMS`。在下载目录运行以下命令，确认输出的 SHA-256 与校验文件中同名附件的值一致。
 
 ```powershell
-Get-FileHash ./application-images-v0.3.0.tar.gz -Algorithm SHA256
+Get-FileHash ./application-images-v0.3.1.tar.gz -Algorithm SHA256
 ```
 
 校验通过后导入归档，再回到项目根目录继续启动。全新四服务安装仍需先构建 PostgreSQL。使用上文的 `$imageCompose` 参数，并执行 `docker compose @imageCompose up -d --no-build --pull never --wait`。
 
 ```powershell
-docker image load --input ./application-images-v0.3.0.tar.gz
+docker image load --input ./application-images-v0.3.1.tar.gz
 ```
 
 ## 许可、来源和替换
@@ -64,6 +64,14 @@ glibc、libstdc++ 和 util-linux 的项目修改见源码包 `project/backend/se
 5. 按公开发布范围设置新建 GHCR 包可见性，匿名拉取并核对 registry 摘要和许可入口；完成实际使用者验收后更新本机日常环境。
 
 Packages 列表读取、指定版本读取、推送及公开可见性分别验收。403 或列表为空不能代替这些结果。发布后的事实和限制写入该批次交付记录，历史失败日志保留。
+
+## v0.3.1 升级
+
+从 v0.3.0 升级前，按[单机手册](single-host.md#现有七服务部署操作)备份并验证恢复，保存原镜像摘要、私有配置和挂载信息。数据库仍为 Flyway V23，Java 和前端应用代码未变。
+
+1. 获取 v0.3.1 的配置脚本和 Compose 文件。仅更换镜像无需重新生成配置。确需[更新配置](openai-migration.md#已有环境更新配置)时，省略要保留的模型密钥行。空值会在覆盖已有非空密钥前触发错误。
+2. 四服务预构建环境将项目根 `.env` 中的 `TRIP_VERSION` 改为 `v0.3.1`，按上文拉取并重建应用。七服务环境沿用原私有 Compose，按[发布清单](https://github.com/W205614/langchain-trip-planner/releases/download/v0.3.1/container-manifest.json)核对三个应用镜像及对应公开摘要，只替换应用，保留数据库、监控、上传和索引。
+3. 检查服务就绪、Agent 的 `RES_OPTIONS=-no-aaaa`、历史行程和地图加载。源码部署也从项目根 `.env` 读取浏览器 Key。需要回退时恢复原配置和镜像摘要，保留数据卷。
 
 ## v0.3.0 升级
 
@@ -116,7 +124,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Copied historical inputs failed verification' 
 
 ## 单独复核已发布版本
 
-[Anonymous published container consumer](../../.github/workflows/consume-published-containers.yml) 是只读手动工作流。在 `main` 选择它并提供版本（例如 `v0.3.0`）。工具与应用源码分别绑定工作流提交和版本标签。它会匿名校验附件、拉取三个不可变镜像并执行断网探测。整栈和真实供应商验收另行执行。请勿重跑发布流程验证已有版本。
+[Anonymous published container consumer](../../.github/workflows/consume-published-containers.yml) 是只读手动工作流。在 `main` 选择它并提供版本（例如 `v0.3.1`）。工具与应用源码分别绑定工作流提交和版本标签。它会匿名校验附件、拉取三个不可变镜像并执行断网探测。整栈和真实供应商验收另行执行。请勿重跑发布流程验证已有版本。
 
 ## 历史版本
 
