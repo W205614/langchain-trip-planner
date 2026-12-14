@@ -6,7 +6,7 @@
 
 ## 首次使用镜像
 
-获取对应 Tag 的源码，按该版本 README 准备模型、高德服务端配置并首次生成 `deploy/runtime/`。应用镜像不包含配置、账号、数据库、上传或向量索引。在项目根目录 `.env` 显式设置对应的 `TRIP_VERSION`，并按需填写浏览器地图 Key：
+全新安装请按 [README 的配置步骤](../../README.md#1-获取发布源码并准备配置)检出对应标签并生成 `deploy/runtime/`。应用镜像不包含配置、账号、数据库、上传或向量索引。在项目根目录 `.env` 显式设置对应的 `TRIP_VERSION`，并按需填写浏览器地图 Key：
 
 ```dotenv
 TRIP_VERSION=v0.3.1
@@ -15,17 +15,7 @@ AMAP_WEB_JS_KEY=替换为自己的高德Web端JS_API_Key
 
 该 Key 会公开给浏览器。模型、Embedding 和服务端高德 Key 只能放在后端。v0.3.1 的预构建镜像和源码 Compose 在启动时通过 `runtime-config.js` 加载浏览器 Key，更新后重建前端容器即可。`frontend/.env` 仅供宿主 Vite 开发。v0.3.0 标签的源码 Compose 未传入该 Key。
 
-原生 Linux 首次启动前，按[配置步骤](../../README.md#1-获取发布源码并准备配置)准备空的上传、Chroma 与 Agent 挂载目录，确保由镜像内对应 UID 写入。
-
-```powershell
-$imageCompose = @('-f', 'docker-compose.yml', '-f', 'docker-compose.images.yml')
-docker compose @imageCompose config --quiet
-docker compose @imageCompose build postgres
-docker compose @imageCompose pull backend agent frontend
-docker compose @imageCompose up -d --no-build --wait
-```
-
-这组命令用于全新四服务安装。先执行 `build postgres` 准备数据库镜像，再用 `up --no-build` 启动已发布的应用镜像。已有七服务环境继续使用原 Compose、挂载和私有配置，按[v0.3.1 升级说明](#v031-升级)选择需要替换的组件。
+原生 Linux 先按 README 准备三个持久目录及写入权限。然后执行 [2A 预构建应用镜像](../../README.md#2a-使用预构建应用镜像)中的命令，先构建 PostgreSQL，再拉取三个应用。已有环境直接查看[v0.3.1 升级说明](#v031-升级)。
 
 ### 从发布归档导入镜像
 
@@ -35,7 +25,7 @@ GHCR 拉取遇到镜像层传输错误时，可从 Release 下载 `application-i
 Get-FileHash ./application-images-v0.3.1.tar.gz -Algorithm SHA256
 ```
 
-校验通过后导入归档，再回到项目根目录继续启动。全新四服务安装仍需先构建 PostgreSQL。使用上文的 `$imageCompose` 参数，并执行 `docker compose @imageCompose up -d --no-build --pull never --wait`。
+校验通过后导入归档，再回到项目根目录继续启动。全新四服务安装仍需先构建 PostgreSQL。沿用 [README 第 2A 节](../../README.md#2a-使用预构建应用镜像)的 `$imageCompose` 参数，跳过 `pull` 并执行 `docker compose @imageCompose up -d --no-build --pull never --wait`。
 
 ```powershell
 docker image load --input ./application-images-v0.3.1.tar.gz
@@ -65,17 +55,34 @@ glibc、libstdc++ 和 util-linux 的项目修改见源码包 `project/backend/se
 
 Packages 列表读取、指定版本读取、推送及公开可见性分别验收。403 或列表为空不能代替这些结果。发布后的事实和限制写入该批次交付记录，历史失败日志保留。
 
+## v0.3.1 镜像摘要
+
+以下为 [GHCR 发布与匿名获取验收](https://github.com/W205614/langchain-trip-planner/actions/runs/49278513976)核对过的 `linux/amd64` 镜像。固定版本时，把完整引用填入对应服务的 `image` 字段。
+
+| Compose 服务 | GHCR 镜像引用 |
+| --- | --- |
+| `agent` | `ghcr.io/w205614/langchain-trip-planner-agent@sha256:4d47baea2f33b5324773f21ce4eb8f7931ced23f9ef9e57fd9c6c342466b5800` |
+| `backend` | `ghcr.io/w205614/langchain-trip-planner-backend@sha256:892acb1cf43531fa464fb9ec8fbc9d98707d9ab07fcbed4afc0da7f166b13a50` |
+| `frontend` | `ghcr.io/w205614/langchain-trip-planner-frontend@sha256:acbac50caf73443455b551be43d1b9ace48b5ca8b38bc9546d3dc53dcb6e8fc5` |
+
+核对标签时，可用 `docker buildx imagetools inspect ghcr.io/w205614/langchain-trip-planner-agent:v0.3.1` 查看顶层 `Digest`，另外两个服务替换镜像名即可。该值应与表中 `@` 后的摘要一致。[发布清单](https://github.com/W205614/langchain-trip-planner/releases/download/v0.3.1/container-manifest.json)中的 `images.<服务名>.config_digest` 对应镜像配置对象，不能填入上述引用。核对配置时给命令加上 `--raw`，读取返回 JSON 的 `config.digest`。
+
 ## v0.3.1 升级
 
-从 v0.3.0 升级前，按[单机手册](single-host.md#现有七服务部署操作)备份并验证恢复，保存原镜像摘要、私有配置和挂载信息。数据库仍为 Flyway V23，Java 和前端应用代码未变。
+从 v0.3.0 升级前，按[备份与隔离恢复流程](final-planning.md#备份迁移与回退)验证可恢复性，保存原镜像摘要、私有配置和挂载信息。四服务保留原项目名及数据目录。七服务另存私有 Compose、监控配置和监控数据卷。数据库仍为 Flyway V23，Java 和前端应用代码未变。
 
 1. 获取 v0.3.1 的配置脚本和 Compose 文件。仅更换镜像无需重新生成配置。确需[更新配置](openai-migration.md#已有环境更新配置)时，省略要保留的模型密钥行。空值会在覆盖已有非空密钥前触发错误。
-2. 四服务预构建环境将项目根 `.env` 中的 `TRIP_VERSION` 改为 `v0.3.1`，按上文拉取并重建应用。七服务环境沿用原私有 Compose，按[发布清单](https://github.com/W205614/langchain-trip-planner/releases/download/v0.3.1/container-manifest.json)核对三个应用镜像及对应公开摘要，只替换应用，保留数据库、监控、上传和索引。
+2. 按原部署方式更新，保留数据库、监控、上传和索引。
+
+   - **四服务预构建**　将项目根 `.env` 中的 `TRIP_VERSION` 改为 `v0.3.1`，沿用[第 2A 节](../../README.md#2a-使用预构建应用镜像)的 Compose 参数执行 `pull` 和 `up`。
+   - **四服务源码**　用 v0.3.1 源码按[第 2B 节](../../README.md#2b-从源码构建)重新构建。
+   - **七服务**　沿用原私有 Compose，按[上表](#v031-镜像摘要)替换三个应用的镜像引用并[重建对应容器](single-host.md#现有七服务部署操作)。
+
 3. 检查服务就绪、Agent 的 `RES_OPTIONS=-no-aaaa`、历史行程和地图加载。源码部署也从项目根 `.env` 读取浏览器 Key。需要回退时恢复原配置和镜像摘要，保留数据卷。
 
 ## v0.3.0 升级
 
-从 v0.2.5 升级时，先保存浏览器内尚未提交的编辑，并按[单机手册](single-host.md#现有七服务部署操作)备份和验证恢复。按 [v0.3.0 清单](https://github.com/W205614/langchain-trip-planner/releases/download/v0.3.0/container-manifest.json) 核对三个应用的镜像身份，按各自公开摘要切换 Agent、前端和 Java 后端。Java 应用代码未变，封装镜像带有本版发布信息。数据库仍为 Flyway V23。保留配套服务、数据卷、资料、索引和私有配置。启动后刷新页面，核对历史行程、助手三种模式、任务和原件下载。回退时恢复升级前的镜像摘要和配置，勿删除卷。
+从 v0.2.5 升级时，先保存浏览器内尚未提交的编辑，并按[备份与隔离恢复流程](final-planning.md#备份迁移与回退)验证可恢复性。按 [v0.3.0 清单](https://github.com/W205614/langchain-trip-planner/releases/download/v0.3.0/container-manifest.json) 核对三个应用的镜像身份，按各自公开摘要切换 Agent、前端和 Java 后端。Java 应用代码未变，封装镜像带有本版发布信息。数据库仍为 Flyway V23。保留配套服务、数据卷、资料、索引和私有配置。启动后刷新页面，核对历史行程、助手三种模式、任务和原件下载。回退时恢复升级前的镜像摘要和配置，勿删除卷。
 
 ## 源码构建与历史输入
 

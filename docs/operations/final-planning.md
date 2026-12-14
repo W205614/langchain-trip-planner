@@ -60,6 +60,8 @@ Java 高德请求（含照片）及 Python 模型／Embedding／地图调用均�
 python backend/scripts/backup_java_deployment.py --output backups/release-YYYYMMDD-HHMM --archive-images
 ```
 
+该命令默认选择 Compose 项目 `langchain-trip-planner`。项目名不同时必须传入 `--project` 指定实际名称。四服务和七服务都要另存原 Compose 文件、覆盖文件和私有配置。七服务还要单独保存监控配置和三个监控卷，详见[配置与数据](single-host.md#配置与数据)。
+
 脚本拒绝覆盖旧目录，备份数据库、上传、Chroma、运行账本、有效私有环境和旧镜像，并写哈希清单。私有备份不能提交。完成后重新启动原服务，或进入已经批准的升级窗口。
 
 恢复只写入新的外部目录及隔离 PostgreSQL，验证哈希、原表内容和旧后端 readiness。候选升级会另外核对原业务列和已发布迁移记录：

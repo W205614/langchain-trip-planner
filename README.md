@@ -60,7 +60,25 @@
 | 使用旅行资料 | 上传资料、审核事实、攻略问答和可选 RAG；Chroma/关键词召回在本地，向量与图文解析依赖外部模型 |
 | 管理个人数据 | 账号与权限、配额、反馈、数据导出及注销；邮件、S3、公网 HTTPS 需另配相应外部服务 |
 
-[v0.3.0 验收与已知限制](docs/evidence/README.md) · [历次发布说明](https://github.com/W205614/langchain-trip-planner/releases)
+**v0.3.1 验收范围**　三个应用镜像均通过匿名获取验证，封装后的 Agent 通过 20 个离线业务用例和 21 个故障场景。本次没有重新调用真实模型或高德服务。上方杭州实拍和助手联调来自 v0.3.0。
+
+[分版本验收与已知限制](docs/evidence/README.md) · [历次发布说明](https://github.com/W205614/langchain-trip-planner/releases)
+
+## Agent 怎样安排行程
+
+以首页创建带时间约束的行程为例，Java 接收需求并调度任务。[LangGraph 工作流](backend/app/agents/trip_planner_agent.py)并行查询景点、天气、酒店和餐厅。开启攻略检索后，Agent 还会结合景点查询相关资料。
+
+```mermaid
+flowchart TD
+    A[日期、预算、必去景点与预约] --> B[Agent 通过高德 MCP 查询候选和天气]
+    B --> C[模型根据候选编排每日草案]
+    B -. 按需检索攻略 .-> D[本地知识库]
+    D --> C
+    C --> E[核验路线、求解时间窗口并标出待核验项]
+    E --> F[查看时间轴和费用]
+```
+
+例如，预约限定了入场时间，求解器还要考虑上一站到场馆的路程和入场后的游览时长。缺少可靠依据时，结果会提示哪些内容需要自行核实。对已保存的行程发起改排时，所有者可以先比较差异，确认后才应用到原行程。[时间约束与改排规则](docs/operations/final-planning.md#输入方案与权限)
 
 ## 架构与目录
 
@@ -163,7 +181,7 @@ docker compose @imageCompose up -d --no-build --wait
 docker compose @imageCompose ps
 ```
 
-必须先准备 PostgreSQL 镜像；三个 GHCR 应用镜像不包含数据库、私有配置、真实上传或向量索引。这里的 `--no-build` 保证应用来自已发布镜像。完整 Registry/config 摘要、对应源码与许可材料见[镜像分发手册](docs/operations/container-distribution.md)。
+必须先准备 PostgreSQL 镜像；三个 GHCR 应用镜像不包含数据库、私有配置、真实上传或向量索引。这里的 `--no-build` 保证应用来自已发布镜像。固定版本时请核对[三个 GHCR 镜像摘要](docs/operations/container-distribution.md#v031-镜像摘要)。
 
 ### 2B. 从源码构建
 
@@ -207,7 +225,7 @@ docker compose @imageCompose stop
 
 修改源码后，可按贡献指南启动独立的数据库和离线验证栈，检查创建、调整和刷新行程等流程。真实模型和高德联调需要单独配置。输入、事实或有效期变化后需要重新核验。
 
-当前镜像的源码提交、摘要、许可材料和校验值见 [v0.3.1 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.3.1)。
+当前镜像的源码提交、配置摘要、许可材料和附件校验值见 [v0.3.1 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.3.1)。
 
 - [贡献与按改动选择测试](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [安全复核规则](docs/operations/security-review-policy.md)
 - [时间规划与恢复](docs/operations/final-planning.md) · [事实与费用工作台](docs/operations/trip-operations.md) · [高德 MCP](docs/amap-mcp.md)

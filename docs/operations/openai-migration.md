@@ -25,9 +25,17 @@ EMBEDDING_DIMENSIONS=3072
 
 只调整单项时，可直接修改对应服务的私有运行文件。批量同步前先备份运行目录，核对模型端点、密钥和索引兼容性。配置脚本默认操作 `deploy/runtime`，其他环境须用 `--output` 指向自己的目录，不能混用日常和测试配置。
 
-1. 在 `backend/.env` 仅保留希望同步的模型字段。省略字段会保留已有值。示例中的模型名、端点、维度和 RAG 开关也会覆盖运行值。
+1. 备份 `backend/.env`，只让待同步的字段参与本次更新。省略的模型字段会保留原值。不要直接用完整的 `.env.example` 升级，模板中的默认值和空值也会写入运行配置。
 2. v0.3.1 的 `--upgrade-existing` 遇到已有非空的 `LLM_API_KEY`、`OPENAI_API_KEY`、`VISION_API_KEY` 或 `EMBEDDING_API_KEY` 被设为空白时，会在写入前报错。要保留密钥就省略该行，要轮换则填写新值。要恢复视觉或向量密钥继承，请明确编辑运行目录的 `agent.env`。**v0.3.0 标签脚本会直接写入空值**，使用旧脚本前务必核对。
 3. 从项目根目录运行 `python backend/scripts/prepare_java_deployment.py --upgrade-existing --output deploy/runtime`（四服务示例）。脚本重写 `business.env` 和 `agent.env`，保留数据库密码、JWT 和内部服务密钥，也会同步业务配置并将地图通道设为 MCP。核对变更后用原 Compose 参数[重建受影响服务](single-host.md#常用操作与配置更新)。
+
+即使只同步模型名，脚本也会处理其他配置。运行前后请逐项对照私有备份。
+
+| 配置 | `--upgrade-existing` 的行为 |
+| --- | --- |
+| 地图通道和地址 | 固定 `AMAP_TRANSPORT=mcp`。省略 `AMAP_MCP_URL` 时写入 `https://mcp.amap.com/mcp`。如需保留自定义地址，须在输入文件中明确填写。 |
+| 登录有效期与账号密钥 | 把已有 `ACCESS_TOKEN_EXPIRE_MINUTES` 限制在 5–120 分钟内，缺失或为空时写入 120。缺少 `ACCOUNT_SECURITY_ENCRYPTION_KEY` 时生成新值。 |
+| 邮件、管理员 MFA、对象存储等业务设置 | 输入文件中出现的[业务字段](../../backend/scripts/prepare_java_deployment.py)会覆盖原值。例如模板会写入 `SMTP_ENABLED=false` 和 `ADMIN_MFA_REQUIRED=false`。模型密钥的空值保护不适用于这些字段。 |
 
 ## 模型请求
 

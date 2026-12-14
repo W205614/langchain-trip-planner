@@ -38,7 +38,7 @@
 - 监控配置：`deploy/prometheus.yml`、`deploy/alerts.yml`、`deploy/alertmanager.yml`；沿用既有只读挂载。
 - 监控数据卷：`langchain-trip-planner_daily_prometheus`、`langchain-trip-planner_daily_alerts`、`langchain-trip-planner_daily_alert_inbox`；指标、告警状态与收件箱独立持久化。
 
-已有私有配置不重新生成。`prepare_java_deployment.py` 只创建新目录，新部署默认开启 workers、关闭验收预算模式；已有账号环境的 JWT Key 不可随意更换。
+首次安装时，`prepare_java_deployment.py` 只创建新目录，默认开启 workers、关闭验收预算模式。已有环境沿用私有配置，勿随意更换 JWT Key。确需批量同步时，先核对[升级脚本的覆盖范围](openai-migration.md#已有环境更新配置)。`--upgrade-existing` 会重写指定目录里的 `business.env` 和 `agent.env`。
 
 ## 现有七服务部署操作
 
@@ -100,7 +100,7 @@ docker compose up -d --wait
 | 文本模型、RAG、视觉配置 | `deploy/runtime/agent.env` | `docker compose up -d --force-recreate agent` |
 | Java 服务端高德 Key | `deploy/runtime/business.env` 的 `AMAP_REST_API_KEY` | `docker compose up -d --force-recreate backend` |
 | Agent 高德 Key | `deploy/runtime/agent.env` 的 `AMAP_API_KEY`（脚本从 `AMAP_MCP_API_KEY` 转入） | `docker compose up -d --force-recreate agent` |
-| 前端地图 Key（当前 `main` 源码构建） | 项目根 `.env` 的 `AMAP_WEB_JS_KEY` | `docker compose up -d --no-deps --no-build --force-recreate frontend`，完成后刷新浏览器 |
+| 前端地图 Key（v0.3.1 源码构建） | 项目根 `.env` 的 `AMAP_WEB_JS_KEY` | `docker compose up -d --no-deps --no-build --force-recreate frontend`，完成后刷新浏览器 |
 | 前端地图 Key（预构建镜像） | 项目根 `.env` 的 `AMAP_WEB_JS_KEY` | `docker compose -f docker-compose.yml -f docker-compose.images.yml up -d --no-deps --no-build --force-recreate frontend`，完成后刷新浏览器 |
 
 浏览器 Key 在容器启动时写入 `runtime-config.js`。仅宿主 Vite 开发读取 `frontend/.env` 的 `VITE_AMAP_WEB_JS_KEY`。v0.3.0 标签的源码构建不传入该 Key，使用该旧标签时请选择预构建路线。

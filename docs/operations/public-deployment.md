@@ -12,6 +12,8 @@ python -m pip install python-dotenv==1.2.3 PyYAML==6.0.3
 
 Compose 的 `--env-file` 供变量插值，服务自己的 `env_file` 才给应用传参：`public.env` 保存入口／挂载配置，`business.env` 保存 SMTP／S3／数据库配置，`agent.env` 保存 OpenAI／高德配置。某项写入 `backend/.env` 后，还需要生成／升级对应运行文件并重建容器，才会成为应用的实际环境。
 
+**浏览器地图限制**　v0.3.1 的 `docker-compose.production.yml` 与 `docker-compose.public.yml` 组合没有向前端传入 `AMAP_WEB_JS_KEY`。仅在项目根 `.env` 或 `public.env` 填写该值不会启用底图。按本模板部署仍可查看文字行程，服务端高德查询使用独立凭据。需要底图时，须另行将浏览器专用 Key 传给 `frontend` 容器并重建前端，再在目标域名验证地图加载。切勿把服务端 Key 传给浏览器。
+
 ## HTTPS 与邮箱模式
 
 准备域名 A/AAAA、开放的 80/443 端口和持久磁盘。在私有 `backend/.env` 配置 OpenAI、高德和以下项目：

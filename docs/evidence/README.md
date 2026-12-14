@@ -1,5 +1,17 @@
 # 验收记录
 
+## v0.3.1 部署配置修复
+
+2026-12-14 发布的 [v0.3.1](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.3.1) 对应 [`6a15227`](https://github.com/W205614/langchain-trip-planner/commit/6a15227a8e3e77e673c2f6d1dfa3e70b6dd3f62e)。本版调整 Agent DNS 解析配置，修正四服务源码部署的地图 Key 传递，并防止升级脚本用空值覆盖已有模型密钥。[镜像摘要与升级步骤](../operations/container-distribution.md#v031-镜像摘要)
+
+| 检查 | 结果与范围 |
+| --- | --- |
+| [主线 CI](https://github.com/W205614/langchain-trip-planner/actions/runs/49267866188) 和[安全检查](https://github.com/W205614/langchain-trip-planner/actions/runs/49267866191) | 分别通过 4/4、14/14。 |
+| [封装候选验收](https://github.com/W205614/langchain-trip-planner/actions/runs/49267968313) | 三个应用完成镜像扫描及许可与来源核对。Agent 通过 20 个离线业务用例和 21 个故障场景。扫描原始匹配 227 项，其中 89 项为高危或严重，按本版策略复核后阻断项为 0。 |
+| [发布附件](https://github.com/W205614/langchain-trip-planner/actions/runs/49277554243)和[匿名获取](https://github.com/W205614/langchain-trip-planner/actions/runs/49278513976) | 验证四个附件、三个应用镜像的层与配置，并在断网条件下执行镜像探测。 |
+
+本版未重新调用真实模型或高德服务。下方的行程生成、改排确认与杭州实拍均保留原测试版本和限制。
+
 ## v0.3.0 行程助手与界面
 
 [正式发布](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.3.0) · [镜像清单与升级](../operations/container-distribution.md#v030-升级) · [新版界面](../../README.md#界面预览)

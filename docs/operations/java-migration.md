@@ -1,5 +1,7 @@
 # Java 业务服务迁移与升级
 
+从 v0.3.0 更新到 v0.3.1 请先看[应用升级步骤](container-distribution.md#v031-升级)。两版数据库均为 Flyway V23，已登记的部署无需重复登记数据集。
+
 ## 配置与数据
 
 见[单机运行手册 · 配置与数据](single-host.md#配置与数据)。
@@ -12,54 +14,45 @@
 
 见[单机运行手册 · 健康与故障检查](single-host.md#健康与故障检查)。
 
-## V4 数据完整性升级
-
-`V4__business_integrity_versions_audit.sql` 会增加业务外键、状态约束、行程版本和审计事件。它在修改结构前先检查孤儿用户／资料关系与非法状态；命中时 Flyway 会明确失败，不删除、不改绑任何历史数据。正式升级前必须在恢复克隆中运行，并逐项确认以下查询结果：
-
-```sql
-SELECT r.id,r.user_id FROM trip_records r LEFT JOIN users u ON u.id=r.user_id WHERE u.id IS NULL;
-SELECT t.id,t.user_id,t.record_id FROM trip_tasks t LEFT JOIN users u ON u.id=t.user_id WHERE u.id IS NULL;
-SELECT c.id,c.user_id,c.active_trip_id FROM assistant_conversations c LEFT JOIN users u ON u.id=c.user_id WHERE u.id IS NULL;
-SELECT d.id,d.submitted_by,d.reviewed_by FROM knowledge_documents d
-  LEFT JOIN users submitter ON submitter.id=d.submitted_by
-  LEFT JOIN users reviewer ON reviewer.id=d.reviewed_by
-  WHERE submitter.id IS NULL OR (d.reviewed_by IS NOT NULL AND reviewer.id IS NULL);
-```
-
-本项目历史记录中曾保留“原用户已不存在”的迁移数据，因此不能把 V4 失败误判为程序故障，也不能临时关闭外键。应由数据所有者在备份后明确选择恢复原账号主体、导出并归档这些记录，或依法删除；完成后再重跑迁移。升级成功后，删除行程会事务性撤销分享、解绑会话、写 RAG 删除墓碑并删除含完整计划的版本快照，脱敏审计事件继续保留。
-
-2026-09-17 的正式 V3→V4 升级保留了 18 条历史行程和相关 RAG 作业：为原用户 ID 1、2 建立不可登录的归档主体；4 条终态任务和 2 个会话按新外键的 `ON DELETE SET NULL` 语义解除已删除行程引用；清除 1 条源资料早已不存在的已完成摄取作业；修正 4 条旧时区写入造成的终态任务期限顺序。当时升级前、修复后迁移前及升级后的完整备份分别位于 `E:\project\trip-planner-backups\pre-v4-20260917-233408`、`repaired-pre-v4-20260917-233810` 和 `post-v4-20260917-234046`。Flyway 最终处于 V4，38 条既有行程均建立基线版本；这些一次性维护动作不可复制到其他数据库，其他环境必须重新检查实际数据并由数据所有者确认处理方式。
-
 <a id="备份和恢复当前停用"></a>
 
 ## 备份和恢复
 
-Windows 任务 `TripPlanner-AutomatedBackup` 保持停用。v0.2.3 升级前的私有恢复点已校验 12 个载荷，并在隔离环境核对 47 张表和 1,504 行。升级或恢复前，先确认有可用的业务数据库、原件、索引、账本及配置备份，并在隔离环境验证。需要恢复监控时也要准备对应的数据卷备份。
+升级前准备业务数据库、原件、索引、账本和配置备份，并在隔离环境验证。七服务另存监控配置及对应数据卷。
 
-已退役的 v0.1.11 恢复点曾在隔离环境核对 47 张表、1,133 行和 13 个备份载荷。候选后端沿用 21 条 Flyway 记录，当时的回退使用 v0.1.10 的三个应用摘要及与该版本兼容的数据和配置。[v0.1.10 恢复记录](https://github.com/W205614/langchain-trip-planner/blob/bc0312b6eab2dbf6d60ec1ed28028f41959ea2eb/docs/operations/container-distribution.md#v0110-的不可变身份)
+Java/Flyway-v2 备份工具覆盖业务库、上传、Chroma、账本、有效私有配置及镜像标识，从实际容器读取持久挂载和 Compose 文件；恢复时校验哈希并使用独立网络、数据库和目录中的禁用 workers 克隆。操作命令见[备份与恢复流程](final-planning.md#备份迁移与回退)，云库另见[外部 PostgreSQL 备份](cloud-postgresql-backup.md)。
 
-以下命令仅核查任务状态，不启动备份或业务容器：
+本机 Windows 任务 `TripPlanner-AutomatedBackup` 保持停用。以下命令只核查任务状态。
 
 ```powershell
 Get-ScheduledTask -TaskName TripPlanner-AutomatedBackup | Select-Object TaskName,State
 ```
 
-Java/Flyway-v2 备份工具覆盖业务库、上传、Chroma、账本、有效私有配置及镜像标识，从实际容器读取持久挂载和 Compose 文件；恢复时校验哈希并使用独立网络、数据库和目录中的禁用 workers 克隆。操作命令见[备份与恢复流程](final-planning.md#备份迁移与回退)，云库另见[外部 PostgreSQL 备份](cloud-postgresql-backup.md)。
+今后生成的手工恢复点应保存在私有目录。异机副本和定时调度须先选定目标。私有配置、管理员凭据及业务数据不提交 GitHub。
 
-今后生成的手工恢复点应保存在私有目录。异机副本和定时调度须先选定目标。私有配置、管理员凭据及业务数据不提交 GitHub。本机维护管理员的凭据位置和 MFA 登录方法见[单机运行手册](single-host.md)。
+## 升级与全新部署
 
-## 迁移历史与旧版本回滚
+仓库默认 `docker-compose.yml` 提供四核心服务模板；既有部署升级必须继续使用原 Compose 文件、项目名、私有配置与挂载。本机七服务使用 `.codex-optimization/daily-window/daily-release.compose.json`，不切换到根目录模板。`docker-compose.production.yml` 是独立的新环境，默认项目名为 `trip-production`，读取 `deploy/runtime-production/*.env`，不能通过换 Compose 文件来迁移已有资料。新环境先执行：
 
-下述路径和文件名记录迁移时的位置。2026-10-06 曾将外部备份目录移入项目的 `E:\project\langchain-trip-planner\backups`，当时核对哈希一致，并将历史材料合并为 `history-20260910-20260919.zip`；原始过程见[历史备份归档说明](backup-organization.md)。这些材料已随 2026-10-29 的备份退役处理，不能按旧路径尝试当前恢复。
+```powershell
+python backend/scripts/prepare_java_deployment.py --output deploy/runtime-production
+docker compose -f docker-compose.production.yml --profile monitoring up -d --build --wait
+```
 
-原始数据为 9 用户、2 偏好、25 行程、4 任务、21 历史同步作业、2 资料、5 资料作业。18 行程原属已不存在的用户 1，经用户确认原样保留；其余 7 条按原所有者验收。没有重分配孤立记录或补造账号。
+新配置会分配 `DATASET_ID`。业务数据库、上传与 Agent 持久目录的标记不匹配会拒绝启动。该标记识别环境身份，恢复和升级另须核对成套备份的时点及内容。
 
-- 迁移前最终备份：`E:\project\trip-planner-backups\final-pre-java-20260915-1310`。
-- 迁移后备份：`E:\project\trip-planner-backups\post-java-20260915-1331`。
-- 恢复目录：`E:\project\trip-planner-backups\post-java-restored-20260915-1333`。
-- 清理前源码：Git 提交 `6c72a24`；仓库外归档 `E:\project\trip-planner-backups\pre-cleanup-source-20260915.zip`。
+既有数据首次启用登记时，应在维护窗口停止写入，保留 PostgreSQL 可读，先成套备份，再执行检查。以下仅适用于尚未登记的数据集，示例路径必须替换为实际备份；本机七服务已完成登记，直接使用现有配置：
 
-旧迁移工具、旧 Compose 和旧业务源码仅作为历史资料。从记录的源码提交取回时须使用**独立目录**。用户已决定不再回退 Python 架构，5 个旧架构回滚镜像已删除，不再提供现成旧镜像恢复路径。后续恢复以当前 Java＋Agent 的成套数据库、上传文件、索引和配置备份为准；绝不能让旧代码直接连接新版 `trip_java`。
+```powershell
+python backend/scripts/backup_java_deployment.py --output backups/pre-optimization-YYYYMMDD-HHMM --archive-images
+python backend/scripts/enroll_dataset.py --backup backups/pre-optimization-YYYYMMDD-HHMM --runtime deploy/runtime
+# 上一步校验原表原列与三套持久文件后，显式登记同一数据集：
+python backend/scripts/enroll_dataset.py --backup backups/pre-optimization-YYYYMMDD-HHMM --runtime deploy/runtime --execute
+```
+
+登记后准备私有运行配置与已验证镜像，再使用原 Compose 文件启动。升级前备份配置，按[模型配置更新](openai-migration.md#已有环境更新配置)核对实际目录、空值和 Key。升级工具会重写 `business.env` 和 `agent.env`，并把 Agent 的地图通道设为 MCP。
+
+登记失败时先核对数据归属，保留原卷及标记。需要回退数据时，从已验证备份恢复到新的隔离数据库和文件目录。
 
 ## 临时验证环境
 
@@ -86,30 +79,38 @@ Java/Flyway-v2 备份工具覆盖业务库、上传、Chroma、账本、有效�
 
 ## 付费能力与单机边界
 
-本轮真实验收已结束，账本保留；整理阶段仅离线测试，不自动追加模型、高德或 embedding 调用。资料解析、索引重建和真实生成可能计费，执行前需另行确认预算。取消、超时或断流前已发出的请求仍可能计费。
+资料解析、索引重建和真实生成可能计费，执行前需另行确认预算。取消、超时或断流前已发出的请求仍可能计费。
 
-本机日常七服务已包含 Prometheus、Alertmanager 与本地持久收件箱；外部邮件／Webhook 接收端配置见[公开部署手册](public-deployment.md#外部告警)。公开入口不暴露指标和内部服务。定时备份保持停用，手工恢复点按上节维护；实际接收人送达和长期容量待目标环境验证，多机高可用尚未实现。
+本机日常七服务已包含 Prometheus、Alertmanager 与本地持久收件箱；外部邮件／Webhook 接收端配置见[公开部署手册](public-deployment.md#外部告警)。公开入口不暴露指标和内部服务。定时备份保持停用，手工恢复点按[备份和恢复](#备份和恢复)维护；实际接收人送达和长期容量待目标环境验证，多机高可用尚未实现。
 
-## 升级与全新部署
+## 历史验收与迁移记录
 
-仓库默认 `docker-compose.yml` 提供四核心服务模板；既有部署升级必须继续使用原 Compose 文件、项目名、私有配置与挂载。本机七服务使用 `.codex-optimization/daily-window/daily-release.compose.json`，不切换到根目录模板。`docker-compose.production.yml` 是独立的新环境，默认项目名为 `trip-production`，读取 `deploy/runtime-production/*.env`，不能通过换 Compose 文件来迁移已有资料。新环境先执行：
+以下版本、路径和统计仅记录当时的操作。恢复前以当前持有的备份载荷、校验清单和隔离演练为准。
 
-```powershell
-python backend/scripts/prepare_java_deployment.py --output deploy/runtime-production
-docker compose -f docker-compose.production.yml --profile monitoring up -d --build --wait
+2026-11-07 本机已完成官方 OpenAI 配置切换、全量索引迁移及三应用更新，保留原挂载和持久预算。当时结果见[2026-11-07 收尾记录](https://github.com/W205614/langchain-trip-planner/blob/81963dd5bdb3aeb37aa6d59d2ec4d9d7e7f9fc46/docs/evidence/personal-closure-20261107/report.md)，2026-10 的部署信息保留在[历史记录](https://github.com/W205614/langchain-trip-planner/blob/81963dd5bdb3aeb37aa6d59d2ec4d9d7e7f9fc46/docs/evidence/optimization-20261026/daily-effective-deployment-public.json)。
+
+v0.2.3 升级前的私有恢复点已校验 12 个载荷，并在隔离环境核对 47 张表和 1,504 行。
+
+已退役的 v0.1.11 恢复点曾在隔离环境核对 47 张表、1,133 行和 13 个备份载荷。候选后端沿用 21 条 Flyway 记录，当时的回退使用 v0.1.10 的三个应用摘要及与该版本兼容的数据和配置。[v0.1.10 恢复记录](https://github.com/W205614/langchain-trip-planner/blob/bc0312b6eab2dbf6d60ec1ed28028f41959ea2eb/docs/operations/container-distribution.md#v0110-的不可变身份)
+
+## V4 数据完整性升级
+
+`V4__business_integrity_versions_audit.sql` 会增加业务外键、状态约束、行程版本和审计事件。它在修改结构前先检查孤儿用户／资料关系与非法状态；命中时 Flyway 会明确失败，不删除、不改绑任何历史数据。正式升级前必须在恢复克隆中运行，并逐项确认以下查询结果：
+
+```sql
+SELECT r.id,r.user_id FROM trip_records r LEFT JOIN users u ON u.id=r.user_id WHERE u.id IS NULL;
+SELECT t.id,t.user_id,t.record_id FROM trip_tasks t LEFT JOIN users u ON u.id=t.user_id WHERE u.id IS NULL;
+SELECT c.id,c.user_id,c.active_trip_id FROM assistant_conversations c LEFT JOIN users u ON u.id=c.user_id WHERE u.id IS NULL;
+SELECT d.id,d.submitted_by,d.reviewed_by FROM knowledge_documents d
+  LEFT JOIN users submitter ON submitter.id=d.submitted_by
+  LEFT JOIN users reviewer ON reviewer.id=d.reviewed_by
+  WHERE submitter.id IS NULL OR (d.reviewed_by IS NOT NULL AND reviewer.id IS NULL);
 ```
 
-新配置会分配 `DATASET_ID`。业务数据库、上传与 Agent 持久目录的标记不匹配会拒绝启动。该标记识别环境身份，恢复和升级另须核对成套备份的时点及内容。
+本项目历史记录中曾保留“原用户已不存在”的迁移数据，因此不能把 V4 失败误判为程序故障，也不能临时关闭外键。应由数据所有者在备份后明确选择恢复原账号主体、导出并归档这些记录，或依法删除；完成后再重跑迁移。升级成功后，删除行程会事务性撤销分享、解绑会话、写 RAG 删除墓碑并删除含完整计划的版本快照，脱敏审计事件继续保留。
 
-既有数据首次启用登记时，应在维护窗口停止写入，保留 PostgreSQL 可读，先成套备份，再执行检查。以下仅适用于尚未登记的数据集，示例路径必须替换为实际备份；本机七服务已完成登记，直接使用现有配置：
+2026-09-17 的 V3→V4 迁移曾为缺失的账号建立不可登录的归档主体。该处置只适用于当时的数据。其他环境需要先确认记录归属，再决定如何处理。详见[当时的修复和校验记录](https://github.com/W205614/langchain-trip-planner/blob/v0.3.1/docs/operations/java-migration.md#v4-数据完整性升级)。
 
-```powershell
-python backend/scripts/backup_java_deployment.py --output backups/pre-optimization-YYYYMMDD-HHMM --archive-images
-python backend/scripts/enroll_dataset.py --backup backups/pre-optimization-YYYYMMDD-HHMM --runtime deploy/runtime
-# 上一步校验原表原列与三套持久文件后，显式登记同一数据集：
-python backend/scripts/enroll_dataset.py --backup backups/pre-optimization-YYYYMMDD-HHMM --runtime deploy/runtime --execute
-```
+## 迁移历史与旧版本回滚
 
-登记后准备私有运行配置与已验证镜像，再使用原 Compose 文件启动。升级前备份配置，按[模型配置更新](openai-migration.md#已有环境更新配置)核对实际目录、空值和 Key。升级工具会重写 `business.env` 和 `agent.env`，并把 Agent 的地图通道设为 MCP。
-
-2026-11-07 本机已完成官方 OpenAI 配置切换、全量索引迁移及三应用更新，保留原挂载和持久预算。当时结果见[2026-11-07 收尾记录](https://github.com/W205614/langchain-trip-planner/blob/81963dd5bdb3aeb37aa6d59d2ec4d9d7e7f9fc46/docs/evidence/personal-closure-20261107/report.md)，2026-10 的部署信息保留在[历史记录](https://github.com/W205614/langchain-trip-planner/blob/81963dd5bdb3aeb37aa6d59d2ec4d9d7e7f9fc46/docs/evidence/optimization-20261026/daily-effective-deployment-public.json)。登记失败时先核对数据归属，保留原卷及标记。数据回退从已验证备份恢复到新的隔离数据库和文件目录，恢复工具保留克隆并报告精确资源。
+旧 Python 架构的回滚镜像已经移除，原备份目录和历史归档也已退役。[迁移时的数据统计、归档路径及原始提交](https://github.com/W205614/langchain-trip-planner/blob/v0.3.1/docs/operations/java-migration.md#迁移历史与旧版本回滚)仅供追溯。查阅旧工具请使用独立目录，禁止将旧代码连接到当前业务库。恢复现有部署须使用与 Java 和 Agent 版本匹配的成套数据及配置。
