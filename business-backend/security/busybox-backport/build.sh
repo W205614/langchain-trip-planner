@@ -17,13 +17,13 @@ fetch_source "https://distfiles.alpinelinux.org/distfiles/v3.24/busybox-$UPSTREA
 echo "$UPSTREAM_SHA256  /var/cache/distfiles/busybox-$UPSTREAM_VERSION.tar.bz2" | sha256sum -c -
 cd /work/main/busybox
 grep -qx 'pkgver=1.37.0' APKBUILD
-grep -qx 'pkgrel=31' APKBUILD
+grep -qx 'pkgrel=34' APKBUILD
 # Verify every original Alpine input before making the downstream recipe.
 abuild -F verify
 cp /trip-busybox/CVE-2025-60876.patch .
 sed -i \
     -e "s/^pkgver=1.37.0$/_upstream=1.37.0\npkgver=$PACKAGE_VERSION/" \
-    -e 's/^pkgrel=31$/pkgrel=0/' \
+    -e 's/^pkgrel=34$/pkgrel=0/' \
     -e 's@busybox-$pkgver.tar.bz2@busybox-$_upstream.tar.bz2@' \
     -e 's/^# Maintainer:/# Upstream maintainer:/' \
     -e '/^prepare() {$/a\
