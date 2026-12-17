@@ -18,7 +18,7 @@ from urllib.request import Request, urlopen
 
 from container_sources import checksum
 
-REPOSITORY = 'W205614/langchain-trip-planner'
+REPOSITORY = 'WangJinyangX/langchain-trip-planner'
 ROOT = Path(__file__).resolve().parents[1]
 SERVICES = ('agent', 'backend', 'frontend')
 IMAGE_PREFIX = f'ghcr.io/{REPOSITORY.lower()}-'
@@ -186,7 +186,7 @@ def promote(args):
         page = 1
         while True:
             try:
-                versions = api(f'users/W205614/packages/container/{name}/versions?per_page=100&page={page}')
+                versions = api(f'users/WangJinyangX/packages/container/{name}/versions?per_page=100&page={page}')
             except HTTPError as error:
                 if error.code == 404 and page == 1:
                     break

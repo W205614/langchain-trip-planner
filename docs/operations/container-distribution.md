@@ -1,6 +1,6 @@
 # 应用镜像与源码材料
 
-三个应用镜像的命名空间为 `ghcr.io/w205614/langchain-trip-planner-{agent,backend,frontend}`，平台 `linux/amd64`。v0.3.1 的制品、镜像清单和校验值见 [v0.3.1 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.3.1)。PostgreSQL、Prometheus、Alertmanager、告警接收器和可选 Caddy 作为配套组件单独构建。
+三个应用镜像的命名空间为 `ghcr.io/wangjinyangx/langchain-trip-planner-{agent,backend,frontend}`，平台 `linux/amd64`。v0.3.1 的制品、镜像清单和校验值见 [v0.3.1 Release](https://github.com/WangJinyangX/langchain-trip-planner/releases/tag/v0.3.1)。PostgreSQL、Prometheus、Alertmanager、告警接收器和可选 Caddy 作为配套组件单独构建。
 
 > v0.3.1 的 Agent 默认设置 `RES_OPTIONS=-no-aaaa`。请保留默认入口和[解析配置](native-runtime.md#agent-的-glibc-硬化)。已有环境先看 [v0.3.1 升级](#v031-升级)。
 
@@ -29,6 +29,10 @@ Get-FileHash ./application-images-v0.3.1.tar.gz -Algorithm SHA256
 
 ```powershell
 docker image load --input ./application-images-v0.3.1.tar.gz
+# v0.3.1 离线归档仍使用发布时的名称。为已核验并导入的三个镜像添加新名称。
+foreach ($service in 'agent','backend','frontend') {
+    docker image tag "ghcr.io/w205614/langchain-trip-planner-${service}:v0.3.1" "ghcr.io/wangjinyangx/langchain-trip-planner-${service}:v0.3.1"
+}
 ```
 
 ## 许可、来源和替换
@@ -57,15 +61,15 @@ Packages 列表读取、指定版本读取、推送及公开可见性分别验�
 
 ## v0.3.1 镜像摘要
 
-以下为 [GHCR 发布与匿名获取验收](https://github.com/W205614/langchain-trip-planner/actions/runs/49278513976)核对过的 `linux/amd64` 镜像。固定版本时，把完整引用填入对应服务的 `image` 字段。
+以下为 [GHCR 发布与匿名获取验收](https://github.com/WangJinyangX/langchain-trip-planner/actions/runs/49278513976)核对过的 `linux/amd64` 镜像。固定版本时，把完整引用填入对应服务的 `image` 字段。
 
 | Compose 服务 | GHCR 镜像引用 |
 | --- | --- |
-| `agent` | `ghcr.io/w205614/langchain-trip-planner-agent@sha256:4d47baea2f33b5324773f21ce4eb8f7931ced23f9ef9e57fd9c6c342466b5800` |
-| `backend` | `ghcr.io/w205614/langchain-trip-planner-backend@sha256:892acb1cf43531fa464fb9ec8fbc9d98707d9ab07fcbed4afc0da7f166b13a50` |
-| `frontend` | `ghcr.io/w205614/langchain-trip-planner-frontend@sha256:acbac50caf73443455b551be43d1b9ace48b5ca8b38bc9546d3dc53dcb6e8fc5` |
+| `agent` | `ghcr.io/wangjinyangx/langchain-trip-planner-agent@sha256:4d47baea2f33b5324773f21ce4eb8f7931ced23f9ef9e57fd9c6c342466b5800` |
+| `backend` | `ghcr.io/wangjinyangx/langchain-trip-planner-backend@sha256:892acb1cf43531fa464fb9ec8fbc9d98707d9ab07fcbed4afc0da7f166b13a50` |
+| `frontend` | `ghcr.io/wangjinyangx/langchain-trip-planner-frontend@sha256:acbac50caf73443455b551be43d1b9ace48b5ca8b38bc9546d3dc53dcb6e8fc5` |
 
-核对标签时，可用 `docker buildx imagetools inspect ghcr.io/w205614/langchain-trip-planner-agent:v0.3.1` 查看顶层 `Digest`，另外两个服务替换镜像名即可。该值应与表中 `@` 后的摘要一致。[发布清单](https://github.com/W205614/langchain-trip-planner/releases/download/v0.3.1/container-manifest.json)中的 `images.<服务名>.config_digest` 对应镜像配置对象，不能填入上述引用。核对配置时给命令加上 `--raw`，读取返回 JSON 的 `config.digest`。
+核对标签时，可用 `docker buildx imagetools inspect ghcr.io/wangjinyangx/langchain-trip-planner-agent:v0.3.1` 查看顶层 `Digest`，另外两个服务替换镜像名即可。该值应与表中 `@` 后的摘要一致。[发布清单](https://github.com/WangJinyangX/langchain-trip-planner/releases/download/v0.3.1/container-manifest.json)中的 `images.<服务名>.config_digest` 对应镜像配置对象，不能填入上述引用。核对配置时给命令加上 `--raw`，读取返回 JSON 的 `config.digest`。
 
 ## v0.3.1 升级
 
@@ -74,7 +78,7 @@ Packages 列表读取、指定版本读取、推送及公开可见性分别验�
 1. 获取 v0.3.1 的配置脚本和 Compose 文件。仅更换镜像无需重新生成配置。确需[更新配置](openai-migration.md#已有环境更新配置)时，省略要保留的模型密钥行。空值会在覆盖已有非空密钥前触发错误。
 2. 按原部署方式更新，保留数据库、监控、上传和索引。
 
-   - **四服务预构建**　将项目根 `.env` 中的 `TRIP_VERSION` 改为 `v0.3.1`，沿用[第 2A 节](../../README.md#2a-使用预构建应用镜像)的 Compose 参数执行 `pull` 和 `up`。
+   - **四服务预构建**　将项目根 `.env` 中的 `TRIP_VERSION` 改为 `v0.3.1`，先按[第 2A 节](../../README.md#2a-使用预构建应用镜像)更新旧 GHCR 地址，再沿用[第 2A 节](../../README.md#2a-使用预构建应用镜像)的 Compose 参数执行 `pull` 和 `up`。
    - **四服务源码**　用 v0.3.1 源码按[第 2B 节](../../README.md#2b-从源码构建)重新构建。
    - **七服务**　沿用原私有 Compose，按[上表](#v031-镜像摘要)替换三个应用的镜像引用并[重建对应容器](single-host.md#现有七服务部署操作)。
 
@@ -82,7 +86,7 @@ Packages 列表读取、指定版本读取、推送及公开可见性分别验�
 
 ## v0.3.0 升级
 
-从 v0.2.5 升级时，先保存浏览器内尚未提交的编辑，并按[备份与隔离恢复流程](final-planning.md#备份迁移与回退)验证可恢复性。按 [v0.3.0 清单](https://github.com/W205614/langchain-trip-planner/releases/download/v0.3.0/container-manifest.json) 核对三个应用的镜像身份，按各自公开摘要切换 Agent、前端和 Java 后端。Java 应用代码未变，封装镜像带有本版发布信息。数据库仍为 Flyway V23。保留配套服务、数据卷、资料、索引和私有配置。启动后刷新页面，核对历史行程、助手三种模式、任务和原件下载。回退时恢复升级前的镜像摘要和配置，勿删除卷。
+从 v0.2.5 升级时，先保存浏览器内尚未提交的编辑，并按[备份与隔离恢复流程](final-planning.md#备份迁移与回退)验证可恢复性。按 [v0.3.0 清单](https://github.com/WangJinyangX/langchain-trip-planner/releases/download/v0.3.0/container-manifest.json) 核对三个应用的镜像身份，按各自公开摘要切换 Agent、前端和 Java 后端。Java 应用代码未变，封装镜像带有本版发布信息。数据库仍为 Flyway V23。保留配套服务、数据卷、资料、索引和私有配置。启动后刷新页面，核对历史行程、助手三种模式、任务和原件下载。回退时恢复升级前的镜像摘要和配置，勿删除卷。
 
 ## 源码构建与历史输入
 
@@ -135,4 +139,4 @@ if ($LASTEXITCODE -ne 0) { throw 'Copied historical inputs failed verification' 
 
 ## 历史版本
 
-[旧版本升级步骤、镜像摘要及失败记录](https://github.com/W205614/langchain-trip-planner/blob/bc0312b6eab2dbf6d60ec1ed28028f41959ea2eb/docs/operations/container-distribution.md#v025-升级)保存在固定提交中。查阅历史材料时，请同时核对对应的 [Release](https://github.com/W205614/langchain-trip-planner/releases) 和源码标签。
+[旧版本升级步骤、镜像摘要及失败记录](https://github.com/WangJinyangX/langchain-trip-planner/blob/bc0312b6eab2dbf6d60ec1ed28028f41959ea2eb/docs/operations/container-distribution.md#v025-升级)保存在固定提交中。查阅历史材料时，请同时核对对应的 [Release](https://github.com/WangJinyangX/langchain-trip-planner/releases) 和源码标签。

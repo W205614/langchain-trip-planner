@@ -46,4 +46,4 @@ COPY --chmod=755 40-trip-runtime-config.sh /docker-entrypoint.d/40-trip-runtime-
 EXPOSE 80
 ARG VCS_REF=unknown
 LABEL org.opencontainers.image.revision=$VCS_REF \
-      org.opencontainers.image.source="https://github.com/W205614/langchain-trip-planner"
+      org.opencontainers.image.source="https://github.com/WangJinyangX/langchain-trip-planner"

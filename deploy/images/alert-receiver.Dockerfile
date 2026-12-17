@@ -52,5 +52,5 @@ USER 1000:1000
 EXPOSE 9088
 ARG VCS_REF=unknown
 LABEL org.opencontainers.image.revision=$VCS_REF \
-      org.opencontainers.image.source="https://github.com/W205614/langchain-trip-planner"
+      org.opencontainers.image.source="https://github.com/WangJinyangX/langchain-trip-planner"
 ENTRYPOINT ["python", "/app/receiver.py"]

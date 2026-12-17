@@ -1,6 +1,6 @@
 # 贡献指南
 
-欢迎提交问题、文档修正和代码改动。功能缺陷请在 [Issues](https://github.com/W205614/langchain-trip-planner/issues) 中说明复现步骤、预期结果、实际结果和版本；安全问题使用[私密漏洞报告](SECURITY.md)。
+欢迎提交问题、文档修正和代码改动。功能缺陷请在 [Issues](https://github.com/WangJinyangX/langchain-trip-planner/issues) 中说明复现步骤、预期结果、实际结果和版本；安全问题使用[私密漏洞报告](SECURITY.md)。
 
 ## 开发环境
 

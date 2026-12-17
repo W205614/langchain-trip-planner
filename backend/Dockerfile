@@ -193,7 +193,7 @@ EXPOSE 9000
 # Release metadata must not invalidate the locked dependency installation layer.
 ARG VCS_REF=unknown
 LABEL org.opencontainers.image.revision=$VCS_REF \
-      org.opencontainers.image.source="https://github.com/W205614/langchain-trip-planner"
+      org.opencontainers.image.source="https://github.com/WangJinyangX/langchain-trip-planner"
 
 # Internal capabilities only. Java/Flyway owns business tables and task scheduling.
 CMD ["uvicorn", "app.agent_api.main:app", "--host", "0.0.0.0", "--port", "9000", "--workers", "1"]

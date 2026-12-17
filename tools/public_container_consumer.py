@@ -14,7 +14,7 @@ import zipfile
 
 from container_release import CONFIG_FIELDS
 
-REPOSITORY = 'W205614/langchain-trip-planner'
+REPOSITORY = 'WangJinyangX/langchain-trip-planner'
 SERVICES = ('agent', 'backend', 'frontend')
 
 
@@ -180,7 +180,7 @@ def consume(args):
         images = {}
         for service in SERVICES:
             expected = manifest['images'][service]
-            repository = f'ghcr.io/w205614/langchain-trip-planner-{service}'
+            repository = f'ghcr.io/wangjinyangx/langchain-trip-planner-{service}'
             tag = repository + ':' + args.version
             require(expected['tag'] == tag, 'Unexpected application registry target')
             subprocess.run(prefix + ['pull', tag], check=True)
