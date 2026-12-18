@@ -35,4 +35,4 @@ ENV GOSU_VERSION=1.20
 RUN gosu --version && gosu nobody id
 ARG VCS_REF=unknown
 LABEL org.opencontainers.image.revision=$VCS_REF \
-      org.opencontainers.image.source="https://github.com/W205614/langchain-trip-planner"
+      org.opencontainers.image.source="https://github.com/WangJinyangX/langchain-trip-planner"

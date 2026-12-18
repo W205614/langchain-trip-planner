@@ -34,6 +34,7 @@ backend/security/cpython-backports/README.md text eol=lf
 backend/security/pam-backport/*.sh text eol=lf
 backend/security/pam-backport/*.sha256 text eol=lf
 backend/security/pam-backport/*.patch -text -whitespace
+backend/security/sqlite-backport/*.patch -text -whitespace
 backend/security/pam-backport/README.md text eol=lf
 backend/security/dash-backport/*.sh text eol=lf
 backend/security/dash-backport/*.sha256 text eol=lf
@@ -146,3 +147,5 @@ docs/evidence/security-v0.2.0/codeql-task-reconnection-review.json -text
 docs/evidence/security-v0.2.1/codeql-shutdown-review.json -text
 docs/evidence/security-v0.2.2/codeql-trip-recovery-review.json -text
 docs/evidence/security-v0.3.0/*.json -text
+docs/evidence/security-20261217/codeql-owner-review.json -text
+docs/evidence/security-20261218/codeql-runtime-review.json -text

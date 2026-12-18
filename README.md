@@ -2,7 +2,7 @@
 
 给国内自由行做计划的单机应用。填入出行日期、预算、必去景点和固定预约，AI 帮你排出每天的路线。计划有变时，可以只调整某一天，先查看方案，确认后再更新原行程。
 
-当前正式版本：[**v0.3.1 Release**](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.3.1) · [容器包](https://github.com/W205614?tab=packages&repo_name=langchain-trip-planner) · [镜像分发手册](docs/operations/container-distribution.md)。镜像、附件及发布状态以 Release 页面为准。
+当前正式版本：[**v0.3.1 Release**](https://github.com/WangJinyangX/langchain-trip-planner/releases/tag/v0.3.1) · [容器包](https://github.com/WangJinyangX?tab=packages&repo_name=langchain-trip-planner) · [镜像分发手册](docs/operations/container-distribution.md)。镜像、附件及发布状态以 Release 页面为准。
 
 [界面预览](#界面预览) · [安装与启动](#选择启动方式) · [首次使用](#4-首次使用) · [架构与目录](#架构与目录) · [验收记录](docs/evidence/README.md)
 
@@ -62,7 +62,7 @@
 
 **v0.3.1 验收范围**　三个应用镜像均通过匿名获取验证，封装后的 Agent 通过 20 个离线业务用例和 21 个故障场景。本次没有重新调用真实模型或高德服务。上方杭州实拍和助手联调来自 v0.3.0。
 
-[分版本验收与已知限制](docs/evidence/README.md) · [历次发布说明](https://github.com/W205614/langchain-trip-planner/releases)
+[分版本验收与已知限制](docs/evidence/README.md) · [历次发布说明](https://github.com/WangJinyangX/langchain-trip-planner/releases)
 
 ## Agent 怎样安排行程
 
@@ -123,7 +123,7 @@ Java 管理账号、行程、任务、权限和持久化；Agent 处理规划、
 预构建镜像和源码构建都使用以下发布标签。已有检出请先核对版本和本地修改。
 
 ```powershell
-git clone --branch v0.3.1 https://github.com/W205614/langchain-trip-planner.git
+git clone --branch v0.3.1 https://github.com/WangJinyangX/langchain-trip-planner.git
 cd langchain-trip-planner
 Copy-Item backend/.env.example backend/.env
 python -m pip install python-dotenv==1.2.3
@@ -171,6 +171,13 @@ AMAP_WEB_JS_KEY=
 `TRIP_VERSION` 仅用于 2A，须与发布标签一致。2B 可省略这一行。PowerShell 会话中的同名变量优先。浏览器 JS Key 可留空查看文本行程。需要地图时填写自己的 JS API Key。端口冲突时可改为 `APP_PORT=8381`。
 
 ### 2A. 使用预构建应用镜像
+
+v0.3.1 标签保留发布时的旧 GHCR 路径。首次从该标签检出时，先在项目根目录将镜像地址切换到新账号。以下命令仅替换应用镜像前缀，保留版本和其他配置。
+
+```powershell
+$images = (Resolve-Path docker-compose.images.yml).Path
+[IO.File]::WriteAllText($images, [IO.File]::ReadAllText($images).Replace('ghcr.io/w205614/', 'ghcr.io/wangjinyangx/'))
+```
 
 ```powershell
 $imageCompose = @('-f', 'docker-compose.yml', '-f', 'docker-compose.images.yml')
@@ -225,7 +232,7 @@ docker compose @imageCompose stop
 
 修改源码后，可按贡献指南启动独立的数据库和离线验证栈，检查创建、调整和刷新行程等流程。真实模型和高德联调需要单独配置。输入、事实或有效期变化后需要重新核验。
 
-当前镜像的源码提交、配置摘要、许可材料和附件校验值见 [v0.3.1 Release](https://github.com/W205614/langchain-trip-planner/releases/tag/v0.3.1)。
+当前镜像的源码提交、配置摘要、许可材料和附件校验值见 [v0.3.1 Release](https://github.com/WangJinyangX/langchain-trip-planner/releases/tag/v0.3.1)。
 
 - [贡献与按改动选择测试](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [安全复核规则](docs/operations/security-review-policy.md)
 - [时间规划与恢复](docs/operations/final-planning.md) · [事实与费用工作台](docs/operations/trip-operations.md) · [高德 MCP](docs/amap-mcp.md)

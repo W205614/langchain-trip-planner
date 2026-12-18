@@ -73,7 +73,7 @@
     "backend/app/services/time_planner.py": "df256e3eb0e9b1a44ff36f6276fcc88436738f58dce20eede002f75cd680c0c8",
     "backend/app/services/travel_facts.py": "3737af75556438efd900dac9d859f794adb58fd0b66ccea1a6f6e76ca5678b4f",
     "backend/app/services/__init__.py": "94339787272cfe40a2821c9839506698136d95861fc221d9213ff73e96963e3b",
-    "backend/Dockerfile": "9e66a737f9793096ac5a1fc5379ebe9e34b907bd481b2b75bc6aca383e5735c8",
+    "backend/Dockerfile": "2307652f676b5423f4741ba47bfdb1d6a5a2bedeb2cc143855dfaa8b07d7b61b",
     "backend/scripts/restrict_runtime_tools.py": "81a7c044062c51dafe3bf5862df253d395f54a39692c8d43387e91f340290858",
     "backend/runtime-security-packages.json": "ab5c05631208592ba2d1d61666429c17bad35417abec32c4e2705bcd607cba4d",
     "backend/requirements-lock.txt": "92bd63516942a92408965516b5a6c649b09dbd5662be34ea044b6d4030302415",
@@ -197,7 +197,7 @@
     "docs/evidence/runtime-support-security-20261110/gate-review/public-signing-fingerprint-review.json": "15c5a34a518a51ae1998c5f11e58ddcdabf4e62e164168f0a40ffdcd6b115edc",
     "docs/evidence/native-security-20261110/budget-source-e81765b/source-delta-review.json": "45cf4b1500069701ef5c8102b49aae45557770e1176b4c11c72bde3d62d3f079",
     "docs/evidence/native-security-20261110/budget-source-e81765b/budget-source.patch": "55e96861556f19e57097ed7552e1996c2a556cd29542416b018972c7f618783f",
-    "tools/container_sources.py": "1eea8ab6137c76c8508d233938ab2250d58e6683cdbed92bcb42e7e9d232c8c4",
+    "tools/container_sources.py": "8fd59d5ea66fe7098adea26da92c2d38b574442f333debd9bcb7f946e3767447",
     "backend/tests/test_openssl_security_backport.py": "4913d51e6c885c60f9dc0e07c0d35b1c8f3bf0cb053195ebc43fc1b6179df701",
     "backend/security/openssl-backport/adapt_aad_regression.py": "8a3659bead4b7bb6bc0e4a1b1859eee052e4b7f21bae3a7742b01705f2c6f427",
     "backend/security/openssl-backport/build-inputs.sh": "cc78312a1964b49ea4274fe2860021c0861b78f512231df277daf07a8ba16c92",
@@ -262,7 +262,13 @@
     "docs/evidence/security-v0.2.3/agent-source-review.json": "ea3853a4f3865deeca734b6fdf7e14a8b9b0027c773c02a0c7a30eee02413afa",
     "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json": "3a8e0cea6856507159d99b9e415c03dec247d26d1f5953c132a5e33731ed8577",
     "docs/evidence/security-v0.2.3/agent-glibc-posix-regex-review.json": "0febeeecee795827a61d917e6a23f128925ddc197bd246699c001f47e18507da",
-    "docs/evidence/security-v0.2.4/agent-perl-yaml-package-review.json": "3d775e09a27afff7021b7e7ff3dbb9e484fe6fe31e07caf2b9006edc51056a36"
+    "docs/evidence/security-v0.2.4/agent-perl-yaml-package-review.json": "3d775e09a27afff7021b7e7ff3dbb9e484fe6fe31e07caf2b9006edc51056a36",
+    "backend/tests/test_runtime_security_abi.py": "3c75e8aa50f20072efe8bf86f2856a3eece653a433cb8fdab86c5608b057082c",
+    "docs/evidence/security-20261218/runtime-review.md": "cafb19c72a756d35e80f07bd69a4c0b72325ef8b3861efe19d287bd9b06daad1",
+    "backend/security/sqlite-backport/fts5-production.patch": "02c7d87dd48d7c3de4309d27a03ceec3657ff1de6519d82b4715d45ced92e9fc",
+    "backend/security/sqlite-backport/README.md": "631cd44723fc73bee62ebd49bad794cb061e08cc4268046d44c262eed1f3ff4b",
+    "backend/security/sqlite-backport/recover-production.patch": "6ec1fd53c3412a1e28c474107201106ad176689953cb641cee7fa82ea00e943f",
+    "docs/evidence/security-20261218/agent-manifest-review.md": "956be7c2d524c2796ec082fff56b47b5357bc2a263a110a0d82b5606178cb54d"
   },
   "assessments": [
     {
@@ -292,7 +298,7 @@
       ],
       "review_record": "docs/evidence/security-v0.2.4/agent-perl-yaml-package-review.json",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce",
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903",
         "/var/lib/dpkg/info/perl-base.list": "4bd6abff4e3c6268ab8541d8f335e7899506dd6522f41db5d549caa6eb7d44de"
       },
       "absent_paths": [
@@ -303,17 +309,18 @@
         "/usr/share/perl/5.40/CPAN/Meta/YAML.pm",
         "/usr/share/perl5/CPAN/Meta/YAML.pm"
       ],
-      "requires_architecture": "amd64"
+      "requires_architecture": "amd64",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md"
     },
     {
       "distribution": "debian",
       "release": "13",
       "artifact_type": "deb",
       "artifact_versions": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "requires_dpkg": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "requires_architecture": "amd64",
       "ids": [
@@ -321,15 +328,16 @@
         "CVE-2026-145577"
       ],
       "classification": "fixed_by_pinned_security_upgrade",
-      "reason": "Debian lists SQLite 3.54.1-2 as fixed for both advisories in Forky. The official pinned package and the installed ELF match byte for byte despite the Debian 13 scanner namespace.",
+      "reason": "The pinned downstream build retains the reviewed Debian 3.54.1-2 source and packaging fixes. The locally rebuilt library additionally applies the reviewed upstream patches. This entry requires the exact downstream version and rebuilt ELF.",
       "references": [
         "https://security-tracker.debian.org/tracker/CVE-2026-145576",
         "https://security-tracker.debian.org/tracker/CVE-2026-145577"
       ],
       "review_record": "docs/evidence/security-v0.2.3/sqlite-package-review.json",
       "file_sha256": {
-        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "225ceb839db2c1dd484cfcaa5ef9fbdd429eb1d5f1e0c39fbd50150bca5fc7bc"
-      }
+        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "ad48eeb7433c88ca755e51748886ee7feead0470e52dfb7bda08a51e4ec8333d"
+      },
+      "artifact_delta_review": "docs/evidence/security-20261218/runtime-review.md"
     },
     {
       "distribution": "debian",
@@ -351,13 +359,13 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/perl",
         "/usr/bin/perl5.40.1"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -380,7 +388,7 @@
       ],
       "review_record": "docs/evidence/security-20261127/agent-remediation.json",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/perl",
@@ -391,7 +399,7 @@
         "/usr/lib/x86_64-linux-gnu/perl-base/Net/FTP.pm",
         "/usr/lib/x86_64-linux-gnu/perl/5.40.1/Net/FTP.pm"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -414,13 +422,13 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/perl",
         "/usr/bin/perl5.40.1"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -443,14 +451,14 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce",
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903",
         "/usr/lib/x86_64-linux-gnu/libtinfo.so.6.5": "4013e7651ac68f547d8333517def25b2366c97eec7de7f06e105dbf3444ffebf",
         "/usr/lib/x86_64-linux-gnu/libncursesw.so.6.5": "ea1e3fea29b3d3f35e240f626e5e783885d1d17f7915e7840f2a1542058c154c"
       },
       "absent_paths": [
         "/usr/bin/infocmp"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -473,14 +481,14 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce",
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903",
         "/usr/lib/x86_64-linux-gnu/libtinfo.so.6.5": "4013e7651ac68f547d8333517def25b2366c97eec7de7f06e105dbf3444ffebf",
         "/usr/lib/x86_64-linux-gnu/libncursesw.so.6.5": "ea1e3fea29b3d3f35e240f626e5e783885d1d17f7915e7840f2a1542058c154c"
       },
       "absent_paths": [
         "/usr/bin/infocmp"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -503,14 +511,14 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce",
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903",
         "/usr/lib/x86_64-linux-gnu/libtinfo.so.6.5": "4013e7651ac68f547d8333517def25b2366c97eec7de7f06e105dbf3444ffebf",
         "/usr/lib/x86_64-linux-gnu/libncursesw.so.6.5": "ea1e3fea29b3d3f35e240f626e5e783885d1d17f7915e7840f2a1542058c154c"
       },
       "absent_paths": [
         "/usr/bin/infocmp"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -533,14 +541,14 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce",
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903",
         "/usr/lib/x86_64-linux-gnu/libtinfo.so.6.5": "4013e7651ac68f547d8333517def25b2366c97eec7de7f06e105dbf3444ffebf",
         "/usr/lib/x86_64-linux-gnu/libncursesw.so.6.5": "ea1e3fea29b3d3f35e240f626e5e783885d1d17f7915e7840f2a1542058c154c"
       },
       "absent_paths": [
         "/usr/bin/infocmp"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -981,12 +989,12 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/tar"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -1009,12 +1017,12 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/login"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -1037,12 +1045,12 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/login"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -1065,12 +1073,12 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/login"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -1093,12 +1101,12 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/login"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -1121,12 +1129,12 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/login"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -1149,12 +1157,12 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/login"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -1177,12 +1185,12 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/login"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -1205,12 +1213,12 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/login"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -1233,12 +1241,12 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/login"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -1298,23 +1306,24 @@
       "release": "13",
       "artifact_type": "deb",
       "artifact_versions": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "requires_dpkg": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "ids": [
         "CVE-2026-119379"
       ],
       "classification": "fixed_by_pinned_security_upgrade",
-      "reason": "Official pinned libsqlite3-0 3.54.1-2 contains exact advisory fixes (Debian fixed3.53.2-1/3.53.4-2/3.54.1-1). Actual malformed session regressions and installed ELF bound. Existing fixed upgrade, not twelve newly implemented source patches.",
+      "reason": "The pinned downstream build retains the reviewed Debian 3.54.1-2 source and packaging fixes. The locally rebuilt library additionally applies the reviewed upstream patches. This entry requires the exact downstream version and rebuilt ELF.",
       "references": [
         "https://security-tracker.debian.org/tracker/CVE-2026-119379"
       ],
       "review_record": "docs/evidence/native-security-20261110/agent-trip4-review.json",
       "file_sha256": {
-        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "225ceb839db2c1dd484cfcaa5ef9fbdd429eb1d5f1e0c39fbd50150bca5fc7bc"
-      }
+        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "ad48eeb7433c88ca755e51748886ee7feead0470e52dfb7bda08a51e4ec8333d"
+      },
+      "artifact_delta_review": "docs/evidence/security-20261218/runtime-review.md"
     },
     {
       "distribution": "debian",
@@ -1567,12 +1576,12 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/tar"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -1776,23 +1785,24 @@
       "release": "13",
       "artifact_type": "deb",
       "artifact_versions": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "requires_dpkg": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "ids": [
         "CVE-2026-119374"
       ],
       "classification": "fixed_by_pinned_security_upgrade",
-      "reason": "Official pinned libsqlite3-0 3.54.1-2 contains exact advisory fixes (Debian fixed3.53.2-1/3.53.4-2/3.54.1-1). Actual malformed session regressions and installed ELF bound. Existing fixed upgrade, not twelve newly implemented source patches.",
+      "reason": "The pinned downstream build retains the reviewed Debian 3.54.1-2 source and packaging fixes. The locally rebuilt library additionally applies the reviewed upstream patches. This entry requires the exact downstream version and rebuilt ELF.",
       "references": [
         "https://security-tracker.debian.org/tracker/CVE-2026-119374"
       ],
       "review_record": "docs/evidence/native-security-20261110/agent-trip4-review.json",
       "file_sha256": {
-        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "225ceb839db2c1dd484cfcaa5ef9fbdd429eb1d5f1e0c39fbd50150bca5fc7bc"
-      }
+        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "ad48eeb7433c88ca755e51748886ee7feead0470e52dfb7bda08a51e4ec8333d"
+      },
+      "artifact_delta_review": "docs/evidence/security-20261218/runtime-review.md"
     },
     {
       "distribution": "debian",
@@ -1815,9 +1825,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -1841,9 +1851,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -1867,9 +1877,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -1916,9 +1926,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -1942,9 +1952,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -1968,9 +1978,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -1994,9 +2004,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -2095,9 +2105,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -2121,9 +2131,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -2147,9 +2157,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -2196,9 +2206,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -2222,9 +2232,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -2248,9 +2258,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -2274,9 +2284,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -2671,9 +2681,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -2697,9 +2707,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -2723,9 +2733,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -2772,9 +2782,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -2798,9 +2808,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -2824,9 +2834,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -2850,9 +2860,9 @@
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
         "/usr/lib/x86_64-linux-gnu/libmount.so.1.1.0": "b5eafad43fc4813c82a904590a4988d41c533c747631cadceb62b74daf1e2f99",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -2883,33 +2893,34 @@
       "release": "13",
       "artifact_type": "deb",
       "artifact_versions": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "requires_dpkg": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "ids": [
         "CVE-2026-119378"
       ],
       "classification": "fixed_by_pinned_security_upgrade",
-      "reason": "Official pinned libsqlite3-0 3.54.1-2 contains exact advisory fixes (Debian fixed3.53.2-1/3.53.4-2/3.54.1-1). Actual malformed session regressions and installed ELF bound. Existing fixed upgrade, not twelve newly implemented source patches.",
+      "reason": "The pinned downstream build retains the reviewed Debian 3.54.1-2 source and packaging fixes. The locally rebuilt library additionally applies the reviewed upstream patches. This entry requires the exact downstream version and rebuilt ELF.",
       "references": [
         "https://security-tracker.debian.org/tracker/CVE-2026-119378"
       ],
       "review_record": "docs/evidence/native-security-20261110/agent-trip4-review.json",
       "file_sha256": {
-        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "225ceb839db2c1dd484cfcaa5ef9fbdd429eb1d5f1e0c39fbd50150bca5fc7bc"
-      }
+        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "ad48eeb7433c88ca755e51748886ee7feead0470e52dfb7bda08a51e4ec8333d"
+      },
+      "artifact_delta_review": "docs/evidence/security-20261218/runtime-review.md"
     },
     {
       "distribution": "debian",
       "release": "13",
       "artifact_type": "deb",
       "artifact_versions": {
-        "login.defs": "1:4.17.4-2+deb13u1"
+        "login.defs": "1:4.17.5-0+deb13u1"
       },
       "requires_dpkg": {
-        "login.defs": "1:4.17.4-2+deb13u1"
+        "login.defs": "1:4.17.5-0+deb13u1"
       },
       "ids": [
         "CVE-2024-56433"
@@ -2923,7 +2934,7 @@
       "file_sha256": {
         "/etc/subuid": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "/etc/subgid": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/sbin/useradd",
@@ -2932,7 +2943,7 @@
         "/usr/bin/newgidmap"
       ],
       "requires_architecture": "amd64",
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -2940,10 +2951,10 @@
       "release": "13",
       "artifact_type": "deb",
       "artifact_versions": {
-        "passwd": "1:4.17.4-2+deb13u1"
+        "passwd": "1:4.17.5-0+deb13u1"
       },
       "requires_dpkg": {
-        "passwd": "1:4.17.4-2+deb13u1"
+        "passwd": "1:4.17.5-0+deb13u1"
       },
       "ids": [
         "CVE-2024-56433"
@@ -2957,7 +2968,7 @@
       "file_sha256": {
         "/etc/subuid": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "/etc/subgid": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/sbin/useradd",
@@ -2966,7 +2977,7 @@
         "/usr/bin/newgidmap"
       ],
       "requires_architecture": "amd64",
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -3410,23 +3421,24 @@
       "release": "13",
       "artifact_type": "deb",
       "artifact_versions": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "requires_dpkg": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "ids": [
         "CVE-2026-119373"
       ],
       "classification": "fixed_by_pinned_security_upgrade",
-      "reason": "Official pinned libsqlite3-0 3.54.1-2 contains exact advisory fixes (Debian fixed3.53.2-1/3.53.4-2/3.54.1-1). Actual malformed session regressions and installed ELF bound. Existing fixed upgrade, not twelve newly implemented source patches.",
+      "reason": "The pinned downstream build retains the reviewed Debian 3.54.1-2 source and packaging fixes. The locally rebuilt library additionally applies the reviewed upstream patches. This entry requires the exact downstream version and rebuilt ELF.",
       "references": [
         "https://security-tracker.debian.org/tracker/CVE-2026-119373"
       ],
       "review_record": "docs/evidence/native-security-20261110/agent-trip4-review.json",
       "file_sha256": {
-        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "225ceb839db2c1dd484cfcaa5ef9fbdd429eb1d5f1e0c39fbd50150bca5fc7bc"
-      }
+        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "ad48eeb7433c88ca755e51748886ee7feead0470e52dfb7bda08a51e4ec8333d"
+      },
+      "artifact_delta_review": "docs/evidence/security-20261218/runtime-review.md"
     },
     {
       "distribution": "debian",
@@ -3785,46 +3797,48 @@
       "release": "13",
       "artifact_type": "deb",
       "artifact_versions": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "requires_dpkg": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "ids": [
         "CVE-2026-119375"
       ],
       "classification": "fixed_by_pinned_security_upgrade",
-      "reason": "Official pinned libsqlite3-0 3.54.1-2 contains exact advisory fixes (Debian fixed3.53.2-1/3.53.4-2/3.54.1-1). Actual malformed session regressions and installed ELF bound. Existing fixed upgrade, not twelve newly implemented source patches.",
+      "reason": "The pinned downstream build retains the reviewed Debian 3.54.1-2 source and packaging fixes. The locally rebuilt library additionally applies the reviewed upstream patches. This entry requires the exact downstream version and rebuilt ELF.",
       "references": [
         "https://security-tracker.debian.org/tracker/CVE-2026-119375"
       ],
       "review_record": "docs/evidence/native-security-20261110/agent-trip4-review.json",
       "file_sha256": {
-        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "225ceb839db2c1dd484cfcaa5ef9fbdd429eb1d5f1e0c39fbd50150bca5fc7bc"
-      }
+        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "ad48eeb7433c88ca755e51748886ee7feead0470e52dfb7bda08a51e4ec8333d"
+      },
+      "artifact_delta_review": "docs/evidence/security-20261218/runtime-review.md"
     },
     {
       "distribution": "debian",
       "release": "13",
       "artifact_type": "deb",
       "artifact_versions": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "requires_dpkg": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "ids": [
         "CVE-2026-119371"
       ],
       "classification": "fixed_by_pinned_security_upgrade",
-      "reason": "Official pinned libsqlite3-0 3.54.1-2 contains exact advisory fixes (Debian fixed3.53.2-1/3.53.4-2/3.54.1-1). Actual malformed session regressions and installed ELF bound. Existing fixed upgrade, not twelve newly implemented source patches.",
+      "reason": "The pinned downstream build retains the reviewed Debian 3.54.1-2 source and packaging fixes. The locally rebuilt library additionally applies the reviewed upstream patches. This entry requires the exact downstream version and rebuilt ELF.",
       "references": [
         "https://security-tracker.debian.org/tracker/CVE-2026-119371"
       ],
       "review_record": "docs/evidence/native-security-20261110/agent-trip4-review.json",
       "file_sha256": {
-        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "225ceb839db2c1dd484cfcaa5ef9fbdd429eb1d5f1e0c39fbd50150bca5fc7bc"
-      }
+        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "ad48eeb7433c88ca755e51748886ee7feead0470e52dfb7bda08a51e4ec8333d"
+      },
+      "artifact_delta_review": "docs/evidence/security-20261218/runtime-review.md"
     },
     {
       "distribution": "debian",
@@ -3914,46 +3928,48 @@
       "release": "13",
       "artifact_type": "deb",
       "artifact_versions": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "requires_dpkg": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "ids": [
         "CVE-2026-119376"
       ],
       "classification": "fixed_by_pinned_security_upgrade",
-      "reason": "Official pinned libsqlite3-0 3.54.1-2 contains exact advisory fixes (Debian fixed3.53.2-1/3.53.4-2/3.54.1-1). Actual malformed session regressions and installed ELF bound. Existing fixed upgrade, not twelve newly implemented source patches.",
+      "reason": "The pinned downstream build retains the reviewed Debian 3.54.1-2 source and packaging fixes. The locally rebuilt library additionally applies the reviewed upstream patches. This entry requires the exact downstream version and rebuilt ELF.",
       "references": [
         "https://security-tracker.debian.org/tracker/CVE-2026-119376"
       ],
       "review_record": "docs/evidence/native-security-20261110/agent-trip4-review.json",
       "file_sha256": {
-        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "225ceb839db2c1dd484cfcaa5ef9fbdd429eb1d5f1e0c39fbd50150bca5fc7bc"
-      }
+        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "ad48eeb7433c88ca755e51748886ee7feead0470e52dfb7bda08a51e4ec8333d"
+      },
+      "artifact_delta_review": "docs/evidence/security-20261218/runtime-review.md"
     },
     {
       "distribution": "debian",
       "release": "13",
       "artifact_type": "deb",
       "artifact_versions": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "requires_dpkg": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "ids": [
         "CVE-2026-119591"
       ],
       "classification": "fixed_by_pinned_security_upgrade",
-      "reason": "Official pinned libsqlite3-0 3.54.1-2 contains exact advisory fixes (Debian fixed3.53.2-1/3.53.4-2/3.54.1-1). Actual malformed session regressions and installed ELF bound. Existing fixed upgrade, not twelve newly implemented source patches.",
+      "reason": "The pinned downstream build retains the reviewed Debian 3.54.1-2 source and packaging fixes. The locally rebuilt library additionally applies the reviewed upstream patches. This entry requires the exact downstream version and rebuilt ELF.",
       "references": [
         "https://security-tracker.debian.org/tracker/CVE-2026-119591"
       ],
       "review_record": "docs/evidence/native-security-20261110/agent-trip4-review.json",
       "file_sha256": {
-        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "225ceb839db2c1dd484cfcaa5ef9fbdd429eb1d5f1e0c39fbd50150bca5fc7bc"
-      }
+        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "ad48eeb7433c88ca755e51748886ee7feead0470e52dfb7bda08a51e4ec8333d"
+      },
+      "artifact_delta_review": "docs/evidence/security-20261218/runtime-review.md"
     },
     {
       "distribution": "debian",
@@ -3975,7 +3991,7 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce",
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903",
         "/usr/lib/x86_64-linux-gnu/libtinfo.so.6.5": "4013e7651ac68f547d8333517def25b2366c97eec7de7f06e105dbf3444ffebf",
         "/usr/lib/x86_64-linux-gnu/libncursesw.so.6.5": "ea1e3fea29b3d3f35e240f626e5e783885d1d17f7915e7840f2a1542058c154c"
       },
@@ -3985,7 +4001,7 @@
         "/usr/lib/x86_64-linux-gnu/libtic.so.6.5",
         "/usr/lib/x86_64-linux-gnu/libtic.so.6"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -4008,7 +4024,7 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce",
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903",
         "/usr/lib/x86_64-linux-gnu/libtinfo.so.6.5": "4013e7651ac68f547d8333517def25b2366c97eec7de7f06e105dbf3444ffebf",
         "/usr/lib/x86_64-linux-gnu/libncursesw.so.6.5": "ea1e3fea29b3d3f35e240f626e5e783885d1d17f7915e7840f2a1542058c154c"
       },
@@ -4018,7 +4034,7 @@
         "/usr/lib/x86_64-linux-gnu/libtic.so.6.5",
         "/usr/lib/x86_64-linux-gnu/libtic.so.6"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -4041,7 +4057,7 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce",
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903",
         "/usr/lib/x86_64-linux-gnu/libtinfo.so.6.5": "4013e7651ac68f547d8333517def25b2366c97eec7de7f06e105dbf3444ffebf",
         "/usr/lib/x86_64-linux-gnu/libncursesw.so.6.5": "ea1e3fea29b3d3f35e240f626e5e783885d1d17f7915e7840f2a1542058c154c"
       },
@@ -4051,7 +4067,7 @@
         "/usr/lib/x86_64-linux-gnu/libtic.so.6.5",
         "/usr/lib/x86_64-linux-gnu/libtic.so.6"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -4074,7 +4090,7 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce",
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903",
         "/usr/lib/x86_64-linux-gnu/libtinfo.so.6.5": "4013e7651ac68f547d8333517def25b2366c97eec7de7f06e105dbf3444ffebf",
         "/usr/lib/x86_64-linux-gnu/libncursesw.so.6.5": "ea1e3fea29b3d3f35e240f626e5e783885d1d17f7915e7840f2a1542058c154c"
       },
@@ -4084,7 +4100,7 @@
         "/usr/lib/x86_64-linux-gnu/libtic.so.6.5",
         "/usr/lib/x86_64-linux-gnu/libtic.so.6"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -4186,13 +4202,13 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/perl",
         "/usr/bin/perl5.40.1"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -4200,23 +4216,24 @@
       "release": "13",
       "artifact_type": "deb",
       "artifact_versions": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "requires_dpkg": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "ids": [
         "CVE-2026-119372"
       ],
       "classification": "fixed_by_pinned_security_upgrade",
-      "reason": "Official pinned libsqlite3-0 3.54.1-2 contains exact advisory fixes (Debian fixed3.53.2-1/3.53.4-2/3.54.1-1). Actual malformed session regressions and installed ELF bound. Existing fixed upgrade, not twelve newly implemented source patches.",
+      "reason": "The pinned downstream build retains the reviewed Debian 3.54.1-2 source and packaging fixes. The locally rebuilt library additionally applies the reviewed upstream patches. This entry requires the exact downstream version and rebuilt ELF.",
       "references": [
         "https://security-tracker.debian.org/tracker/CVE-2026-119372"
       ],
       "review_record": "docs/evidence/native-security-20261110/agent-trip4-review.json",
       "file_sha256": {
-        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "225ceb839db2c1dd484cfcaa5ef9fbdd429eb1d5f1e0c39fbd50150bca5fc7bc"
-      }
+        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "ad48eeb7433c88ca755e51748886ee7feead0470e52dfb7bda08a51e4ec8333d"
+      },
+      "artifact_delta_review": "docs/evidence/security-20261218/runtime-review.md"
     },
     {
       "distribution": "debian",
@@ -4302,46 +4319,48 @@
       "release": "13",
       "artifact_type": "deb",
       "artifact_versions": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "requires_dpkg": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "ids": [
         "CVE-2026-50812"
       ],
       "classification": "fixed_by_pinned_security_upgrade",
-      "reason": "Official pinned libsqlite3-0 3.54.1-2 contains exact advisory fixes (Debian fixed3.53.2-1/3.53.4-2/3.54.1-1). Actual malformed session regressions and installed ELF bound. Existing fixed upgrade, not twelve newly implemented source patches.",
+      "reason": "The pinned downstream build retains the reviewed Debian 3.54.1-2 source and packaging fixes. The locally rebuilt library additionally applies the reviewed upstream patches. This entry requires the exact downstream version and rebuilt ELF.",
       "references": [
         "https://security-tracker.debian.org/tracker/CVE-2026-50812"
       ],
       "review_record": "docs/evidence/native-security-20261110/agent-trip4-review.json",
       "file_sha256": {
-        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "225ceb839db2c1dd484cfcaa5ef9fbdd429eb1d5f1e0c39fbd50150bca5fc7bc"
-      }
+        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "ad48eeb7433c88ca755e51748886ee7feead0470e52dfb7bda08a51e4ec8333d"
+      },
+      "artifact_delta_review": "docs/evidence/security-20261218/runtime-review.md"
     },
     {
       "distribution": "debian",
       "release": "13",
       "artifact_type": "deb",
       "artifact_versions": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "requires_dpkg": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "ids": [
         "CVE-2026-50813"
       ],
       "classification": "fixed_by_pinned_security_upgrade",
-      "reason": "Official pinned libsqlite3-0 3.54.1-2 contains exact advisory fixes (Debian fixed3.53.2-1/3.53.4-2/3.54.1-1). Actual malformed session regressions and installed ELF bound. Existing fixed upgrade, not twelve newly implemented source patches.",
+      "reason": "The pinned downstream build retains the reviewed Debian 3.54.1-2 source and packaging fixes. The locally rebuilt library additionally applies the reviewed upstream patches. This entry requires the exact downstream version and rebuilt ELF.",
       "references": [
         "https://security-tracker.debian.org/tracker/CVE-2026-50813"
       ],
       "review_record": "docs/evidence/native-security-20261110/agent-trip4-review.json",
       "file_sha256": {
-        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "225ceb839db2c1dd484cfcaa5ef9fbdd429eb1d5f1e0c39fbd50150bca5fc7bc"
-      }
+        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "ad48eeb7433c88ca755e51748886ee7feead0470e52dfb7bda08a51e4ec8333d"
+      },
+      "artifact_delta_review": "docs/evidence/security-20261218/runtime-review.md"
     },
     {
       "distribution": "debian",
@@ -4375,10 +4394,10 @@
       "release": "13",
       "artifact_type": "deb",
       "artifact_versions": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "requires_dpkg": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "ids": [
         "CVE-2021-45346"
@@ -4390,7 +4409,7 @@
       ],
       "review_record": "docs/evidence/security-20261121/agent-execution-paths.json",
       "file_sha256": {
-        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "225ceb839db2c1dd484cfcaa5ef9fbdd429eb1d5f1e0c39fbd50150bca5fc7bc"
+        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "ad48eeb7433c88ca755e51748886ee7feead0470e52dfb7bda08a51e4ec8333d"
       },
       "requires_source_lf_sha256": {
         "/app/app/__init__.py": "69609b3057e1fe0a6d4984ad8f2f75236e8fc3195f6f81c03455019743bcf1d8",
@@ -4466,7 +4485,8 @@
         "/usr/local/lib/python3.13/site-packages/pybase64/_fallback.py": "208ff052906c37bc71039fadf63eacfb60402bef677f379c85f37b4728f5144d",
         "/usr/local/lib/python3.13/site-packages/pydantic/types.py": "7e961c1a702770ae108da166de366da98c31258cc1eeb2493df025f3d7a6cf24",
         "/usr/local/lib/python3.13/site-packages/setuptools/_vendor/wheel/wheelfile.py": "9bf83fed336c129fa3fb19ef4abe720cb1056f59e1c8e6ee7aaf50e7fd7f9410"
-      }
+      },
+      "artifact_delta_review": "docs/evidence/security-20261218/runtime-review.md"
     },
     {
       "distribution": "debian",
@@ -4633,12 +4653,12 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/tar"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -4809,12 +4829,12 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/apt-key"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -4837,12 +4857,12 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/apt-key"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -4996,12 +5016,12 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/tar"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -5009,10 +5029,10 @@
       "release": "13",
       "artifact_type": "deb",
       "artifact_versions": {
-        "login.defs": "1:4.17.4-2+deb13u1"
+        "login.defs": "1:4.17.5-0+deb13u1"
       },
       "requires_dpkg": {
-        "login.defs": "1:4.17.4-2+deb13u1"
+        "login.defs": "1:4.17.5-0+deb13u1"
       },
       "ids": [
         "CVE-2007-5686"
@@ -5040,10 +5060,10 @@
       "release": "13",
       "artifact_type": "deb",
       "artifact_versions": {
-        "passwd": "1:4.17.4-2+deb13u1"
+        "passwd": "1:4.17.5-0+deb13u1"
       },
       "requires_dpkg": {
-        "passwd": "1:4.17.4-2+deb13u1"
+        "passwd": "1:4.17.5-0+deb13u1"
       },
       "ids": [
         "CVE-2007-5686"
@@ -5071,23 +5091,24 @@
       "release": "13",
       "artifact_type": "deb",
       "artifact_versions": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "requires_dpkg": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "ids": [
         "CVE-2026-119377"
       ],
       "classification": "fixed_by_pinned_security_upgrade",
-      "reason": "Official pinned libsqlite3-0 3.54.1-2 contains exact advisory fixes (Debian fixed3.53.2-1/3.53.4-2/3.54.1-1). Actual malformed session regressions and installed ELF bound. Existing fixed upgrade, not twelve newly implemented source patches.",
+      "reason": "The pinned downstream build retains the reviewed Debian 3.54.1-2 source and packaging fixes. The locally rebuilt library additionally applies the reviewed upstream patches. This entry requires the exact downstream version and rebuilt ELF.",
       "references": [
         "https://security-tracker.debian.org/tracker/CVE-2026-119377"
       ],
       "review_record": "docs/evidence/native-security-20261110/agent-trip4-review.json",
       "file_sha256": {
-        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "225ceb839db2c1dd484cfcaa5ef9fbdd429eb1d5f1e0c39fbd50150bca5fc7bc"
-      }
+        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "ad48eeb7433c88ca755e51748886ee7feead0470e52dfb7bda08a51e4ec8333d"
+      },
+      "artifact_delta_review": "docs/evidence/security-20261218/runtime-review.md"
     },
     {
       "distribution": "debian",
@@ -5292,13 +5313,13 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/perl",
         "/usr/bin/perl5.40.1"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -5306,10 +5327,10 @@
       "release": "13",
       "artifact_type": "deb",
       "artifact_versions": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "requires_dpkg": {
-        "libsqlite3-0": "3.54.1-2"
+        "libsqlite3-0": "3.54.1-2+trip1"
       },
       "ids": [
         "CVE-2025-70873"
@@ -5321,8 +5342,9 @@
       ],
       "review_record": "docs/evidence/native-security-20261110/agent-trip4-review.json",
       "file_sha256": {
-        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "225ceb839db2c1dd484cfcaa5ef9fbdd429eb1d5f1e0c39fbd50150bca5fc7bc"
-      }
+        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "ad48eeb7433c88ca755e51748886ee7feead0470e52dfb7bda08a51e4ec8333d"
+      },
+      "artifact_delta_review": "docs/evidence/security-20261218/runtime-review.md"
     },
     {
       "distribution": "debian",
@@ -5423,13 +5445,13 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/chfn",
         "/usr/bin/chsh"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -5452,13 +5474,13 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/chfn",
         "/usr/bin/chsh"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -5481,13 +5503,13 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/chfn",
         "/usr/bin/chsh"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -5510,13 +5532,13 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/chfn",
         "/usr/bin/chsh"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -5539,13 +5561,13 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/chfn",
         "/usr/bin/chsh"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -5568,13 +5590,13 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/chfn",
         "/usr/bin/chsh"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -5597,13 +5619,13 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/chfn",
         "/usr/bin/chsh"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -5626,13 +5648,13 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/chfn",
         "/usr/bin/chsh"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -5655,13 +5677,13 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/chfn",
         "/usr/bin/chsh"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -5906,13 +5928,13 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/chown",
         "/usr/bin/chgrp"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -6478,12 +6500,12 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/sort"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -6506,12 +6528,12 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/diff3"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -6534,12 +6556,12 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/unexpand"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -6562,12 +6584,12 @@
       ],
       "review_record": "docs/evidence/security-20261121/README.md",
       "file_sha256": {
-        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "306220ee1ddc0bce531c1f85557905f16016c5fbae2a242b1b98104134cba4ce"
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903"
       },
       "absent_paths": [
         "/usr/bin/uniq"
       ],
-      "manifest_delta_review": "docs/evidence/security-20261127/agent-remediation.json",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md",
       "artifact_delta_review": "docs/evidence/security-v0.2.3/agent-glibc-runtime-review.json"
     },
     {
@@ -7728,6 +7750,151 @@
         "libc6": "2.41-12+deb13u6+trip6",
         "libc-bin": "2.41-12+deb13u6+trip6"
       }
+    },
+    {
+      "distribution": "debian",
+      "release": "13",
+      "artifact_type": "deb",
+      "artifact_versions": {
+        "perl-base": "5.40.1-6+deb13u1"
+      },
+      "requires_dpkg": {
+        "perl-base": "5.40.1-6+deb13u1"
+      },
+      "requires_packages_absent": [
+        "perl",
+        "perl-modules-5.40",
+        "libmodule-load-perl"
+      ],
+      "ids": [
+        "CVE-2026-151128",
+        "CVE-2026-151129"
+      ],
+      "classification": "not_affected_component_absent",
+      "reason": "The affected Module/Load.pm module and Perl interpreters must be absent from the final image. The runtime test checks the /usr tree. The package inventory and exact perl-base file list remain available for scanning.",
+      "references": [
+        "https://security-tracker.debian.org/tracker/CVE-2026-151128",
+        "https://security-tracker.debian.org/tracker/CVE-2026-151129"
+      ],
+      "review_record": "docs/evidence/security-20261218/runtime-review.md",
+      "file_sha256": {
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903",
+        "/var/lib/dpkg/info/perl-base.list": "4bd6abff4e3c6268ab8541d8f335e7899506dd6522f41db5d549caa6eb7d44de"
+      },
+      "absent_paths": [
+        "/usr/bin/perl",
+        "/usr/bin/perl5.40.1",
+        "/usr/lib/x86_64-linux-gnu/perl-base/Module/Load.pm",
+        "/usr/share/perl/5.40.1/Module/Load.pm",
+        "/usr/share/perl/5.40/Module/Load.pm",
+        "/usr/share/perl5/Module/Load.pm"
+      ],
+      "requires_architecture": "amd64",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md"
+    },
+    {
+      "distribution": "debian",
+      "release": "13",
+      "artifact_type": "deb",
+      "artifact_versions": {
+        "perl-base": "5.40.1-6+deb13u1"
+      },
+      "requires_dpkg": {
+        "perl-base": "5.40.1-6+deb13u1"
+      },
+      "requires_packages_absent": [
+        "perl",
+        "perl-modules-5.40",
+        "libfile-path-perl"
+      ],
+      "ids": [
+        "CVE-2026-139841",
+        "CVE-2026-139842",
+        "CVE-2026-139843",
+        "CVE-2026-139845"
+      ],
+      "classification": "not_affected_component_absent",
+      "reason": "The affected File/Path.pm module and Perl interpreters must be absent from the final image. The runtime test checks the /usr tree. The package inventory and exact perl-base file list remain available for scanning.",
+      "references": [
+        "https://security-tracker.debian.org/tracker/CVE-2026-139841",
+        "https://security-tracker.debian.org/tracker/CVE-2026-139842",
+        "https://security-tracker.debian.org/tracker/CVE-2026-139843",
+        "https://security-tracker.debian.org/tracker/CVE-2026-139845"
+      ],
+      "review_record": "docs/evidence/security-20261218/runtime-review.md",
+      "file_sha256": {
+        "/usr/local/share/tripplanner/restricted-runtime-tools.json": "e5c2f502a6ead22b231d96d74130be0cdd98c6452c026ac5f4869fd733f01903",
+        "/var/lib/dpkg/info/perl-base.list": "4bd6abff4e3c6268ab8541d8f335e7899506dd6522f41db5d549caa6eb7d44de"
+      },
+      "absent_paths": [
+        "/usr/bin/perl",
+        "/usr/bin/perl5.40.1",
+        "/usr/lib/x86_64-linux-gnu/perl-base/File/Path.pm",
+        "/usr/share/perl/5.40.1/File/Path.pm",
+        "/usr/share/perl/5.40/File/Path.pm",
+        "/usr/share/perl5/File/Path.pm"
+      ],
+      "requires_architecture": "amd64",
+      "manifest_delta_review": "docs/evidence/security-20261218/agent-manifest-review.md"
+    },
+    {
+      "distribution": "debian",
+      "release": "13",
+      "artifact_type": "deb",
+      "artifact_versions": {
+        "libsqlite3-0": "3.54.1-2+trip1"
+      },
+      "requires_dpkg": {
+        "libsqlite3-0": "3.54.1-2+trip1"
+      },
+      "requires_architecture": "amd64",
+      "ids": [
+        "CVE-2026-119586"
+      ],
+      "classification": "not_affected_component_absent",
+      "reason": "The affected SQLite command-line shell and recovery command are absent. The downstream build also includes the upstream recovery source patch. Require the exact shared library and no shell package or executable.",
+      "references": [
+        "https://security-tracker.debian.org/tracker/CVE-2026-119586",
+        "https://github.com/sqlite/sqlite/commit/ccfe1dfde637fcb4da93ad07dbd213f83606bde0"
+      ],
+      "review_record": "docs/evidence/security-20261218/runtime-review.md",
+      "file_sha256": {
+        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "ad48eeb7433c88ca755e51748886ee7feead0470e52dfb7bda08a51e4ec8333d"
+      },
+      "artifact_delta_review": "docs/evidence/security-20261218/runtime-review.md",
+      "requires_packages_absent": [
+        "sqlite3"
+      ],
+      "absent_paths": [
+        "/usr/bin/sqlite3",
+        "/usr/local/bin/sqlite3"
+      ]
+    },
+    {
+      "distribution": "debian",
+      "release": "13",
+      "artifact_type": "deb",
+      "artifact_versions": {
+        "libsqlite3-0": "3.54.1-2+trip1"
+      },
+      "requires_dpkg": {
+        "libsqlite3-0": "3.54.1-2+trip1"
+      },
+      "requires_architecture": "amd64",
+      "ids": [
+        "CVE-2026-152923"
+      ],
+      "classification": "fixed_by_distribution_backport",
+      "reason": "The downstream Debian package applies the upstream FTS5 source change. Require the exact rebuilt ELF with the reviewed package revision.",
+      "references": [
+        "https://security-tracker.debian.org/tracker/CVE-2026-152923",
+        "https://github.com/sqlite/sqlite/commit/3504ed01978e059f6cdc1610d91e6ce77b59cd2b"
+      ],
+      "review_record": "docs/evidence/security-20261218/runtime-review.md",
+      "file_sha256": {
+        "/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1": "ad48eeb7433c88ca755e51748886ee7feead0470e52dfb7bda08a51e4ec8333d"
+      },
+      "artifact_delta_review": "docs/evidence/security-20261218/runtime-review.md"
     }
   ],
   "documentation_binding_delta": {
@@ -8045,5 +8212,14 @@
     ],
     "change": "The browser JS key moves from the images overlay to the frontend environment of the base Compose file. No build argument, Agent, Java, database, volume, network, privilege, resolver or embedded Chroma setting changed. Only archival link targets in the bound review text changed. Both originals exist at 0c86911b283ea44f6ffb7882a8b388ba13ca2428. The package, executable and entry-point evidence, prior failures and classifications are unchanged.",
     "new_exemptions": 0
-  }
+  },
+  "owner_review_20261217": {
+    "source_revision": "0601178f1a50fe4ab4d2a0b4fcaa82ac9cfaad75",
+    "reviewed_paths": [
+      "backend/Dockerfile"
+    ],
+    "change": "Only the OCI source label changed in the bound Dockerfiles. The Debian Agent still uses the same embedded Chroma path and command. No change to the reviewed queries, application entry points or image checks.",
+    "new_exemptions": 0
+  },
+  "native_input_review_20261218": "docs/evidence/security-20261218/runtime-review.md"
 }

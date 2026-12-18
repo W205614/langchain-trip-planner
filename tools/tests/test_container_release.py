@@ -35,7 +35,7 @@ class ContainerPublicationGuards(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             (Path(directory) / 'container-manifest.json').write_text(json.dumps({
                 'source': 'a' * 40, 'version': 'v0.1.3', 'images': dict.fromkeys(('agent', 'backend', 'frontend'))}))
-            result = self.command('v0.1.3', directory, CI='true', GITHUB_REPOSITORY='W205614/langchain-trip-planner',
+            result = self.command('v0.1.3', directory, CI='true', GITHUB_REPOSITORY='WangJinyangX/langchain-trip-planner',
                                   GH_TOKEN='synthetic-never-send', GITHUB_SHA='b' * 40)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('Candidate version/source mismatch', result.stderr)
@@ -44,11 +44,11 @@ class ContainerPublicationGuards(unittest.TestCase):
 class ReleaseVersionChecks(unittest.TestCase):
     version = 'v2.3.4'
     notes = (
-        'git clone --branch v2.3.4 https://github.com/W205614/langchain-trip-planner.git\n'
+        'git clone --branch v2.3.4 https://github.com/WangJinyangX/langchain-trip-planner.git\n'
         'TRIP_VERSION=v2.3.4\n'
     )
     readme = (
-        '当前正式版本：[v2.3.4](https://github.com/W205614/langchain-trip-planner/releases/tag/v2.3.4)\n'
+        '当前正式版本：[v2.3.4](https://github.com/WangJinyangX/langchain-trip-planner/releases/tag/v2.3.4)\n'
         + notes
     )
 
@@ -97,7 +97,7 @@ class ReleaseVersionChecks(unittest.TestCase):
     def test_rejects_one_application_image_with_previous_version(self):
         path = self.root / 'docker-compose.images.yml'
         config = path.read_text(encoding='utf-8')
-        agent = 'ghcr.io/w205614/langchain-trip-planner-agent:'
+        agent = 'ghcr.io/wangjinyangx/langchain-trip-planner-agent:'
         config = config.replace(agent + '${TRIP_VERSION:?Set TRIP_VERSION to the matching release tag}',
                                 agent + 'v2.3.3')
         path.write_text(config, encoding='utf-8')

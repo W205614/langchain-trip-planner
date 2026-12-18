@@ -72,7 +72,7 @@
     "backend/app/services/time_planner.py": "df256e3eb0e9b1a44ff36f6276fcc88436738f58dce20eede002f75cd680c0c8",
     "backend/app/services/travel_facts.py": "3737af75556438efd900dac9d859f794adb58fd0b66ccea1a6f6e76ca5678b4f",
     "backend/app/services/__init__.py": "94339787272cfe40a2821c9839506698136d95861fc221d9213ff73e96963e3b",
-    "backend/Dockerfile": "9e66a737f9793096ac5a1fc5379ebe9e34b907bd481b2b75bc6aca383e5735c8",
+    "backend/Dockerfile": "2307652f676b5423f4741ba47bfdb1d6a5a2bedeb2cc143855dfaa8b07d7b61b",
     "backend/scripts/restrict_runtime_tools.py": "81a7c044062c51dafe3bf5862df253d395f54a39692c8d43387e91f340290858",
     "backend/runtime-security-packages.json": "ab5c05631208592ba2d1d61666429c17bad35417abec32c4e2705bcd607cba4d",
     "backend/requirements-lock.txt": "92bd63516942a92408965516b5a6c649b09dbd5662be34ea044b6d4030302415",
@@ -572,5 +572,14 @@
     ],
     "change": "The browser JS key moves from the images overlay to the frontend environment of the base Compose file. No build argument, Agent, Java, database, volume, network, privilege, resolver or embedded Chroma setting changed. Only archival link targets in the bound review text changed. Both originals exist at 0c86911b283ea44f6ffb7882a8b388ba13ca2428. The package, executable and entry-point evidence, prior failures and classifications are unchanged.",
     "new_exemptions": 0
-  }
+  },
+  "owner_review_20261217": {
+    "source_revision": "0601178f1a50fe4ab4d2a0b4fcaa82ac9cfaad75",
+    "reviewed_paths": [
+      "backend/Dockerfile"
+    ],
+    "change": "Only the OCI source label changed in the bound Dockerfiles. The Debian Agent still uses the same embedded Chroma path and command. No change to the reviewed queries, application entry points or image checks.",
+    "new_exemptions": 0
+  },
+  "native_input_review_20261218": "The Dockerfile changes only the native library and unused Perl payload. The embedded Chroma client, API surface, Python dependencies and application execution paths are unchanged."
 }

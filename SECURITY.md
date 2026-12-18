@@ -2,7 +2,7 @@
 
 ## 报告漏洞
 
-请使用 GitHub 的 [Report a vulnerability](https://github.com/W205614/langchain-trip-planner/security/advisories/new) 私密报告安全问题，该仓库已启用此入口。普通功能缺陷使用 Issues。
+请使用 GitHub 的 [Report a vulnerability](https://github.com/WangJinyangX/langchain-trip-planner/security/advisories/new) 私密报告安全问题，该仓库已启用此入口。普通功能缺陷使用 Issues。
 
 报告请包含受影响的提交或版本、部署方式、最小复现步骤、影响范围及脱敏日志。有修复建议或补丁时可一并提供。请使用自己的隔离环境和测试账号复现，公开讨论前先移除密钥、Cookie、令牌和用户数据。
 

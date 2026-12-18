@@ -44,5 +44,5 @@ RUN --mount=type=bind,from=openssl-security,source=/out,target=/tmp/trip-openssl
 COPY --from=build /out/caddy /usr/bin/caddy
 ARG VCS_REF=unknown
 LABEL org.opencontainers.image.revision=$VCS_REF \
-      org.opencontainers.image.source="https://github.com/W205614/langchain-trip-planner" \
+      org.opencontainers.image.source="https://github.com/WangJinyangX/langchain-trip-planner" \
       io.tripplanner.upstream="caddy-v2.11.9-security2"

@@ -87,11 +87,11 @@ python backend/scripts/enroll_dataset.py --backup backups/pre-optimization-YYYYM
 
 以下版本、路径和统计仅记录当时的操作。恢复前以当前持有的备份载荷、校验清单和隔离演练为准。
 
-2026-11-07 本机已完成官方 OpenAI 配置切换、全量索引迁移及三应用更新，保留原挂载和持久预算。当时结果见[2026-11-07 收尾记录](https://github.com/W205614/langchain-trip-planner/blob/81963dd5bdb3aeb37aa6d59d2ec4d9d7e7f9fc46/docs/evidence/personal-closure-20261107/report.md)，2026-10 的部署信息保留在[历史记录](https://github.com/W205614/langchain-trip-planner/blob/81963dd5bdb3aeb37aa6d59d2ec4d9d7e7f9fc46/docs/evidence/optimization-20261026/daily-effective-deployment-public.json)。
+2026-11-07 本机已完成官方 OpenAI 配置切换、全量索引迁移及三应用更新，保留原挂载和持久预算。当时结果见[2026-11-07 收尾记录](https://github.com/WangJinyangX/langchain-trip-planner/blob/81963dd5bdb3aeb37aa6d59d2ec4d9d7e7f9fc46/docs/evidence/personal-closure-20261107/report.md)，2026-10 的部署信息保留在[历史记录](https://github.com/WangJinyangX/langchain-trip-planner/blob/81963dd5bdb3aeb37aa6d59d2ec4d9d7e7f9fc46/docs/evidence/optimization-20261026/daily-effective-deployment-public.json)。
 
 v0.2.3 升级前的私有恢复点已校验 12 个载荷，并在隔离环境核对 47 张表和 1,504 行。
 
-已退役的 v0.1.11 恢复点曾在隔离环境核对 47 张表、1,133 行和 13 个备份载荷。候选后端沿用 21 条 Flyway 记录，当时的回退使用 v0.1.10 的三个应用摘要及与该版本兼容的数据和配置。[v0.1.10 恢复记录](https://github.com/W205614/langchain-trip-planner/blob/bc0312b6eab2dbf6d60ec1ed28028f41959ea2eb/docs/operations/container-distribution.md#v0110-的不可变身份)
+已退役的 v0.1.11 恢复点曾在隔离环境核对 47 张表、1,133 行和 13 个备份载荷。候选后端沿用 21 条 Flyway 记录，当时的回退使用 v0.1.10 的三个应用摘要及与该版本兼容的数据和配置。[v0.1.10 恢复记录](https://github.com/WangJinyangX/langchain-trip-planner/blob/bc0312b6eab2dbf6d60ec1ed28028f41959ea2eb/docs/operations/container-distribution.md#v0110-的不可变身份)
 
 ## V4 数据完整性升级
 
@@ -109,8 +109,8 @@ SELECT d.id,d.submitted_by,d.reviewed_by FROM knowledge_documents d
 
 本项目历史记录中曾保留“原用户已不存在”的迁移数据，因此不能把 V4 失败误判为程序故障，也不能临时关闭外键。应由数据所有者在备份后明确选择恢复原账号主体、导出并归档这些记录，或依法删除；完成后再重跑迁移。升级成功后，删除行程会事务性撤销分享、解绑会话、写 RAG 删除墓碑并删除含完整计划的版本快照，脱敏审计事件继续保留。
 
-2026-09-17 的 V3→V4 迁移曾为缺失的账号建立不可登录的归档主体。该处置只适用于当时的数据。其他环境需要先确认记录归属，再决定如何处理。详见[当时的修复和校验记录](https://github.com/W205614/langchain-trip-planner/blob/v0.3.1/docs/operations/java-migration.md#v4-数据完整性升级)。
+2026-09-17 的 V3→V4 迁移曾为缺失的账号建立不可登录的归档主体。该处置只适用于当时的数据。其他环境需要先确认记录归属，再决定如何处理。详见[当时的修复和校验记录](https://github.com/WangJinyangX/langchain-trip-planner/blob/v0.3.1/docs/operations/java-migration.md#v4-数据完整性升级)。
 
 ## 迁移历史与旧版本回滚
 
-旧 Python 架构的回滚镜像已经移除，原备份目录和历史归档也已退役。[迁移时的数据统计、归档路径及原始提交](https://github.com/W205614/langchain-trip-planner/blob/v0.3.1/docs/operations/java-migration.md#迁移历史与旧版本回滚)仅供追溯。查阅旧工具请使用独立目录，禁止将旧代码连接到当前业务库。恢复现有部署须使用与 Java 和 Agent 版本匹配的成套数据及配置。
+旧 Python 架构的回滚镜像已经移除，原备份目录和历史归档也已退役。[迁移时的数据统计、归档路径及原始提交](https://github.com/WangJinyangX/langchain-trip-planner/blob/v0.3.1/docs/operations/java-migration.md#迁移历史与旧版本回滚)仅供追溯。查阅旧工具请使用独立目录，禁止将旧代码连接到当前业务库。恢复现有部署须使用与 Java 和 Agent 版本匹配的成套数据及配置。

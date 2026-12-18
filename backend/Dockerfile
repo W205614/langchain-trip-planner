@@ -3,6 +3,49 @@ ARG PYTHON_BASE=python:3.13.18-slim-trixie@sha256:e48f59cdba69a3cbd9ed2cf0f348d9
 ARG NATIVE_BUILD_BASE=python:3.11.18-slim-trixie@sha256:ffe4b0c76963e64f05484d74dbb3f67fad1effcf3c5c22c2235f0fafc8a9c98f
 ARG DEBIAN_MIRROR=http://deb.debian.org
 
+FROM debian:trixie-slim@sha256:38a76d01668772e381ad2826d876627c89e7133e2f8a0f5d567306798b0f2a16 AS sqlite-security
+ENV SOURCE_DATE_EPOCH=1794873600 TZ=UTC LC_ALL=C
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential tcl8.6-dev pkg-config patch xz-utils \
+    && test "$(gcc -dumpfullversion)" = 14.2.0
+WORKDIR /src
+ADD --checksum=sha256:faeff7682200b3dd58c8f0f229892a7271c73c1fdabc86e7315eb31eb7cb6e83 https://snapshot.debian.org/file/c49acf244fe87e12aa11698a792dd6090c1b4eb9 /inputs/source.tar.xz
+ADD --checksum=sha256:ec8e9bb58db16bd661c6f44426855536831f3a004ac1aa8292d24db2ac504999 https://snapshot.debian.org/file/a9330165caaaf099235672346ba4a0069119eb64 /inputs/sqlite3_3.54.1-2.debian.tar.xz
+COPY security/sqlite-backport/*.patch /inputs/
+RUN tar -xf /inputs/source.tar.xz --strip-components=1 \
+    && tar -xf /inputs/sqlite3_3.54.1-2.debian.tar.xz \
+    && for p in $(grep '^[^#]' debian/patches/series); do patch --fuzz=0 -p1 < "debian/patches/$p" || exit 1; done \
+    && echo '6ec1fd53c3412a1e28c474107201106ad176689953cb641cee7fa82ea00e943f  /inputs/recover-production.patch' | sha256sum -c - \
+    && patch --fuzz=0 -p1 < /inputs/recover-production.patch \
+    && echo '02c7d87dd48d7c3de4309d27a03ceec3657ff1de6519d82b4715d45ced92e9fc  /inputs/fts5-production.patch' | sha256sum -c - \
+    && patch --fuzz=0 -p1 < /inputs/fts5-production.patch \
+    && echo '4dc5df4ae341b7c39bb7d26d7748ddc09a43ccd6771d9268ace166d9046ca63b  ext/recover/sqlite3recover.c' | sha256sum -c - \
+    && echo '06467de73577360e9d19684aa60d7ba091c3175eb71e3c2ede7ee4ea7db280c3  ext/fts5/fts5_main.c' | sha256sum -c -
+RUN sed '/^\s*dh_testdir$/d' debian/rules > /tmp/library.mk \
+    && printf '\nshared: configure\n\t$(MAKE) -C debian/8.6 -j2 libsqlite3.so\n' >> /tmp/library.mk \
+    && make -f /tmp/library.mk TCLV_SECONDARY= shared \
+    && install -D -m 0644 debian/8.6/libsqlite3.so /out/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1 \
+    && strip --strip-unneeded /out/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1 \
+    && echo 'ad48eeb7433c88ca755e51748886ee7feead0470e52dfb7bda08a51e4ec8333d  /out/usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1' | sha256sum -c -
+ADD --checksum=sha256:7789bf0b2338b781de388d83d7c473f9386c9ef638af110b5c1b3d1debb36f00 https://snapshot.debian.org/file/a20ce6080f324fec313559502446a666b67599f4 /inputs/libsqlite3.deb
+# Keep the signed-index package layout, SONAME and dependencies, and record the local revision.
+RUN set -eu; \
+    library=usr/lib/x86_64-linux-gnu/libsqlite3.so.3.54.1; \
+    echo "ad48eeb7433c88ca755e51748886ee7feead0470e52dfb7bda08a51e4ec8333d  /out/$library" | sha256sum -c -; \
+    dpkg-deb -R /inputs/libsqlite3.deb /package; \
+    cd /package; \
+    md5sum -c DEBIAN/md5sums; \
+    echo "225ceb839db2c1dd484cfcaa5ef9fbdd429eb1d5f1e0c39fbd50150bca5fc7bc  $library" | sha256sum -c -; \
+    install -m 0644 "/out/$library" "$library"; \
+    sed -i "s|^.*  $library$|$(md5sum "$library")|" DEBIAN/md5sums; \
+    md5sum -c DEBIAN/md5sums; \
+    sed -i -e 's/^Version: 3\.54\.1-2$/Version: 3.54.1-2+trip1/' \
+        -e 's/^Maintainer: .*/Maintainer: Trip Planner downstream build <build@tripplanner.invalid>/' \
+        -e "s/^Installed-Size: .*/Installed-Size: $(du -sk --apparent-size usr | cut -f1)/" DEBIAN/control; \
+    mkdir -p /packages; \
+    dpkg-deb --root-owner-group --build . /packages/libsqlite3-0.deb; \
+    test "$(dpkg-deb -f /packages/libsqlite3-0.deb Version)" = '3.54.1-2+trip1'
+
 FROM ${NATIVE_BUILD_BASE} AS native-base
 ARG DEBIAN_MIRROR
 RUN sed -i "s|http://deb.debian.org/|${DEBIAN_MIRROR}/|g" /etc/apt/sources.list.d/debian.sources \
@@ -162,6 +205,7 @@ COPY --from=libstdcxx-backport /out/ /tmp/native-backports/
 COPY --from=util-linux-backport /out/ /tmp/native-backports/
 COPY --from=pam-backport /out/packages/ /tmp/native-backports/
 COPY --from=dash-backport /out/packages/ /tmp/native-backports/
+COPY --from=sqlite-security /packages/ /tmp/native-backports/
 RUN DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends --no-remove /tmp/native-backports/*.deb \
     && rm -rf /tmp/native-backports
 COPY --from=pam-backport /out/provenance/ /usr/local/share/tripplanner/pam-backport/
@@ -182,7 +226,11 @@ RUN (id -u appuser >/dev/null 2>&1 || useradd -m -K SUB_UID_COUNT=0 -K SUB_GID_C
     && chown -R appuser:appuser /app
 # Apply after the final ownership setup; retain runtime libraries and inventory
 # tooling, and record actual removed binaries/aliases without erasing metadata.
-RUN TRIP_SECURITY_IMAGE_BUILD=1 python scripts/restrict_runtime_tools.py --apply \
+# No Perl consumer remains after useradd. Keep dpkg metadata for the final scanner.
+RUN path=/usr/lib/x86_64-linux-gnu/perl-base/File/Path.pm \
+    && echo "5ed8eb2a8f5f1c3d40caec1f3104174880f8c653f87daa9927facaaa8e0cc9e5  $path" | sha256sum -c - \
+    && rm "$path" && test ! -e "$path" \
+    && TRIP_SECURITY_IMAGE_BUILD=1 python scripts/restrict_runtime_tools.py --apply \
     --manifest /usr/local/share/tripplanner/restricted-runtime-tools.json
 USER appuser
 
@@ -193,7 +241,7 @@ EXPOSE 9000
 # Release metadata must not invalidate the locked dependency installation layer.
 ARG VCS_REF=unknown
 LABEL org.opencontainers.image.revision=$VCS_REF \
-      org.opencontainers.image.source="https://github.com/W205614/langchain-trip-planner"
+      org.opencontainers.image.source="https://github.com/WangJinyangX/langchain-trip-planner"
 
 # Internal capabilities only. Java/Flyway owns business tables and task scheduling.
 CMD ["uvicorn", "app.agent_api.main:app", "--host", "0.0.0.0", "--port", "9000", "--workers", "1"]

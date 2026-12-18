@@ -57,7 +57,7 @@ EXPOSE 9093
 VOLUME ["/alertmanager"]
 ARG VCS_REF=unknown
 LABEL org.opencontainers.image.revision=$VCS_REF \
-      org.opencontainers.image.source="https://github.com/W205614/langchain-trip-planner" \
+      org.opencontainers.image.source="https://github.com/WangJinyangX/langchain-trip-planner" \
       io.tripplanner.upstream="alertmanager-v0.35.1-security2"
 ENTRYPOINT ["/bin/alertmanager"]
 CMD ["--config.file=/etc/alertmanager/alertmanager.yml", "--storage.path=/alertmanager"]

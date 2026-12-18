@@ -39,5 +39,5 @@ USER trip
 EXPOSE 9000
 ARG VCS_REF=unknown
 LABEL org.opencontainers.image.revision=$VCS_REF \
-      org.opencontainers.image.source="https://github.com/W205614/langchain-trip-planner"
+      org.opencontainers.image.source="https://github.com/WangJinyangX/langchain-trip-planner"
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
