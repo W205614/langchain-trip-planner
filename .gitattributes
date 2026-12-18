@@ -34,6 +34,7 @@ backend/security/cpython-backports/README.md text eol=lf
 backend/security/pam-backport/*.sh text eol=lf
 backend/security/pam-backport/*.sha256 text eol=lf
 backend/security/pam-backport/*.patch -text -whitespace
+backend/security/sqlite-backport/*.patch -text -whitespace
 backend/security/pam-backport/README.md text eol=lf
 backend/security/dash-backport/*.sh text eol=lf
 backend/security/dash-backport/*.sha256 text eol=lf

@@ -2,6 +2,7 @@
 import ctypes
 from io import BytesIO
 import os
+from pathlib import Path
 import platform
 import sqlite3
 import subprocess
@@ -18,7 +19,7 @@ def test_exact_native_library_revisions_keep_zlib_and_acl_abi_compatible():
     revisions = subprocess.check_output(
         ['dpkg-query', '-W', '-f=${Package}\t${Version}\n', 'libacl1', 'zlib1g', 'libsqlite3-0'], text=True)
     assert dict(line.split('\t') for line in revisions.splitlines()) == {
-        'libsqlite3-0': '3.54.1-2', 'libacl1': '2.4.0-1', 'zlib1g': '1:1.3.dfsg+really1.3.2-4'}
+        'libsqlite3-0': '3.54.1-2+trip1', 'libacl1': '2.4.0-1', 'zlib1g': '1:1.3.dfsg+really1.3.2-4'}
     library = ctypes.CDLL('libz.so.1')
     library.zlibVersion.restype = ctypes.c_char_p
     assert library.zlibVersion().decode() == zlib.ZLIB_RUNTIME_VERSION == '1.3.2'
@@ -45,10 +46,19 @@ def test_exact_native_library_revisions_keep_zlib_and_acl_abi_compatible():
         acl.acl_free(value)
 
 
+def test_unused_perl_modules_and_interpreters_are_absent():
+    for path in ('/usr/bin/perl', '/usr/bin/perl5.40.1'):
+        assert not Path(path).exists()
+    for module in ('File/Path.pm', 'Module/Load.pm'):
+        assert not any(Path('/usr').rglob(module))
+
+
 def test_python_sqlite_loads_fixed_library_and_queries_fts5_prefix():
     assert sqlite3.sqlite_version == '3.54.1'
     db = sqlite3.connect(':memory:')
     try:
+        assert db.execute("PRAGMA integrity_check").fetchone() == ('ok',)
+        assert db.execute("SELECT sqlite_compileoption_used('ENABLE_FTS5')").fetchone() == (1,)
         db.execute("CREATE VIRTUAL TABLE places USING fts5(name, detail=none)")
         db.executemany("INSERT INTO places(rowid, name) VALUES (?, ?)", [(-1, 'museum'), (1, 'music')])
         assert db.execute("SELECT rowid FROM places WHERE places MATCH 'mus*' ORDER BY rowid").fetchall() == [(-1,), (1,)]

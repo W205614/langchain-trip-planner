@@ -43,7 +43,7 @@ class BusyBoxInputSyncTests(unittest.TestCase):
         canonical = root / 'deploy/images/busybox-backport'
         lock = dict(line.split('=', 1) for line in (canonical / 'source.lock').read_text().splitlines())
         original = (canonical / 'aports-busybox.tar.gz').read_bytes()
-        self.assertEqual(len(original), 80742)
+        self.assertEqual(len(original), 83600)
         self.assertEqual(hashlib.sha256(original).hexdigest(), lock['APKBUILD_SHA256'])
         for service in ('frontend', 'business-backend'):
             self.assertEqual((root / service / 'security/busybox-backport/aports-busybox.tar.gz').read_bytes(), original)

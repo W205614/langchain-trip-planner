@@ -72,7 +72,7 @@ NGINX_PACKAGES = {'nginx', 'nginx-module-acme', 'nginx-module-geoip',
 
 PROJECT_SOURCE_PATHS = (
     '.gitattributes', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/licenses', 'backend/security/native-backports',
-    'backend/security/glibc-hardening', 'backend/security/cpython-backports',
+    'backend/security/glibc-hardening', 'backend/security/cpython-backports', 'backend/security/sqlite-backport',
     'backend/security/pam-backport', 'backend/security/dash-backport', 'backend/security/openssl-backport',
     'deploy/images/busybox-backport', 'deploy/images/openssl-backport', 'tools/sync_busybox_inputs.py',
     'backend/Dockerfile', 'business-backend/Dockerfile', 'frontend/Dockerfile',
@@ -283,9 +283,10 @@ def verify_busybox_recipe(original, modified, patch, version):
             raise RuntimeError('BusyBox recipe checksums missing')
         return {name: digest for digest, name in re.findall(r'([a-f0-9]{128})\s+(\S+)', block.group(1))}
     expected = sums(original)
-    expected['CVE-2025-60876.patch'] = hashlib.sha512(patch).hexdigest()
-    if sums(modified) != expected or not re.search(r'^pkgver=' + re.escape(version) + '$', modified, re.M):
-        raise RuntimeError('Downstream BusyBox inputs differ from the reviewed original plus security patch')
+    if (expected.get('0044-wget-control-chars-or-spaces-in-url.patch') != hashlib.sha512(patch).hexdigest()
+            or sums(modified) != expected
+            or not re.search(r'^pkgver=' + re.escape(version) + '$', modified, re.M)):
+        raise RuntimeError('Downstream BusyBox inputs differ from the reviewed Alpine recipe and security patch')
 
 
 def busybox_provenance(collector, image, service, packages):

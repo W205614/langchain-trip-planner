@@ -203,11 +203,12 @@ class SourceCollectionTests(unittest.TestCase):
             self.assertFalse((collector.root / 'project' / relative / '__pycache__').exists())
             self.assertFalse((collector.root / 'project' / relative / 'tests/regression.pyc').exists())
 
-    def test_downstream_busybox_preserves_all_original_inputs_and_checks_the_new_patch(self):
+    def test_downstream_busybox_preserves_all_inputs_including_alpine_wget_fix(self):
         patch = b'upstream security patch'
-        original = 'pkgver=1.37.0\nsha512sums="\n' + 'a' * 128 + '  source.tar.bz2\n' + 'b' * 128 + '  prior-security.patch\n"\n'
-        modified = original.replace('pkgver=1.37.0\n', 'pkgver=1.37.0_p20261110\n').replace(
-            '\n"\n', '\n' + hashlib.sha512(patch).hexdigest() + '  CVE-2025-60876.patch\n"\n')
+        original = ('pkgver=1.37.0\nsha512sums="\n' + 'a' * 128 + '  source.tar.bz2\n'
+                    + 'b' * 128 + '  prior-security.patch\n'
+                    + hashlib.sha512(patch).hexdigest() + '  0044-wget-control-chars-or-spaces-in-url.patch\n"\n')
+        modified = original.replace('pkgver=1.37.0\n', 'pkgver=1.37.0_p20261110\n')
         verify_busybox_recipe(original, modified, patch, '1.37.0_p20261110')
         with self.assertRaisesRegex(RuntimeError, 'inputs differ'):
             verify_busybox_recipe(original, modified.replace('b' * 128 + '  prior-security.patch\n', ''), patch, '1.37.0_p20261110')
